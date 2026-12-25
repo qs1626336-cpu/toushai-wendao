@@ -27,13 +27,14 @@ function sword(x,y,angle,L,c,trail=0){
  g.restore()
 }
 async function evoke(effect,order=0){
- const q=CHARMS[effect.id],slot=$('charms').querySelector('[data-id="'+q.id+'"]'),col=palettes[q.tier][2];
+ const q=CHARMS[effect.id],slot=$('charms').querySelector('[data-id="'+q.id+'"]'),col=effect.xMult>1?'#ff9068':palettes[q.tier][2];
+ const label=effect.label||(effect.add?'+'+effect.add:'化作顺子');
  const box=document.createElement('div');box.className='invocation';
  box.style.setProperty('--light',col);
- box.innerHTML=pict('seal',q.id)+'<div><b>'+q.name+'</b><strong>'+(effect.label||(effect.add?'+'+effect.add:'化作顺子'))+'</strong></div>';
+ box.innerHTML=pict('seal',q.id)+'<div><b>'+q.name+'</b><strong>'+label+'</strong></div>';
  $('game').append(box);
  pixelText(box.querySelector('b'),41,'#fff0be',2);
- pixelText(box.querySelector('strong'),effect.add?43:32,col,2);
+ pixelText(box.querySelector('strong'),label.length>6?27:label.length>4?32:40,col,2);
  const art=box.firstChild,duration=reducedMotion()?380:840;
  if(slot){
   const origin=slot.firstChild.getBoundingClientRect(),dst=art.getBoundingClientRect(),scale=1489/$('game').getBoundingClientRect().width;

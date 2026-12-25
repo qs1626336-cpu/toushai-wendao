@@ -39,13 +39,70 @@ function notify(text,ms=1550){
   box.animate([{translate:'0 9px',opacity:.1},{translate:'0 0',opacity:1}],{duration:165});
  toastTimer=setTimeout(()=>box.hidden=true,ms)
 }
-function payLuck(mode){
+async function payLuck(mode){
  const r=luck(s.rolled);s.rolled=[];
- if(!r.value)return;
- run.coins+=r.value;
+ if(!r.value)return false;
  s.gains.push({...r,source:mode==='seed'?'初投':('第 '+(s.used+1)+' 手'+(mode==='reroll'?'重摇':'新骰'))});
- txt('money',run.coins);bounce($('money'));tick(4,true);
- notify(r.names+'　购买点 +'+r.value,1600)
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const row=$(mode==='seed'?'hold':'fresh');
+ const allBtns=Array.from(row.children).filter(b=>b.dataset.die);
+ const hitBtns=allBtns.filter(b=>r.ids.includes(b.dataset.die));
+ const quietBtns=allBtns.filter(b=>!r.ids.includes(b.dataset.die));
+ quietBtns.forEach(b=>b.classList.add('quiet'));
+ // 结算处亮出醒目购买点奖励铭牌
+ const formula=$('formula');
+ formula.className='breakdown';
+ formula.innerHTML='<div class="part luck active"><span>'+r.names+'</span><b><i class="coin"></i> +'+r.value+'</b></div>';
+ const badge=formula.firstChild;
+ bounce(badge,1.16);
+ // 逐颗点亮触发奖励的骰子边缘，伴随星屑与递增音效
+ for(let i=0;i<hitBtns.length;i++){
+  const b=hitBtns[i],phys=b.querySelector('.physical')||b;
+  b.classList.add('luckGlow');
+  const resin=b.querySelector('.resin');
+  if(resin&&!reduced)resin.animate([{transform:'scale(1)'},{transform:'scale(1.16) translateY(-5px)',offset:.35},{transform:'scale(1)'}],{duration:310,easing:'ease-out'});
+  starSpray(phys,'#ffd966',10);tick(i+1,true);
+  await delay(reduced?18:105);
+ }
+ await delay(reduced?24:220);
+ // 从结算处（#formula）生成飞行光徽 + 金星拖尾，飞向左侧购买点（#money）
+ const gameRect=$('game').getBoundingClientRect(),scale=1489/gameRect.width||1;
+ const srcRect=badge.getBoundingClientRect(),dstRect=$('money').getBoundingClientRect();
+ const sx=(srcRect.left+srcRect.width/2-gameRect.left)*scale,sy=(srcRect.top+srcRect.height/2-gameRect.top)*scale;
+ const ex=(dstRect.left+dstRect.width/2-gameRect.left)*scale,ey=(dstRect.top+dstRect.height/2-gameRect.top)*scale;
+ const mx=(sx+ex)/2,my=Math.min(sy,ey)-62;
+ const fly=document.createElement('div');fly.className='coinFly';
+ fly.innerHTML='<i class="coin"></i><b>+'+r.value+'</b>';
+ fly.style.left=sx+'px';fly.style.top=sy+'px';
+ $('game').append(fly);
+ const trails=[];
+ if(!reduced)for(let k=0;k<4;k++){
+  const orb=document.createElement('i');orb.className='coinTrail';
+  orb.style.left=sx+'px';orb.style.top=sy+'px';$('game').append(orb);
+  trails.push(orb.animate([
+   {transform:'translate(-50%,-50%) scale(.8)',opacity:.95},
+   {transform:'translate(calc(-50% + '+(mx-sx)+'px),calc(-50% + '+(my-sy+((k%2?-1:1)*10))+'px)) scale(1.15)',opacity:.9,offset:.48},
+   {transform:'translate(calc(-50% + '+(ex-sx)+'px),calc(-50% + '+(ey-sy)+'px)) scale(.25)',opacity:0}
+  ],{duration:460,delay:36*(k+1),easing:'cubic-bezier(.28,.62,.35,1)',fill:'forwards'}).finished.then(()=>orb.remove()).catch(()=>orb.remove()));
+ }
+ const flyMs=reduced?45:510;
+ sound(660,.14,.045,1.45);
+ await fly.animate([
+  {transform:'translate(-50%,-50%) scale(.88)',opacity:.95},
+  {transform:'translate(calc(-50% + '+(mx-sx)+'px),calc(-50% + '+(my-sy)+'px)) scale(1.22)',opacity:1,offset:.46},
+  {transform:'translate(calc(-50% + '+(ex-sx)+'px),calc(-50% + '+(ey-sy)+'px)) scale(.75)',opacity:1}
+ ],{duration:flyMs,easing:'cubic-bezier(.32,.66,.35,1)',fill:'forwards'}).finished.catch(()=>{});
+ fly.remove();await Promise.all(trails);
+ // 飞抵瞬间入账，购买点跳涨并迸发金星
+ run.coins+=r.value;txt('money',run.coins);
+ bounce($('money'),1.48);starSpray($('money').parentElement,'#ffd966',16);
+ sample('charm',.34,1.22);tick(5,true);
+ notify(r.names+'　购买点 +'+r.value,1800);
+ await delay(reduced?20:260);
+ hitBtns.forEach(b=>b.classList.remove('luckGlow'));
+ quietBtns.forEach(b=>b.classList.remove('quiet'));
+ formula.className='';
+ return true;
 }
 // 按同一套像素网格绘制符纸、法器和铜钱。小槽与择符页共用原图。
 const iconCache=new Map();
@@ -112,6 +169,15 @@ function icon(kind,id){
    [[10,9],[20,9],[15,14],[10,19],[20,19]],[[10,8],[20,8],[10,14],[20,14],[10,20],[20,20]]][id];
   for(const [x,y] of spots){const r=id?2:4;rect(x-r,y-r,r*2+1,r*2+1,ink);rect(x-r+1,y-r+1,r*2,r*2,hue);rect(x-r+1,y-r+1,2,2,light)}
   star(27,4,light)
+ }else if(kind==='pill'){
+  // 像素丹瓶与翠绿回春丹
+  rect(12,2,8,3,ink);rect(13,3,6,2,brass);rect(14,3,4,1,gold);
+  rect(10,5,12,4,ink);rect(11,6,10,2,gold);rect(12,6,8,1,light);
+  orb(16,19,11,ink);orb(16,19,10,'#175c4f');orb(16,18,9,'#2ea682');orb(16,17,7,'#5fe8af');
+  orb(14,14,3,'#c8ffdd');rect(12,12,2,2,light);
+  rect(14,15,4,10,'#fff5c8');rect(11,18,10,4,'#fff5c8');
+  rect(15,16,2,8,'#60f2b5');rect(12,19,8,2,'#60f2b5');
+  star(25,7,light)
  }else{
   rect(15,0,2,5,brass);rect(10,4,12,3,gold);square(6,7,20,16,3,'#89293a');
   square(7,7,18,14,3,'#de4634');rect(10,7,12,14,'#fc7939');rect(13,7,6,14,'#ffca67');
@@ -171,5 +237,5 @@ async function collectKeep(){
  await Promise.all(motions);
  $('table').classList.remove('collecting');row.dataset.step='ready';
  if(motions.length)sound(225,.09,.032,.45);
- if(s.pair&&run.charms.includes(6))notify('藏锋诀　下次出手 +50')
+ if(s.pair&&run.charms.includes(6))notify('藏锋诀　下次出手总倍率 ×1.5')
 }

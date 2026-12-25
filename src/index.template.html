@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>投骰问道 · 山门夜战 · 无尽试炼 v0.9</title><link rel="icon" href="{{png:dice/金-5}}">
+<title>投骰问道 · 山门夜战 · 无尽试炼 v10</title><link rel="icon" href="{{png:dice/金-5}}">
 <style>/*@CSS*/</style></head>
 <body>
 <div id="turn"><i></i>请将设备旋转至横屏<small>投骰问道 · 横屏后继续游戏</small></div>
@@ -9,9 +9,9 @@
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="cube" viewBox="0 0 48 52"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M24 2 45 14V38L24 50 3 38V14ZM3 14 24 26 45 14M24 26V50"/></g><g fill="currentColor"><ellipse cx="24" cy="14" rx="4.5" ry="2.6"/><circle cx="10" cy="25" r="2.5"/><circle cx="17" cy="36" r="2.5"/><circle cx="31" cy="37" r="2.4"/><circle cx="35" cy="31" r="2.4"/><circle cx="39" cy="25" r="2.4"/></g></symbol>
 </defs></svg>
-<aside><div class="brand"><img alt="" src="{{png:dice/金-5}}"><span>投骰问道</span></div>
+<aside>
 <div class="stage"><canvas id="mark" width="41" height="41" aria-hidden="true"></canvas>
-<div id="stageTitle"></div><div id="stageName"></div><div id="steps"></div><div id="until"></div></div>
+<div id="stageTitle"></div><div id="stageName"></div><div id="steps"></div></div>
 <div class="info"><h3><span>对局信息</span></h3>
 <div class="stat purse"><span><i class="coin"></i>购买点</span><b id="money"></b></div><div class="stat">剩余出手<b id="left"></b></div><div class="stat">骰池剩余<b id="pool"></b></div><div class="stat">累计伤害<b id="dealt"></b></div>
 <div class="tools"><button id="menu"><img alt="" class="pxicon menu" src="{{png:ui/menu}}">
@@ -34,16 +34,18 @@
  <div class="cards" id="charms"></div>
  <div class="section"><span>道具骰</span><small id="bagSize"></small></div>
  <button class="itemdice" id="bag"></button>
+ <div id="until"></div>
 </div>
 <div class="middle">
-<div id="preview"><strong>出骰区</strong><span id="count"></span><button id="wash" hidden>全部重洗 <i class="coin"></i> 2</button><b id="score">0</b><span id="scoreTag">预计伤害</span></div>
+<div id="preview"><strong>出骰区</strong><span id="count"></span><b id="score">0</b><span id="scoreTag">预计伤害</span></div>
+<div id="handBreakdown" hidden aria-live="polite"></div>
 <div id="formula" aria-live="polite"></div>
 <div id="cast" class="row" aria-label="已选待提交的骰子"></div>
 
-<div class="reserve"><div><strong>存骰区</strong><small id="keptCount"></small></div><div id="hold" class="row" aria-label="存骰区"></div><button class="solid" id="seed">投出 3 颗存骰</button></div>
+<div class="reserve"><div class="reserveHead"><strong>存骰区</strong><small id="keptCount"></small><button id="wash" hidden>全部重洗 <i class="coin"></i> 2</button></div><div id="hold" class="row" aria-label="存骰区"></div></div>
 </div>
 <div class="tray"><div id="circle"><img id="cup" alt="" hidden src="{{png:cup}}"><img id="restCup" alt="" src="{{png:cup}}"><canvas id="array" width="69" height="69" aria-hidden="true"></canvas>
-<button id="reroll" hidden><span>重摇</span><small id="rerollLeft"></small></button><div id="fresh" aria-label="本轮新摇出的五颗骰子"></div><button class="solid" id="wheel">摇 5 骰</button><div id="trayLabel">摇骰区<small id="available"></small></div></div><div id="note"></div></div>
+<button class="solid circleBtn" id="seed"><span>投存骰</span><small>3 颗</small></button><button class="circleBtn" id="reroll" hidden><span>重摇</span><small id="rerollLeft"></small></button><div id="fresh" aria-label="本轮新摇出的五颗骰子"></div><button class="solid circleBtn" id="wheel"><span>摇 5 骰</span></button><div id="trayLabel">摇骰区<small id="available"></small></div></div><div id="note"></div></div>
 </section></div>
 <section id="cover" aria-label="投骰问道 · 无尽试炼">
  <canvas width="992" height="546" id="night" aria-hidden="true"></canvas>
@@ -53,7 +55,7 @@
  <div id="elements" aria-hidden="true"></div>
  <button id="start"><b>开始试炼</b></button>
  <button id="how">玩法说明</button>
- <span class="edition">山门夜战　v0.9</span>
+ <span class="edition">山门夜战　v10</span>
 </section>
 <div id="toast"  hidden role="status"></div><div id="overlay" hidden><div id="dialog" role="dialog" aria-modal="true" aria-labelledby="title"><header><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></header><nav id="tabs"></nav><div id="content" tabindex="0"></div><div id="actions"></div></div></div>
 </main></div>

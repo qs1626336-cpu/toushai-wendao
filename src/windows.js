@@ -1,4 +1,6 @@
-let stock=[],offers=[],papers=[];
+let stock=[],offers=[],papers=[],healedInShop=false,shopRerolls=0;
+const SHOP_REROLL_BASE=4,SHOP_REROLL_STEP=2;
+const shopRerollCost=()=>SHOP_REROLL_BASE+shopRerolls*SHOP_REROLL_STEP;
 function closeDialog(){
  if(!modal||['result','offer','shop'].includes(modal))return;
  if(modal==='replace'){shop();return}
@@ -60,7 +62,7 @@ function inspectCharm(id){
  if(busy||modal||dragging)return;
  const q=CHARMS[id];openDialog('info',q.name,true);
  $('content').innerHTML='<div class="insight grade'+q.tier+'">'+pict('seal',id)+'<div><b class="gradeLabel">'+GRADES[q.tier]+'符箓</b><p>'+q.desc+'</p>'+
- (id===6?'<small>'+(s.pair?'已蓄势，下次出手 +50':'留下一对存骰可蓄势')+'</small>':id===7?'<small>当前连击加成 +'+s.chain*30+'</small>':'')+'</div></div>';
+ (id===6?'<small>'+(s.pair?'已蓄势，下次出手总倍率 ×1.5':'留下一对存骰可蓄势')+'</small>':id===7?'<small>当前连击加成 +'+s.chain*2+' 倍率</small>':'')+'</div></div>';
  button('actions','知道了',dismiss,'primary')
 }
 function result(){
@@ -80,16 +82,29 @@ function result(){
   if(lost){run=JSON.parse(checkpoint);enter(s.index);return}
   if(n%3===0){
    papers=charmChoices(run.charms).map(id=>({id,sold:false}));
-   stock=shuffle(RELICS.slice()).slice(0,3).map(q=>({id:q.id,sold:false}));shop()}
+   stock=shuffle(RELICS.slice()).slice(0,3).map(q=>({id:q.id,sold:false}));
+   healedInShop=false;shopRerolls=0;shop()}
   else enter(n)
  },'primary').focus({preventScroll:true})
 }
 function shop(message=''){
  openDialog('shop','黑市');
- const holding=RELICS[run.bag];
- $('content').innerHTML='<div class="marketTop">'+pict('lamp',0)+'<span>第 '+(s.index+1)+' 局后 · 符箓 '+run.charms.length+'/3 · 道具骰 ' + (holding?1:0) + '/1</span><b><i class="coin"></i> '+run.coins+' 购买点</b>'+pict('lamp',0)+'</div><div id="papers"></div><div id="wares"></div><div id="bagLine">'+
- (holding?pict('gem',holding.id)+'已携带 '+holding.name+'　<span>炼化后可腾出骰位</span>':'<span>道具骰位空闲　·　可携带一颗，或在此直接炼化</span>')+'</div><div id="marketMsg" role="status"></div>';
+ const holding=RELICS[run.bag],hCost=healCost(run);
+ $('content').innerHTML='<div class="marketTop">'+pict('lamp',0)+'<span>第 '+(s.index+1)+' 局后 · 血量 '+run.hp+'/5 · 符箓 '+run.charms.length+'/3 · 道具骰 '+(holding?1:0)+'/1</span><b><i class="coin"></i> '+run.coins+' 购买点</b>'+pict('lamp',0)+'</div><div id="papers"></div><div id="wares"></div><div id="shopFooter"><div id="healLine">'+pict('pill',0)+'<div class="footInfo"><b>回春丹 · 恢复 +1 血</b><small>每场限购 1 次 · 购后涨价 +'+HEAL_STEP+'</small></div></div><div id="bagLine">'+
+ (holding?pict('gem',holding.id)+'<div class="footInfo"><b>已携带 '+holding.name+'</b><small>炼化可腾出骰位</small></div>':'<div class="footInfo"><b>道具骰位空闲</b><small>可携带一颗，或直接炼化</small></div>')+
+ '</div></div><div id="marketMsg" role="status"></div>';
  txt('marketMsg',message);
+ const healBtn=document.createElement('button');
+ healBtn.className='buyHeal';
+ healBtn.disabled=healedInShop||run.hp>=5||run.coins<hCost;
+ healBtn.innerHTML=healedInShop?'本次已购':run.hp>=5?'血量已满':'<i class="coin"></i> '+hCost+'　'+(run.coins<hCost?'点数不足':'疗伤');
+ healBtn.onclick=()=>{
+  if(modal!=='shop'||healedInShop||run.hp>=5||run.coins<hCost)return;
+  run.coins-=hCost;run.hp++;s.hp=run.hp;run.heals=(run.heals||0)+1;healedInShop=true;
+  sample('charm',.42,1.18);tick(4,true);render();
+  shop('已服下回春丹，血量恢复至 '+run.hp+' / 5（下次疗伤需 '+healCost(run)+' 点）');
+ };
+ $('healLine').append(healBtn);
  for(const item of papers){
   const q=CHARMS[item.id],box=document.createElement('div');
   box.className='paperSale grade'+q.tier;box.style.setProperty('--hue',palettes[q.tier][2]);
@@ -111,7 +126,19 @@ function shop(message=''){
   };
   box.append(btn);$('wares').append(box)
  }
- if(holding)button('bagLine','炼化 '+holding.name,()=>refine(true),'melt');
+ if(holding)button('bagLine','炼化',()=>refine(true),'melt');
+ const rCost=shopRerollCost();
+ const rerollBtn=button('actions','','','rerollShop');
+ rerollBtn.innerHTML='刷新黑市 <i class="coin"></i> '+rCost;
+ rerollBtn.disabled=run.coins<rCost;
+ rerollBtn.onclick=()=>{
+  if(modal!=='shop'||run.coins<rCost)return;
+  run.coins-=rCost;shopRerolls++;
+  papers=charmChoices(run.charms).map(id=>({id,sold:false}));
+  stock=shuffle(RELICS.slice()).slice(0,3).map(q=>({id:q.id,sold:false}));
+  clatter();tick(3,true);render();
+  shop('已刷新符箓与道具骰（下次刷新需 '+shopRerollCost()+' 点）');
+ };
  button('actions','离开黑市 · 下一局',()=>enter(s.index+1),'primary');
  $('content').focus({preventScroll:true})
 }
@@ -229,15 +256,16 @@ const EXAMPLES={
  '三同属性':['火1 火4 火6 金2 木2',3]
 };
 function scoreTable(){
- function rows(title,set,footer=''){
-  return '<div class="scoreCol"><h3>'+title+'</h3>'+Object.values(set).map(([key,n])=>{
-   const [dice,num]=EXAMPLES[key],up=boosted(key,run);
+ function rows(title,set,isElem=false,footer=''){
+  return '<div class="scoreCol"><h3>'+title+'</h3>'+Object.values(set).map(([key,n,m])=>{
+   const [dice,num]=EXAMPLES[key],[upC,upM]=boosted(key,run),up=upC||upM;
    const icons=dice.split(' ').map((v,i)=>'<img class="'+(i>=num?'muted':'')+'" src="'+ART.dices[v[0]+'-'+v[1]]+'" alt="'+v+(i>=num?'不参与该项':'')+'">').join('');
-   return '<div class="scoreRow"><span>'+key+'</span><div>'+icons+'</div><b class="'+(up?'raised':'')+'">'+(n+up)+'</b></div>'
+   const text=isElem?('+'+(n+upC)+'/+'+(m+upM)+'倍'):((n+upC)+'×'+(m+upM));
+   return '<div class="scoreRow"><span>'+key+'</span><div>'+icons+'</div><b class="'+(up?'raised':'')+'">'+text+'</b></div>'
   }).join('')+footer+'</div>'
  }
- return '<div class="scoreGrid">'+rows('点数牌型',POINT)+rows('五行牌型',ELEM,
- '<div class="legend"><b>彩色</b> 参与本项计分　<em>灰色</em> 不参与<br>分值已含炼化，绿色数字为强化值。<br>点数成型且五行有效，另加 '+(run.charms.includes(9)?'125（含天地共鸣）':'75')+'。<br>散点遇有效五行，只计五行分。<br>'+(run.charms.includes(8)?'缩地成寸生效，散点按顺子算。':'顺子为 12345 或 23456。')+'</div>')+'</div>'
+ return '<div class="scoreGrid">'+rows('点数牌型（基础点×倍率）',POINT,false)+rows('五行牌型（追加点/倍率）',ELEM,true,
+ '<div class="legend"><b>伤害 = 基础点数 × 总倍率</b>；<em>灰色</em>不参与。<br>计分骰将自身点数(1~6)加进左框；施法骰再 +2 倍。<br>点数成型且五行有效触发复合：+2 倍'+(run.charms.includes(9)?'（天地共鸣 ×1.5）':'')+'。<br>纯散点 5 颗皆计点；散点遇有效五行只计五行。'+(run.charms.includes(8)?'缩地成寸已生效。':'')+'</div>')+'</div>'
 }
 function recordHTML(){
  const list=history.map((h,i)=>'<section><h3>第 '+(i+1)+' 次出手　'+h.score.total+' 伤害</h3><div>'+scoreText(h.score)+'</div><div class="details">原存骰　'+diceText(h.kept)+'<br>新摇骰　'+diceText(h.fresh)+(h.spell?'<br>施法　'+h.spell:'')+'<br>已提交　'+diceText(h.dice)+'<br>留存骰　'+diceText(h.next)+'<br>敌方余血 '+h.enemy+'　道士余血 '+h.hp+'</div></section>').reverse();
@@ -259,8 +287,9 @@ function details(tab){
  '<h3>无尽试炼</h3><p>每局对战一名敌人，逢五局出现鬼王。最多 5 格血，敌人存活会反击扣 1 血，胜利后恢复 2 格。失败重试会回到本局开战前。</p>'+
  '<h3>八选五</h3><p>先投 3 颗存骰，再摇 5 颗新骰。点击选入或退回，拖动可替换或换位。第 5 颗入列自动出手，余下 3 颗留到下一轮。</p>'+
  '<h3>骰池与重洗</h3><p>每局有 30 颗不同的骰子，可重摇未选的新骰 2 次，回风符额外加 1 次。池中不足时可指定少量重摇。花 2 点可以全部重洗，重新投出 3 + 5 颗。</p>'+
- '<h3>购买点与黑市</h3><p>过关 +6，剩余 3、4、5 血再奖 1、2、3 点。单次投出三同点或三同属性 +1，四同 +3，五同 +8，五行齐全 +3。点数与五行可叠加，每类取最高，重摇只算新投出的骰子。</p>'+
- '<p>开局免费选一张符箓。每过 3 局开放黑市，补充 2 张符箓、3 颗道具骰。符箓每张 18 / 23 / 29 点，最多 3 张，满位可替换。道具骰最多携带 1 颗。</p><h3>道法威力</h3><p>按单次最终伤害施展招式。300 以下飞剑，300 起御剑阵，450 起焚天诀，600 起太虚止时。时停不消耗额外出手次数。</p>';
+ '<h3>计分方式（基础点 × 倍率）</h3><p>最终伤害 = 左侧基础点数 × 右侧总倍率。牌型决定基础点与倍率，参与计分的骰子把自身实际点数（1~6）加入左框（纯散点 5 颗皆计入）；经道具骰施法改动的骰子参与计分时额外 +2 倍率。点数成型且五行有效触发复合（+2 倍率）；高阶符箓还可触发 ×1.5 独立乘算。</p>'+
+ '<h3>购买点与黑市</h3><p>过关 +6，剩余 3、4、5 血再奖 1、2、3 点。单次投出三同点或三同属性 +1，四同 +3，五同 +8，五行齐全 +3，触发时骰子亮起金边并飞入购买点。</p>'+
+ '<p>开局免费选一张符箓。每过 3 局开放黑市，补充 2 张符箓、3 颗道具骰与 1 份回春丹。回春丹可恢复 1 格血（每场限购 1 次，首次 14 点，每次购买后涨价 +3 点）；可在黑市消耗购买点刷新符箓与道具骰（4 点起，本场每次 +2 点）。符箓每张 18 / 23 / 29 点，最多 3 张，满位可替换。道具骰最多携带 1 颗，炼化可同时永久提升对应牌型的基础点与倍率。</p><h3>道法威力</h3><p>按单次最终伤害施展招式。450 以下飞剑，450 起御剑阵，800 起焚天诀，1200 起太虚止时。时停不消耗额外出手次数。</p>';
  $('tabs').querySelector('.active').focus({preventScroll:true})
 }
 $('menu').onclick=()=>details('log');

@@ -13,7 +13,17 @@ let history=[],busy=false,modal='',focusBack=null,lastHit=null;
 const isEnd=()=>['lost','cleared'].includes(s.phase);
 const txt=(id,v)=>$(id).textContent=v;
 const diceText=arr=>arr.map(d=>d.el+d.n).join('　');
-const scoreText=r=>[r.pName+' '+r.pScore,r.eScore?r.eName+' '+r.eScore:'',r.bonus?'复合 '+r.bonus:'',...r.effects.map(e=>CHARMS[e.id].name+(e.add?' +'+e.add:''))].filter(Boolean).join(' ＋ ');
+const scoreText=r=>{
+ const items=[
+  r.pScore||r.pMult?r.pName+'('+r.pScore+'点+'+r.pMult+'倍)':'',
+  r.eScore||r.eMult?r.eName+'(+'+r.eScore+'点+'+r.eMult+'倍)':'',
+  r.pipScore?'骰面 +'+r.pipScore+'点':'',
+  r.spellMult?'施法 +'+r.spellMult+'倍':'',
+  r.bonus?'复合 +'+r.bonus+'倍':'',
+  ...r.effects.map(e=>CHARMS[e.id].name+(e.label?' '+e.label:''))
+ ].filter(Boolean).join(' ＋ ');
+ return items+' ＝ '+r.chips+' × '+fmtMult(r.mult)+' ＝ '+r.total;
+};
 function fit(){
  const screen=$('screen');
  const ratio=Math.min(screen.clientWidth/1489,screen.clientHeight/818);
@@ -446,9 +456,9 @@ async function shakeCup(mode){
   });
   await lift;cup.hidden=true;
   circle.dataset.step='scatter';txt('note',seed?'初始存骰':again?'重摇结果':'本轮新骰');
-  payLuck(mode);
-  // 揭盅且最后一颗落定以后，完整展示一秒，再移回各自的可选位置。
-  await delay(1000);
+  const rewarded=await payLuck(mode);
+  // 揭盅且最后一颗落定以后，展示结果再归位；若已播购买点飞行动画则缩短停顿。
+  await delay(rewarded?(reduced?25:240):1000);
   circle.dataset.step='align';txt('note',seed?'存骰归位':'归位');
   if(seed)txt('formula','');
   const stagger=seed ? .10 : .026,travel=seed ? .80 : .89,arc=seed?32:7;
@@ -540,6 +550,7 @@ function render(){
  txt('stageTitle','第 '+(s.index+1)+' 局');txt('stageName',st.name);
  $('steps').innerHTML=FOES.map((x,i)=>'<i class="'+(i<s.index%5?'done':i===s.index%5?'now':'')+'"></i>').join('');
  txt('until',s.index%3===2?'本局后开放黑市':'距黑市 '+(3-s.index%3)+' 局');
+ $('until').classList.toggle('soon',s.index%3===2);
  txt('money',run.coins);showInventory();
  txt('foe',st.boss?'鬼王·BOSS':st.name);txt('left',s.hp+' / 5');txt('pool',s.pool.length+' / 30');txt('dealt',s.damage);
  txt('health',s.hp+' / 5');txt('turn6','第 '+min(5,s.used+(isEnd()||settling?0:1))+' 回合');
@@ -553,10 +564,10 @@ function render(){
  }
  $('wash').hidden=busy||!(pick||s.phase==='ready'&&s.used>0);
  $('wash').disabled=busy||run.coins<2;$('wash').title=run.coins<2?'购买点不足，需 2 点':'用 2 点重洗全部 30 颗骰子';
- $('seed').hidden=s.phase!=='seed';$('hold').hidden=s.phase==='seed';
+ $('seed').hidden=s.phase!=='seed'||busy;$('seed').disabled=$('seed').hidden;
  $('wheel').hidden=s.phase!=='ready'||busy;$('wheel').disabled=$('wheel').hidden;
  $('reroll').hidden=!pick||busy;$('reroll').disabled=busy||!pick||s.redraw===0;
- $('trayLabel').hidden=!$('wheel').hidden||!$('reroll').hidden;
+ $('trayLabel').hidden=!$('seed').hidden||!$('wheel').hidden||!$('reroll').hidden;
  txt('rerollLeft',s.redraw+' / '+s.maxDraw);txt('available',busy?'结算中':'待投骰');
  txt('keptCount',s.keep.filter(d=>!s.selected.includes(d.id)).length+' / 3');
  txt('note',busy?'':pick?(s.redraw?(s.pool.length<5?'池余 '+s.pool.length+' 颗，按余量重摇':'只重摇盘中未选的新骰'):'本局重摇已用完'):'本局可重摇 '+s.redraw+' 次');
@@ -607,79 +618,112 @@ function bounce(el,magnitude=1.22){
  el.getAnimations().forEach(a=>a.cancel());
  el.animate([{transform:'scale(.93)'},{transform:'scale('+magnitude+') rotate(-3deg)',offset:.31},{transform:'scale(.98) rotate(1.4deg)',offset:.78},{transform:'none'}],{duration:245,easing:'ease-out'})
 }
-function award(button,add,el,seq,display,total){
+function award(button,text,kind,seq,display,val){
  const tilt=(seq%2?1:-1)*(4+Math.random()*3);
  button.classList.remove('quiet');
- button.classList.add(el?'elGlow':'numGlow');
- const color=el?getComputedStyle(button).getPropertyValue('--gem'):'#8ceafa';
+ button.classList.add(kind==='el'?'elGlow':'numGlow');
+ const color=kind==='mult'?'#ff8674':kind==='el'?getComputedStyle(button).getPropertyValue('--gem'):'#8ceafa';
  button.style.zIndex=4;
  button.animate([{transform:'none'},{transform:'translateY(-16px) scale(1.15) rotate('+tilt+'deg)',offset:.26},{transform:'translateY(3px) scale(.97)',offset:.64},{transform:'translateY(-2px) scale(1.025)',offset:.82},{transform:'none'}],{duration:338,easing:'ease-out'}).onfinish=()=>{button.style.zIndex=''};
- const tag=document.createElement('span');tag.className='delta '+(el?'attribute':'point');tag.textContent='+'+add;
+ const tag=document.createElement('span');tag.className='delta '+(kind==='mult'?'multPop':kind==='el'?'attribute':'point');tag.textContent=text;
  tag.style.setProperty('--flash',color);button.append(tag);pixelText(tag,19,color.trim());
  const anim=tag.animate([{opacity:0,transform:'translate(-50%,9px) scale(.55)'},{opacity:1,transform:'translate(-50%,-6px) rotate('+(-tilt)+'deg) scale(1.1)',offset:.21},{opacity:1,transform:'translate(-50%,-14px) scale(1)',offset:.65},{opacity:0,transform:'translate(-50%,-28px) scale(.86)'}],{duration:510,easing:'ease-out'});
  anim.onfinish=()=>tag.remove();starSpray(button,color,9);
- display.textContent=total;bounce(display,1.32);tick(seq,el)
+ display.textContent=val;bounce(display,1.32);tick(seq,kind!=='point')
 }
 async function countHand(dice,r,buttons){
- const mid=document.querySelector('.middle'),formula=$('formula');
- mid.classList.add('tallying');formula.className='breakdown';
- const blocks=[];
- function counter(name,kind){
-  const wrap=document.createElement('div');wrap.className='part '+kind;wrap.innerHTML='<span>'+name+'</span><b>0</b>';
-  if(blocks.length)formula.insertAdjacentHTML('beforeend','<i>+</i>');
-  formula.append(wrap);blocks.push(wrap);pixelText(wrap.querySelector('b'),18,'#fff8db');return wrap
+ const mid=document.querySelector('.middle'),formula=$('formula'),hb=$('handBreakdown');
+ mid.classList.add('tallying');formula.className='breakdown balatro';
+ hb.hidden=false;
+ hb.innerHTML='<span class="htItem htPoint"><em>点数</em><b>'+(r.pScore||r.pMult?r.pName:'散点')+'</b></span><i class="htSep"></i>'+
+  '<span class="htItem htElem'+(r.eScore?'':' htNone')+'"><em>五行</em><b>'+(r.eScore?r.eName:'无')+'</b></span><i class="htSep"></i>'+
+  '<span class="htItem htCombo'+(r.combo?'':' htNone')+'"><em>复合</em><b>'+(r.combo?'+'+r.bonus+'倍':'未达成')+'</b></span>';
+ const htP=hb.querySelector('.htPoint'),htE=hb.querySelector('.htElem'),htC=hb.querySelector('.htCombo');
+ formula.innerHTML='<div class="handTag" id="handTag"></div><div class="part chipsBox active"><span>基础点</span><b>0</b></div><i class="timesSign">×</i><div class="part multBox active"><span>倍率</span><b>0</b></div>';
+ const tagEl=$('handTag'),chipsBox=formula.querySelector('.chipsBox'),multBox=formula.querySelector('.multBox');
+ const chipsNum=chipsBox.querySelector('b'),multNum=multBox.querySelector('b');
+ pixelText(chipsNum,22,'#e6fbff');pixelText(multNum,22,'#ffe9e3');
+ const setTag=(text,tone='')=>{
+  tagEl.textContent=text;tagEl.dataset.tone=tone;
+  if(text)bounce(tagEl,1.12);
+ };
+ let curChips=0,curMult=0,seq=0;
+ const pushChips=add=>{if(!add)return;curChips+=add;chipsNum.textContent=String(curChips);bounce(chipsBox,1.16);bounce(chipsNum,1.28)};
+ const pushMult=(add,x=1)=>{
+  if(add)curMult=+(curMult+add).toFixed(4);
+  if(x>1)curMult=+(curMult*x).toFixed(4);
+  multNum.textContent=fmtMult(+curMult.toFixed(2));
+  bounce(multBox,x>1?1.28:1.16);bounce(multNum,x>1?1.4:1.28);
+  if(x>1)starSpray(multBox,'#ff9b6a',16);
+ };
+ const fast=reducedMotion();
+ await delay(fast?35:170);
+ // 1. 牌型基础点数与基础倍率入框，同时点亮上方牌型总览卡片
+ if(r.pScore||r.pMult){
+  formula.dataset.phase='points';
+  htP.classList.add('lit');bounce(htP,1.1);
+  setTag(r.pName,'point');
+  pushChips(r.pScore);pushMult(r.pMult);
+  starSpray(chipsBox,'#7ce5ff',8);starSpray(multBox,'#ff8674',8);tick(seq++,false);
+  await delay(fast?40:310);
  }
- formula.replaceChildren();
- const point=r.pScore&&counter(r.pName,'point'),element=r.eScore&&counter(r.eName,'attribute'),bonus=r.bonus&&counter('复合','bonus');
- const extra=r.extra&&counter('符箓','charms');
- if(blocks.length===4)formula.classList.add('four');
- const occurrences=(k,d)=>dice.filter(other=>other[k]===d[k]).length;
- let seq=0;
- async function phase(el,wrap,val){
-  const indices=[];
-  dice.forEach((d,i)=>{
-   if(el?(['五行齐全','属性三带二'].includes(r.eName)||occurrences('el',d)>=3):(['散点','顺子'].includes(r.pName)||occurrences('n',d)>1))indices.push(i)
-  });
-  buttons.forEach((b,i)=>{b.classList.toggle('quiet',!indices.includes(i));b.classList.remove('numGlow','elGlow')});
-  wrap.classList.add('active');bounce(wrap,1.09);formula.dataset.phase=el?'element':'points';
-  await delay(115);
-  let sum=0;
-  for(let j=0;j<indices.length;j++){
-   // 分摊仅用于动画；逐步取整并把余数分配到相应拍点，确保最终数值不变。
-   const amount=round(val*(j+1)/indices.length);
-   award(buttons[indices[j]],amount-sum,el,seq,wrap.querySelector('b'),amount);
-   seq++;sum=amount;await delay(max(130,219-seq*9))
+ if(r.eScore||r.eMult){
+  formula.dataset.phase='element';
+  htE.classList.add('lit');bounce(htE,1.1);
+  setTag(r.eName,'element');
+  pushChips(r.eScore);pushMult(r.eMult);
+  starSpray(chipsBox,'#8ff5bd',8);starSpray(multBox,'#ff8674',8);tick(seq++,true);
+  await delay(fast?40:310);
+ }
+ // 2. 参与计分的骰子逐颗跳出实际点数 (+n)，若为施法改造骰再触发 (+2倍)
+ const nCnt=n=>dice.filter(o=>o.n===n).length, eCnt=el=>dice.filter(o=>o.el===el).length;
+ buttons.forEach((b,i)=>{b.classList.toggle('quiet',!r.pipIndices.includes(i));b.classList.remove('numGlow','elGlow')});
+ formula.dataset.phase='pips';
+ setTag('骰面点数','point');
+ await delay(fast?25:100);
+ for(const i of r.pipIndices){
+  const d=dice[i],b=buttons[i];
+  const inP=r.pName==='顺子'?true:r.pName==='散点'?!r.eScore:nCnt(d.n)>=2;
+  const inE=r.eScore>0&&(['五行齐全','属性三带二'].includes(r.eName)||eCnt(d.el)>=3);
+  curChips+=d.n;
+  award(b,'+'+d.n,inE&&!inP?'el':'point',seq++,chipsNum,String(curChips));
+  bounce(chipsBox,1.1);
+  if(inE&&inP)b.classList.add('elGlow');
+  await delay(fast?24:max(125,205-seq*8));
+  if(d.altered){
+   curMult=+(curMult+2).toFixed(4);
+   award(b,'+2倍','mult',seq++,multNum,fmtMult(+curMult.toFixed(2)));
+   bounce(multBox,1.18);
+   await delay(fast?24:180);
   }
-  await delay(245);wrap.classList.remove('active');wrap.classList.add('earned')
  }
- await delay(190);
- if(point)await phase(false,point,r.pScore);
- if(element)await phase(true,element,r.eScore);
+ await delay(fast?25:180);
  buttons.forEach(b=>b.classList.remove('quiet'));
- if(bonus){
-  formula.dataset.phase='bonus';bonus.classList.add('active');bonus.querySelector('b').textContent=r.bonus;
-  bounce(bonus,1.35);starSpray(bonus,'#ffe287',15);tick(seq+1,true);
-  buttons.forEach((b,i)=>{b.animate([{transform:'none'},{transform:'translateY(-8px)'},{transform:'none'}],{duration:236,delay:i*33})});
-  await delay(465);bonus.classList.remove('active');bonus.classList.add('earned')
+ // 3. 复合牌型 (+2 倍率)
+ if(r.bonus){
+  formula.dataset.phase='bonus';htC.classList.add('lit');bounce(htC,1.14);starSpray(htC,'#ffe287',12);
+  setTag('复合 +'+r.bonus+'倍','bonus');
+  pushMult(r.bonus);starSpray(multBox,'#ffe287',14);tick(seq++,true);
+  buttons.forEach((b,i)=>{b.animate([{transform:'none'},{transform:'translateY(-8px)'},{transform:'none'}],{duration:220,delay:i*30})});
+  await delay(fast?40:380);
  }
- let sum=0;
+ // 4. 符箓按序触发（加点 / +倍率 / 独立 ×倍率）
  for(const effect of r.effects){
   formula.dataset.phase='charm';
+  setTag(CHARMS[effect.id].name,effect.xMult>1?'xmult':'charm');
   const visual=evoke(effect,r.effects.indexOf(effect));
-  if(effect.add){
-   sum+=effect.add;extra.classList.add('active');
-   extra.querySelector('b').textContent=sum;bounce(extra,1.18)
-  }
+  if(effect.addChips)pushChips(effect.addChips);
+  if(effect.addMult||effect.xMult>1)pushMult(effect.addMult,effect.xMult);
   await visual
  }
- if(extra){extra.classList.remove('active');extra.classList.add('earned')}
+ // 5. 左右两框向中央撞击，乘算合出最终伤害
  formula.dataset.phase='combine';
  const center=formula.getBoundingClientRect(),scale=1489/$('game').getBoundingClientRect().width;
- for(const node of blocks){
+ for(const node of [chipsBox,multBox]){
   const b=node.getBoundingClientRect(),dx=(center.left+center.width/2-b.left-b.width/2)*scale;
-  node.animate([{transform:'none'},{transform:'translate('+dx+'px,-16px) scale(.64)',opacity:.25,offset:.65},{transform:'none',opacity:1}],{duration:380})
+  node.animate([{transform:'none'},{transform:'translate('+dx+'px,-12px) scale(.72)',opacity:.28,offset:.62},{transform:'none',opacity:1}],{duration:fast?60:340})
  }
- await delay(249);
+ await delay(fast?45:235);
 
  mid.classList.remove('tallying');mid.classList.add('resolved');
  txt('score',r.total);txt('scoreTag','本次伤害');formula.dataset.phase='total';
@@ -690,9 +734,33 @@ async function countHand(dice,r,buttons){
  pixelText(banner.querySelector('b'),tier>=2?56:49,tier>=2?'#fffbd7':'#ffdf87');pixelText(banner.querySelector('small'),26,'#fff1c5');
  banner.animate([{opacity:0,transform:'translate(-50%,-4px) scale(1.65)'},{opacity:1,transform:'translate(-50%,0) scale(.96)',offset:.17},{opacity:1,transform:'translate(-50%,0) scale(1.05)',offset:.58},{opacity:1,transform:'translate(-50%,-5px) scale(.88)'}],{duration:765,fill:'forwards'});
  sound(216,.28,.091,.32);sound(1380,.38,.032,.92);sound(2400,.12,.085,.8,0,'noise');
- await delay(315)
+ await delay(fast?60:315)
 }
 
+async function stageClearCurtain(){
+ const r=s.receipt;if(!r)return;
+ const gained=r.base+r.bonus,to=run.coins,from=to-gained,n=s.index+1,st=stageAt(s.index),fast=reducedMotion();
+ const el=document.createElement('div');el.id='curtain';
+ el.innerHTML='<div class="curtainRule"></div><div class="curtainTitle">第 '+n+' 局 · 驱邪成功</div>'+
+  '<div class="curtainSub">成功驱除 '+st.name+'</div>'+
+  '<div class="curtainPurse"><i class="coin"></i><span class="curtainNum">'+from+'</span><span class="curtainGain">+'+gained+'</span></div>'+
+  '<div class="curtainParts"><span>过关<b>+'+r.base+'</b></span>'+(r.bonus?'<span>余血奖励<b>+'+r.bonus+'</b></span>':'')+'</div><div class="curtainRule"></div>';
+ $('game').append(el);
+ const numEl=el.querySelector('.curtainNum'),purse=el.querySelector('.curtainPurse'),gainEl=el.querySelector('.curtainGain');
+ await el.animate([{opacity:0},{opacity:1}],{duration:fast?25:220,fill:'forwards'}).finished.catch(()=>{});
+ await delay(fast?20:140);
+ const steps=Math.max(1,gained);
+ for(let i=1;i<=steps;i++){
+  numEl.textContent=String(from+i);
+  if(i===1||i===steps||i%2===0){bounce(numEl,1.22);tick(Math.min(7,i),true)}
+  await delay(fast?4:Math.max(38,Math.floor(320/steps)));
+ }
+ bounce(purse,1.12);bounce(gainEl,1.28);starSpray(purse,'#ffd966',18);
+ sample('charm',.38,1.15);
+ await delay(fast?40:460);
+ await el.animate([{opacity:1},{opacity:0}],{duration:fast?25:190,fill:'forwards'}).finished.catch(()=>{});
+ el.remove();
+}
 async function resolveHand(){
  if(busy||s.selected.length!==5)return;
  busy=true;render();
@@ -710,10 +778,10 @@ async function resolveHand(){
  $('feedback').innerHTML='<b>−'+r.total+'</b>';pixelText($('feedback').firstChild,48,'#ffed89');
  if(s.enemyHP){await delay(650);$('castLabel').hidden=true;sound(123,.28,.079,.26);sound(716,.13,.076,.32,0,'noise');render();$('feedback').innerHTML='<b style="font-size:40px;color:#ffac91">反击　−1 血</b>';pixelText($('feedback').firstChild,42,'#ffab83');await delay(475)}
  else await delay(610);
- txt('feedback','');action=null;flame=null;$('castLabel').hidden=true;document.querySelector('.finalDamage')?.remove();document.querySelector('.middle').classList.remove('resolved','tallying');$('formula').className='';$('formula').removeAttribute('data-phase');settling=false;
+ txt('feedback','');action=null;flame=null;$('castLabel').hidden=true;document.querySelector('.finalDamage')?.remove();$('handBreakdown').hidden=true;$('handBreakdown').replaceChildren();document.querySelector('.middle').classList.remove('resolved','tallying');$('formula').className='';$('formula').removeAttribute('data-phase');settling=false;
  if(!isEnd())await collectKeep();
  busy=false;render();if(isEnd()){
-  if(s.phase==='cleared'){sample('charm',.32,.75);sound(900,.14,.05,.82,0,'noise')}
+  if(s.phase==='cleared'){sample('charm',.32,.75);sound(900,.14,.05,.82,0,'noise');await stageClearCurtain()}
   else{sound(128,.46,.13,.21);sound(220,.17,.19,.45,.07,'noise')}
   result()
  }
@@ -760,7 +828,7 @@ document.addEventListener('keydown',e=>{
 });
 // 保留可读文本和无障碍名称，同步绘制整数网格字形。数字用独立的 5×7 字模。
 const numerals={
- '0':'0e11111111110e','1':'040c040404040e','2':'0e11010204081f','3':'1e01010e01011e','4':'02060a121f0202','5':'1f10101e01011e','6':'0e10101e11110e','7':'1f010204080808','8':'0e11110e11110e','9':'0e11110f01010e','/':'01010204081010','−':'0000001f000000','—':'0000001f000000',' ':'00000000000000','+':'0004041f040400'
+ '0':'0e11111111110e','1':'040c040404040e','2':'0e11010204081f','3':'1e01010e01011e','4':'02060a121f0202','5':'1f10101e01011e','6':'0e10101e11110e','7':'1f010204080808','8':'0e11110e11110e','9':'0e11110f01010e','/':'01010204081010','−':'0000001f000000','—':'0000001f000000',' ':'00000000000000','+':'0004041f040400','×':'00110a040a1100','.':'00000000000c0c'
 };
 const labelBank=new Map();
 function glyph(text,tint,space){
@@ -791,10 +859,10 @@ function pixelText(node,height,tint,space=1){
  draw();new MutationObserver(draw).observe(node,{childList:true,characterData:true,subtree:true})
 }
 for(const [sel,h,tint,space] of [
- ['#spellName',35,'#fff8c4',3],['#title',33,'#ffd484',1],['.brand span',36,'#ffda85',1],['#stageName',46,'#fff1c2',2],['#stageTitle',22,'#e9b566',1],
+ ['#spellName',35,'#fff8c4',3],['#title',33,'#ffd484',1],['#stageName',46,'#fff1c2',2],['#stageTitle',22,'#e9b566',1],
  ['.hp strong',26,'#fff1cb'],['#preview strong,.reserve strong',29,'#ffdf9a'],['.section span,.info h3 span',24,'#efb75f'],
- ['#round span',24,'#ffde91'],['#seed',28,'#382118'],['#wheel',24,'#382118'],['#reroll span',25,'#382118'],
- ['.stat b,#health,#ehp',16,'#ffecc2'],['#maxhp',14,'#cbc4a9'],['#count,#keptCount',15,'#b4cbc2'],['#rerollLeft',14,'#563320'],['#score',30,'#ffce70']
+ ['#round span',24,'#ffde91'],
+ ['.stat b,#health,#ehp',16,'#ffecc2'],['#maxhp',14,'#cbc4a9'],['#count,#keptCount',15,'#b4cbc2'],['#score',30,'#ffce70']
 ])document.querySelectorAll(sel).forEach(n=>pixelText(n,h,tint,space));
 
 

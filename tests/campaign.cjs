@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),{pathToFileURL}=require('node:url'),assert=require('node:assert/strict');
 const {chromium}=require('playwright');
-const url=process.argv[2]||pathToFileURL(path.resolve('投骰问道_山门夜战_v09.html')).href;
+const url=process.argv[2]||pathToFileURL(path.resolve('dist/game.html')).href;
 const options=process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'};
 const out='test-results';fs.mkdirSync(out,{recursive:true});
 (async()=>{
@@ -27,7 +27,7 @@ const out='test-results';fs.mkdirSync(out,{recursive:true});
   }
   async function attack(low=false){
    const prev=Number(await read('#dealt')),hp=Number(await read('#ehp'));
-   const {keys,rest}=await page.evaluate(low=>{
+   const pickBest=()=>page.evaluate(low=>{
     const all=Array.from(document.querySelectorAll('#hold [data-die],#fresh [data-die]')).map(d=>({id:d.dataset.die,n:+d.dataset.face[1],el:d.dataset.face[0]}));
     const options=[];
     for(let i=0;i<256;i++){
@@ -35,9 +35,16 @@ const out='test-results';fs.mkdirSync(out,{recursive:true});
      options.push({score:window.TouShaiDemo.score(dice).total,keys:dice.map(d=>d.id)})
     }
     options.sort((a,b)=>a.score-b.score);
-    const {keys}=options[low?0:options.length-1];
-    return {keys,rest:[0,1,2,7,6,3,5,4].map(i=>all[i].id).filter(id=>!keys.includes(id))}
+    const top=options[low?0:options.length-1];
+    return {score:top.score,keys:top.keys,rest:[0,1,2,7,6,3,5,4].map(i=>all[i].id).filter(id=>!top.keys.includes(id))}
    },low);
+   let chosen=await pickBest();
+   while(!low&&chosen.score<560&&await $('#reroll').isEnabled()&&+(await read('#pool')).split('/')[0]>=5){
+    await click('#reroll');await step('#reroll:visible');
+    if(await $('#overlay').isVisible()&&await state()==='low')await click('#actions .primary');
+    chosen=await pickBest();
+   }
+   const {keys,rest}=chosen;
    for(const id of keys)await click('[data-die="'+id+'"]');
    await page.waitForFunction(()=>!document.querySelector('#overlay').hidden||!document.querySelector('#wheel').hidden);
    const amount=+await read('#score');
@@ -86,6 +93,9 @@ const out='test-results';fs.mkdirSync(out,{recursive:true});
    if(i%3===0){
     assert.equal(await state(),'shop');assert.equal(await page.locator('.ware').count(),3);
     if(i===3)await shot('market');
+    if(last<=3&&await page.locator('.buyHeal:enabled').count()){
+     await click('.buyHeal:enabled');last++;
+    }
     if(i>3&&await page.locator('.buyCharm:enabled').count()){
      const old=+await read('#money'),cost=+(await $('.buyCharm:enabled').innerText()).trim().split(/\s/)[0];
      await click('.buyCharm:enabled');assert.equal(+await read('#money'),old-cost);equipped++

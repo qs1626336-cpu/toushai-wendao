@@ -7,7 +7,7 @@ const {chromium}=require('playwright');
   const p=await browser.newPage({viewport:{width:844,height:390},hasTouch:true,isMobile:true,offline:true});
   const errors=[],requests=[];fs.mkdirSync('test-results',{recursive:true});p.setDefaultTimeout(9000);
   p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url())});
-  const html=fs.readFileSync(process.argv[2]||'投骰问道_山门夜战_v09.html','utf8');
+  const html=fs.readFileSync(process.argv[2]||'dist/game.html','utf8');
   await p.setContent(html);
   const click=sel=>p.locator(sel).first().tap(),read=sel=>p.locator(sel).textContent();
   const dice=sel=>p.locator(sel+' .die').evaluateAll(nodes=>nodes.map(n=>n.dataset.die).filter(Boolean));

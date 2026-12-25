@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>投骰问道 · 山门夜战 · 无尽试炼 v0.9</title><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACTklEQVR4AUXBz2pUZxjH8e/ved+cOWqm4CIm09qWblxY7B3ooKgXMbciVYvkFrQQKJ04S8VFoXYhkpHBhWtRIYq2oHGS4J+KRHPO+zx1FOvnIz5Y+7kXUYz3SihAcj5TGNDgSiiMOQLSDscvbEtrZ7+Ng9/toT59hcXFr4lSgCAEChBia7rJ++37dA4e4e2jW+T133jy8DlZ0VKfvsaBxR4bW1MgQM5HIYxAFXR6hylemP/+BC9ePUXrK2SaDgtLB5g+/Yf1lVOMJhmllgurYz4RDy72GU0ySi3LqxNkNZYSZhLhxsxwXKHUYB4oQAEKGI4rlBrMg5Czd+kndsPJYQJ3eks96irTyBn0u4gv6irTyBn0u4gZURyyR4Cc6eYm537/E5NA4t6lY4wmGaWW5eGYTxyXA4GZYa5ga/oMASYxU0phOK5QajAPApCEZASw/e8b3CFDYAJJfJbMqKtMI2fQ70IESIDIHphBMiODQSQQ/zMFZ1euEsXIe2rMjIhgJmQ4idQ62Wmx9h1ezfPg1z6jSUapZXm4RiiICO5ePMpoklFqWR7dJlRwHIsQOy8fI0sMxxVKDeYBCIUhxHBcodRgHhA7IEBGVhZGIamhrjKNnEG/yxdOXWUaOYN+lxzzzG3cwSRyKYW3G3fxhUOcW/2Dd69f0/1qP+CEjEbi/OXrWBFY0OlClEKjlpxLZu/zv9jd9w2NZ3ZePuJNSsTCj+AJj5YAOp5h+w4tifrVDbIL8cHNMz+EM4cLkIi28JGcGTPDEeCYGdIuJ3/5W/8BARkQDaspXpYAAAAASUVORK5CYII=">
+<title>投骰问道 · 山门夜战 · 无尽试炼 v10</title><link rel="icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACTklEQVR4AUXBz2pUZxjH8e/ved+cOWqm4CIm09qWblxY7B3ooKgXMbciVYvkFrQQKJ04S8VFoXYhkpHBhWtRIYq2oHGS4J+KRHPO+zx1FOvnIz5Y+7kXUYz3SihAcj5TGNDgSiiMOQLSDscvbEtrZ7+Ng9/toT59hcXFr4lSgCAEChBia7rJ++37dA4e4e2jW+T133jy8DlZ0VKfvsaBxR4bW1MgQM5HIYxAFXR6hylemP/+BC9ePUXrK2SaDgtLB5g+/Yf1lVOMJhmllgurYz4RDy72GU0ySi3LqxNkNZYSZhLhxsxwXKHUYB4oQAEKGI4rlBrMg5Czd+kndsPJYQJ3eks96irTyBn0u4gv6irTyBn0u4gZURyyR4Cc6eYm537/E5NA4t6lY4wmGaWW5eGYTxyXA4GZYa5ga/oMASYxU0phOK5QajAPApCEZASw/e8b3CFDYAJJfJbMqKtMI2fQ70IESIDIHphBMiODQSQQ/zMFZ1euEsXIe2rMjIhgJmQ4idQ62Wmx9h1ezfPg1z6jSUapZXm4RiiICO5ePMpoklFqWR7dJlRwHIsQOy8fI0sMxxVKDeYBCIUhxHBcodRgHhA7IEBGVhZGIamhrjKNnEG/yxdOXWUaOYN+lxzzzG3cwSRyKYW3G3fxhUOcW/2Dd69f0/1qP+CEjEbi/OXrWBFY0OlClEKjlpxLZu/zv9jd9w2NZ3ZePuJNSsTCj+AJj5YAOp5h+w4tifrVDbIL8cHNMz+EM4cLkIi28JGcGTPDEeCYGdIuJ3/5W/8BARkQDaspXpYAAAAASUVORK5CYII=">
 <style>
 *{box-sizing:border-box}
 :root{--ink:#222;--soft:#737373;--rule:#c6c6c6;--serif:"STKaiti","KaiTi","Kaiti SC","Songti SC","SimSun",serif}
@@ -410,39 +410,89 @@ aside{background:#10242d;border-right:4px solid #995d32;box-shadow:inset 0 0 0 4
 
 /* 无尽试炼。面板与铜饰沿用战场的像素网格。 */
 #game{--jade:#80e7bf;--violet:#d2b4ff;--wheat:#ffdb94;--slate:#0e242e}
+aside{padding-top:20px}
 #stageTitle{white-space:nowrap}
-.stage{gap:10px;height:265px}
-#mark{width:70px;height:70px}
-#steps{margin-top:2px}
-#until{font-size:17px;color:#cddbd1;letter-spacing:1px;margin-top:4px}
-.info{padding-top:19px}
-.info h3{margin-bottom:5px}
-.stat{height:42px}
+.stage{gap:13px;height:282px}
+#mark{width:76px;height:76px}
+#steps{margin-top:4px}
+.info{padding-top:26px}
+.info h3{margin-bottom:8px}
+.stat{height:45px}
 .purse{color:var(--wheat)}
 .purse span{display:flex;align-items:center;gap:6px}
 #money{color:#ffd37a;font-size:24px}
 .coin{display:inline-block;vertical-align:-2px;position:relative;width:20px;height:20px;background:#ffc452;box-shadow:inset 2px 2px #ffe79a,inset -3px -3px #b9682e;clip-path:polygon(25% 0,75% 0,75% 10%,90% 10%,90% 25%,100% 25%,100% 75%,90% 75%,90% 90%,75% 90%,75% 100%,25% 100%,25% 90%,10% 90%,10% 75%,0 75%,0 25%,10% 25%,10% 10%,25% 10%)}
 .coin:before{content:"";position:absolute;inset:6px;background:#623515;box-shadow:1px 1px #ffec8f}
-.tools{margin-top:17px;gap:11px}
-.items{padding:35px 17px 0 20px}
-.cards{margin:15px 0 28px;height:129px;gap:6px;display:grid;grid-template-columns:repeat(3,1fr)}
-.cards i{position:relative;margin-top:1px;height:101px;outline:1px solid #26434b}
-.cards .slot{display:flex;flex-direction:column;align-items:center;height:129px;color:var(--wheat);gap:4px;line-height:1.2;position:relative}
-.slot img{width:53px;height:99px;filter:drop-shadow(0 4px #081723)}
+.tools{margin-top:24px;gap:13px}
+.items{padding:22px 17px 0 20px}
+.cards{margin:12px 0 18px;height:124px;gap:6px;display:grid;grid-template-columns:repeat(3,1fr)}
+.cards i{position:relative;margin-top:1px;height:98px;outline:1px solid #26434b}
+.cards .slot{display:flex;flex-direction:column;align-items:center;height:124px;color:var(--wheat);gap:4px;line-height:1.2;position:relative}
+.slot img{width:51px;height:95px;filter:drop-shadow(0 4px #081723)}
 .slot small{font-size:18px}
 .slot:hover:enabled img{transform:translateY(-4px);filter:brightness(1.2)}
-.itemdice{width:100%;height:102px;display:flex;gap:8px;justify-content:center;align-items:center;color:var(--wheat);margin-top:14px}
+.itemdice{width:100%;height:92px;display:flex;gap:8px;justify-content:center;align-items:center;color:var(--wheat);margin-top:10px}
 .itemdice:hover:enabled{background:#1d3a43;border-color:#d5a25f}
 .itemdice small,.itemdice strong{display:block;font-size:17px}
 .itemdice small{color:#accac8;font-size:15px;margin-top:4px}
-.itemdice img{width:62px;height:62px;opacity:1}
+.itemdice img{width:58px;height:58px;opacity:1}
+#until{margin-top:14px;padding:11px 8px;text-align:center;font-size:18px;font-weight:700;letter-spacing:1px;color:#ffe29f;background:#0e242e;border:2px solid #8a6b3f;clip-path:var(--step);box-shadow:inset 0 2px #26414b,inset 0 -3px #07151c}
+#until.soon{color:#fff7cb;border-color:#f4b24c;background:#3e2512;box-shadow:inset 0 2px #ffd378,0 0 14px #f29d3866}
 .emptygem{display:block;position:relative;width:40px;height:40px;box-shadow:inset 0 0 0 3px #45626b,inset 0 -8px #254550;background:#18343d;clip-path:var(--step)}
 .emptygem:before{content:"";position:absolute;width:6px;height:6px;background:#82938a;left:9px;top:8px;box-shadow:8px 7px #82938a,16px 14px #82938a}
 #preview{gap:12px}
-#wash{display:flex;align-items:center;justify-content:center;gap:5px;clip-path:var(--step);background:#213e45;border:2px solid #ba904d;box-shadow:inset 0 -4px #0a1e27;min-height:43px;padding:3px 10px;font-size:18px;font-weight:600;color:var(--wheat)}
+/* 全部重洗移至存骰区左侧；所有骰子空位改为正方形 */
+.reserve{padding:0 26px 0 4px}
+.reserveHead{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:144px}
+.reserve strong{margin-bottom:0}
+#wash{display:inline-flex;align-items:center;justify-content:center;gap:5px;clip-path:var(--step);background:#213e45;border:2px solid #ba904d;box-shadow:inset 0 -4px #0a1e27;min-height:38px;padding:3px 10px;margin-top:4px;font-size:16px;font-weight:600;color:var(--wheat);white-space:nowrap}
 #wash:disabled{color:#8ea9ad;border-color:#496269;background:#172d36}
 #wash:hover:enabled{background:#385459}
 #wash:disabled .coin{opacity:.6}
+#cast{left:28px;top:98px;gap:12px}
+#cast .die{width:104px;height:104px}
+#cast .die:not(.empty){top:-2px}
+#cast .die .physical{width:88px;height:92px;top:-4px}
+#cast .die .sealBadge{bottom:-10px;font-size:20px;height:28px;line-height:24px;width:36px}
+#hold .die{width:92px;height:92px}
+#hold .die .physical{width:76px;height:80px;top:-4px}
+#table.seeding #hold .die:before{inset:0}
+#fresh .die{width:86px;height:86px}
+/* 圆盘内统一圆形摇骰/投存骰/重摇按钮（原生矢量字体保持高清锐利） */
+#board #seed,#board #wheel,#board #reroll{position:absolute;left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:100px;height:100px;border-radius:50%;clip-path:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:12;background:radial-gradient(circle at 38% 30%,#fff4c2,#f2be62 50%,#c67d33 100%);border:4px solid #7f431d;box-shadow:inset 0 4px #fff6ca,inset 0 -5px #aa5923,0 0 0 3px #f4c66d,0 6px 14px #040d15cc;color:#311b0f;font-family:"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+#board #seed span,#board #wheel span,#board #reroll span{font-size:21px;font-weight:900;line-height:1.15;letter-spacing:1px;color:#311b0f;text-shadow:0 1px 0 #ffe9a8}
+#board #seed small,#board #reroll small{font-size:14px;font-weight:800;line-height:1.1;color:#5a3118;text-shadow:0 1px 0 #ffe39b}
+#board #seed{animation:seedPulse 1.85s ease-in-out infinite}
+@keyframes seedPulse{0%,100%{box-shadow:inset 0 4px #fff6ca,inset 0 -5px #aa5923,0 0 0 3px #f4c66d,0 0 14px #ffcf6670,0 6px 14px #040d15cc;filter:brightness(1)}50%{box-shadow:inset 0 4px #fff9dc,inset 0 -5px #b56128,0 0 0 4px #ffe494,0 0 28px #ffe178dd,0 0 46px #ffa93877,0 6px 14px #040d15cc;filter:brightness(1.09)}}
+#board #seed:hover,#board #wheel:hover,#board #reroll:enabled:hover{filter:brightness(1.12);background:radial-gradient(circle at 38% 30%,#fff9d8,#ffd175 50%,#d98e3d 100%)}
+#board #seed:active,#board #wheel:active,#board #reroll:enabled:active{transform:translate(-50%,calc(-50% + 2px)) scale(.96)}
+#circle.inMotion #seed,#circle.inMotion #restCup{display:none!important}
+#circle.waiting #restCup{opacity:.42;filter:drop-shadow(0 6px 0 #071923ad) brightness(.82)}
+/* 顶部牌型摘要：轻量化半透明提示条，视觉弱于下方核心的「基础点 × 倍率」双框 */
+#handBreakdown{position:absolute;left:28px;right:24px;top:24px;height:40px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 16px;background:#0a1c24b8;border:1px solid #304d57;border-radius:4px;z-index:3}
+.htItem{display:inline-flex;align-items:baseline;gap:7px;opacity:.34;transition:opacity .16s}
+.htItem em{font-style:normal;font-size:14px;letter-spacing:1px;color:#8ba8a8}
+.htItem b{font-size:18px;font-weight:700;color:#c7dad4;white-space:nowrap}
+.htItem.lit{opacity:.95}
+.htItem.htPoint.lit b{color:#9ce6fb}
+.htItem.htElem.lit b{color:#95ecc1}
+.htItem.htCombo.lit b{color:#f5d57d}
+.htItem.htNone{opacity:.28}
+.htSep{display:block;width:1px;height:18px;background:#2f4e57;flex:none}
+.resolved #handBreakdown{opacity:0;pointer-events:none;transition:opacity .15s}
+/* 每小节通关全黑过幕与购买点增长动画 */
+#curtain{position:absolute;inset:0;z-index:30;background:#040a11f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none}
+.curtainRule{width:340px;height:3px;background:linear-gradient(90deg,transparent,#e6b458,transparent)}
+.curtainTitle{font-size:36px;font-weight:900;letter-spacing:6px;color:#ffe6a1;text-shadow:0 4px #452312}
+.curtainSub{font-size:20px;letter-spacing:3px;color:#9bc4bc}
+.curtainPurse{display:flex;align-items:center;gap:18px;padding:16px 36px;background:#0e232e;border:3px solid #e6b458;clip-path:var(--step);box-shadow:0 0 36px #ffbd4248,inset 0 3px #ffe08a44;position:relative}
+.curtainPurse .coin{width:32px;height:32px}
+.curtainNum{font:900 48px/1 Arial;color:#ffe082;min-width:86px;text-align:right;font-variant-numeric:tabular-nums}
+.curtainGain{font:900 32px/1 Arial;color:#7cf2bb;text-shadow:0 3px #0c3526}
+.curtainParts{display:flex;gap:24px;font-size:20px;color:#d6e4dc}
+.curtainParts b{color:#ffd97a;margin-left:6px}
+#dialog #actions .rerollShop{display:inline-flex;align-items:center;gap:7px;color:#ffe08e;border-color:#c8944a;background:#1b3640}
+#dialog #actions .rerollShop:enabled:hover{background:#294c57;border-color:#ffcf6e}
 #toast{position:absolute;left:57.5%;transform:translateX(-50%);top:276px;z-index:8;background:#0d222bfa;color:#ffdd8b;clip-path:var(--step);border:3px solid #c98544;box-shadow:inset 0 -4px #081820;padding:10px 24px;font-size:23px;white-space:nowrap;pointer-events:none}
 #table.collecting #hold{z-index:6}
 #table.collecting #trayLabel{visibility:hidden}
@@ -450,6 +500,26 @@ aside{background:#10242d;border-right:4px solid #995d32;box-shadow:inset 0 0 0 4
 .charmFlash{position:absolute;top:23px;left:64px;right:64px;text-align:center;color:#ffe6a1;line-height:52px;font-size:29px;letter-spacing:2px;font-weight:bold;text-shadow:3px 3px #5a3931;animation:signal .22s ease-out both}
 @keyframes signal{from{transform:translateY(10px);opacity:.35}}
 #formula .part.charms{--tone:#402e55;--edge:#dfbaff}
+#formula.balatro{gap:10px}
+#formula .handTag{min-width:110px;height:38px;padding:0 10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;letter-spacing:1px;color:#d6e4de;background:#0c1e26cc;border:1px solid #49666e;border-radius:4px;white-space:nowrap}
+#formula .handTag[data-tone="point"]{border-color:#4fa8c2;color:#a8e9fc}
+#formula .handTag[data-tone="element"]{border-color:#4ea880;color:#a7f2cc}
+#formula .handTag[data-tone="bonus"]{border-color:#c9a24b;color:#fae096}
+#formula .handTag[data-tone="charm"]{border-color:#a284c9;color:#e3ccff}
+#formula .handTag[data-tone="xmult"]{border-color:#d96c52;color:#ffd5a8;background:#3c1816cc}
+#formula .part.chipsBox{--tone:#104c75;--edge:#7ee8ff;min-width:172px;height:54px;padding:7px 16px;border-width:3px;background:linear-gradient(180deg,#1a6394,#0d3857);box-shadow:inset 0 3px #9cf0ff44,0 5px #05111a,0 0 18px #33b8ff38}
+#formula .part.multBox{--tone:#7f2226;--edge:#ff8975;min-width:162px;height:54px;padding:7px 16px;border-width:3px;background:linear-gradient(180deg,#a6302d,#61181c);box-shadow:inset 0 3px #ffb39c44,0 5px #05111a,0 0 18px #ff5c4240}
+#formula .part.chipsBox b,#formula .part.multBox b{min-width:58px}
+#formula .timesSign{font:900 32px/1 Arial;color:#ffde7a;text-shadow:0 3px #572b14,0 0 12px #ffbf4755;font-style:normal}
+.delta.multPop{--flash:#ff8674;background:#320f14}
+/* 翻出牌型购买点奖励：骰子金边高亮 + 结算铭牌 + 飞向左侧购买点 */
+#formula .part.luck{--tone:#593912;--edge:#ffd767;padding:7px 18px;gap:12px;box-shadow:0 0 20px #ffca4755,0 4px #08151f}
+#formula .part.luck b{display:inline-flex;align-items:center;gap:6px;min-width:auto;color:#ffea9e;font:900 25px/1 Arial}
+.die.luckGlow .physical{box-shadow:0 0 0 3px #fff8c4,0 0 0 7px #ffbe3b,0 0 22px #ffd85c;filter:brightness(1.18) drop-shadow(0 0 10px #ffd24c)}
+.die.luckGlow .shine{opacity:1;filter:drop-shadow(0 0 5px #fff9b0)}
+.coinFly{position:absolute;z-index:25;pointer-events:none;display:inline-flex;align-items:center;gap:7px;padding:7px 15px;background:#3f260c;border:3px solid #ffe07c;color:#fff4b8;font:900 26px/1 Arial;clip-path:var(--step);box-shadow:0 0 22px #ffca45aa,0 4px #07131c;white-space:nowrap}
+.coinTrail{position:absolute;z-index:24;pointer-events:none;width:12px;height:12px;background:#ffe483;box-shadow:0 0 10px #ffbe3b,0 0 4px #fff;transform:translate(-50%,-50%)}
+.purse{position:relative}
 #formula.four{font-size:17px;gap:5px;letter-spacing:0;left:6px;right:3px}
 #formula.four .part{padding:6px;gap:6px}
 #formula.four .part b{min-width:32px}
@@ -465,11 +535,11 @@ aside{background:#10242d;border-right:4px solid #995d32;box-shadow:inset 0 0 0 4
 #dialog #content[data-tab="table"]{padding:12px 25px 22px;max-height:590px}
 .scoreGrid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 #dialog .scoreCol h3{font-size:22px;letter-spacing:2px;border-bottom:3px solid #8b7044;margin:0}
-.scoreRow{display:grid;grid-template-columns:1fr 233px 90px;align-items:center;line-height:1.2;font-size:22px;height:58px;border-bottom:2px solid #294a53;color:#e2eddf}
+.scoreRow{display:grid;grid-template-columns:1fr 224px 104px;align-items:center;line-height:1.2;font-size:21px;height:56px;border-bottom:2px solid #294a53;color:#e2eddf}
 .scoreRow>div{display:flex;justify-content:space-between}
-.scoreRow img{width:41px;height:44px;filter:drop-shadow(0 3px #08171f)}
+.scoreRow img{width:40px;height:43px;filter:drop-shadow(0 3px #08171f)}
 .scoreRow .muted{filter:grayscale(1) brightness(.55);opacity:.63}
-.scoreRow b{color:#ffdc8b;text-align:right;font:700 23px monospace}
+.scoreRow b{color:#ffdc8b;text-align:right;font:700 20px monospace;white-space:nowrap}
 .scoreRow b.raised,.legend b,#dialog #content .raised{color:var(--jade)}
 .legend{padding:13px 0 0 4px;color:#cbdbd5;font-size:19px;line-height:1.55}
 .legend em{color:#9fa7ab;font-style:normal}
@@ -530,11 +600,18 @@ aside{background:#10242d;border-right:4px solid #995d32;box-shadow:inset 0 0 0 4
 #dialog .ware p{font-size:19px;margin:0 0 7px;align-self:stretch;color:#dbe7dd;line-height:1.45}
 .ware p b{color:var(--hue)}
 #dialog .ware .buy{margin-top:auto;width:100%;padding:8px;min-height:48px;color:#ffda8c}
-#bagLine{display:flex;align-items:center;justify-content:center;gap:15px;min-height:65px;margin-top:6px}
-#bagLine img{width:47px}
-#bagLine span,#marketMsg{color:#b7cdc5;font-size:20px}
-#dialog #bagLine button{min-height:46px;padding:6px 15px;font-size:20px}
-#marketMsg{text-align:center;min-height:26px;color:var(--jade)}
+#shopFooter{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+#healLine,#bagLine{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:6px 14px;background:#0b202a;border:2px solid #3c5961;clip-path:var(--step);margin-top:0}
+#healLine{border-color:#448a72;box-shadow:inset 0 2px #5fe8af}
+#healLine img,#bagLine img{width:42px;flex:none}
+#healLine .footInfo,#bagLine .footInfo{display:flex;flex-direction:column;gap:2px;font-size:18px;color:#dcebe3;margin-right:auto}
+#healLine .footInfo b{color:#7cf0be;font-size:20px}
+#healLine .footInfo small,#bagLine .footInfo small{color:#a8c5be;font-size:15px}
+#bagLine span,#marketMsg{color:#b7cdc5;font-size:19px}
+#dialog #healLine button,#dialog #bagLine button{min-height:44px;padding:5px 14px;font-size:18px;white-space:nowrap}
+#dialog .buyHeal{color:#86f5c4;border-color:#53b48c}
+#dialog .buyHeal:enabled:hover{border-color:#86f5c4;background:#1a473c}
+#marketMsg{text-align:center;min-height:24px;margin-top:4px;color:var(--jade)}
 #targetDice{display:flex;gap:9px;justify-content:center;margin:20px 0}
 #dialog .spellTile{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;padding:8px 6px;gap:5px;position:relative}
 .spellTile img{width:70px}
@@ -626,9 +703,9 @@ aside{background:#10242d;border-right:4px solid #995d32;box-shadow:inset 0 0 0 4
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="cube" viewBox="0 0 48 52"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M24 2 45 14V38L24 50 3 38V14ZM3 14 24 26 45 14M24 26V50"/></g><g fill="currentColor"><ellipse cx="24" cy="14" rx="4.5" ry="2.6"/><circle cx="10" cy="25" r="2.5"/><circle cx="17" cy="36" r="2.5"/><circle cx="31" cy="37" r="2.4"/><circle cx="35" cy="31" r="2.4"/><circle cx="39" cy="25" r="2.4"/></g></symbol>
 </defs></svg>
-<aside><div class="brand"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACTklEQVR4AUXBz2pUZxjH8e/ved+cOWqm4CIm09qWblxY7B3ooKgXMbciVYvkFrQQKJ04S8VFoXYhkpHBhWtRIYq2oHGS4J+KRHPO+zx1FOvnIz5Y+7kXUYz3SihAcj5TGNDgSiiMOQLSDscvbEtrZ7+Ng9/toT59hcXFr4lSgCAEChBia7rJ++37dA4e4e2jW+T133jy8DlZ0VKfvsaBxR4bW1MgQM5HIYxAFXR6hylemP/+BC9ePUXrK2SaDgtLB5g+/Yf1lVOMJhmllgurYz4RDy72GU0ySi3LqxNkNZYSZhLhxsxwXKHUYB4oQAEKGI4rlBrMg5Czd+kndsPJYQJ3eks96irTyBn0u4gv6irTyBn0u4gZURyyR4Cc6eYm537/E5NA4t6lY4wmGaWW5eGYTxyXA4GZYa5ga/oMASYxU0phOK5QajAPApCEZASw/e8b3CFDYAJJfJbMqKtMI2fQ70IESIDIHphBMiODQSQQ/zMFZ1euEsXIe2rMjIhgJmQ4idQ62Wmx9h1ezfPg1z6jSUapZXm4RiiICO5ePMpoklFqWR7dJlRwHIsQOy8fI0sMxxVKDeYBCIUhxHBcodRgHhA7IEBGVhZGIamhrjKNnEG/yxdOXWUaOYN+lxzzzG3cwSRyKYW3G3fxhUOcW/2Dd69f0/1qP+CEjEbi/OXrWBFY0OlClEKjlpxLZu/zv9jd9w2NZ3ZePuJNSsTCj+AJj5YAOp5h+w4tifrVDbIL8cHNMz+EM4cLkIi28JGcGTPDEeCYGdIuJ3/5W/8BARkQDaspXpYAAAAASUVORK5CYII="><span>投骰问道</span></div>
+<aside>
 <div class="stage"><canvas id="mark" width="41" height="41" aria-hidden="true"></canvas>
-<div id="stageTitle"></div><div id="stageName"></div><div id="steps"></div><div id="until"></div></div>
+<div id="stageTitle"></div><div id="stageName"></div><div id="steps"></div></div>
 <div class="info"><h3><span>对局信息</span></h3>
 <div class="stat purse"><span><i class="coin"></i>购买点</span><b id="money"></b></div><div class="stat">剩余出手<b id="left"></b></div><div class="stat">骰池剩余<b id="pool"></b></div><div class="stat">累计伤害<b id="dealt"></b></div>
 <div class="tools"><button id="menu"><img alt="" class="pxicon menu" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAwAAAAMCAYAAABWdVznAAAAc0lEQVR4AZXBsQ1DMQhAwYdExzTsR8l+TENNfiQX1pcVK3fC0pXDhXkIX105XTn80JXDQ1nMQ7pyODAPYVE25iFcKJuuHA7MQ1iUjXkIF8qmK4eNeQgvysY8hAvlpSuHm64cHl05HHTlsAhLVw4X5iH86wMdHy30UMfkogAAAABJRU5ErkJggg==">
@@ -651,16 +728,18 @@ aside{background:#10242d;border-right:4px solid #995d32;box-shadow:inset 0 0 0 4
  <div class="cards" id="charms"></div>
  <div class="section"><span>道具骰</span><small id="bagSize"></small></div>
  <button class="itemdice" id="bag"></button>
+ <div id="until"></div>
 </div>
 <div class="middle">
-<div id="preview"><strong>出骰区</strong><span id="count"></span><button id="wash" hidden>全部重洗 <i class="coin"></i> 2</button><b id="score">0</b><span id="scoreTag">预计伤害</span></div>
+<div id="preview"><strong>出骰区</strong><span id="count"></span><b id="score">0</b><span id="scoreTag">预计伤害</span></div>
+<div id="handBreakdown" hidden aria-live="polite"></div>
 <div id="formula" aria-live="polite"></div>
 <div id="cast" class="row" aria-label="已选待提交的骰子"></div>
 
-<div class="reserve"><div><strong>存骰区</strong><small id="keptCount"></small></div><div id="hold" class="row" aria-label="存骰区"></div><button class="solid" id="seed">投出 3 颗存骰</button></div>
+<div class="reserve"><div class="reserveHead"><strong>存骰区</strong><small id="keptCount"></small><button id="wash" hidden>全部重洗 <i class="coin"></i> 2</button></div><div id="hold" class="row" aria-label="存骰区"></div></div>
 </div>
 <div class="tray"><div id="circle"><img id="cup" alt="" hidden src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADUAAAA0CAYAAAAqunDVAAAZyklEQVR4Aa3BCXiV1bmw4edd69s7OyMkjGGMCIKMIg6goCKDghgtTsfjqdpW1DqBWpyZFAUnUFEcUOtY24KizAYrCiqCiIAgCmGGJEAIZM7e37fWe7S/vf5eXra19ty38H+gaMIwrbch1ntO790UXIgHVGD3qjJEwaP8jajhO05Ajef4KZ8K/4eE/yOH5l2gaQJzJnyGjwVsq6pHMRhjwFnUCN4nQUJEFYsgkoZ3wvnD8xCbDgJ9HvlU+A8J/yGdX6h1NWm8OvVzqpznhnEnk5QkmWIpXrcLpwZNRYQxR7rzWE2QtB51lnjcEaUUl5bOH2fvJMBw/sgWpJJwyrQ1ws8k/Ex1sws1MobXH1rLoSrPzVOOx4vlvYc3kLQRx/fNp+ybKvI75bL1izIKeucR1cHWTQfo0q85K/9yiH6nNWbN8sMY8fQa2Bxv4K05+/E24LwLmnPi5E+FnyHgZ6icN1Ln3LuanYcCRk/pBUHE6ue3YAOl66nNUBejbPN+RKB0czlDbu2OBLD8ifWce1c3RISDG6rZsOoQJw3Mw0dZLH93J1jDRRc3IRVlM+elLfxcwr+pZt4IfXviRkrqI26YdDLvPrOZY3tnEYpS8XU1xgogoB5Vj1UhsgbxQuA9kQqBsdRrSNlhj5cITx29T26Ds3FsLGT+nBIGFbZg7p/38uDug8K/yfJvSC65QF+950s2piLGPnAcS6dvouOAxlRsruWE/+nKvs/2ABYBBAtiUG/pf+MxtDsph+2ry+g/pgttT8ll5+rDVNWlEAxGhP37QtZ9WUHxllrOPq81KxZXUnhxPloiE69o3WLi4gMVk/iJhJ/oyJyRuujhz9l5KGDsI71ZPG0DnfrmUrahgtNuP5HV0zfTd8zRrJi2lShWR4tOOXgiRAT1gMYQDYnEYMUgDjCw5uNDiEBMBZKWS6d0ZerNqzlrRAf+srCUgcPyeGnuXi4rzKff9C+EnyDgJ6h843yd/eBqth6C8VO78PrUDZw+oAklXx3gjNt68MlDaznp2qNZ8ehGmnTLIu6bUrrlMHghcEKKgFPHtCMghw+fWEXohLKKSmLpCU4c0IIw5flkaRm/fbQn912/mnHT+/Dw7V8xcERj3n3nAL++oAMv/WkPP5XhJ4iJwZDOxMd6sfCxbRx/aibbNlfQ74berHxkIyeO7cby53bQqHOMg8XllG45Ak4QFGeE/jcfzfLHv+a9xz/ilBu6ceYtPbA2TpT0rP6olDWr9jLg7Ga8dOcX3PnEAO6dsI6x006kaFE5pw9vzoI/7+HyC5pz1bGtlZ9A+Bfq3rxYX31kGTvLGjHukW7sXLWLL1ZWkp+bhmrImdd0Z9kzW8nv3oTOZ+ThjWIlnZUz1mFEeHpTOSQdngCvBmsNiGdoq3ScMUgkgOBiNfTo05qixaXc+eQpTL1xE3c83oXxN67kgsJWRAgvzd7PpRe159RHPhb+iYB/YtmYnmqNsuNQGhOnduWVqRs45YwmGLHsP1JPi5wcip74hoITstj95X66DC3g0xnrqG2AWesPgwivL7gQEym13+xGxRM6hzrPmPHFWKljWEE2F95xLHEsXhxqhQfGfMRtj/Zn8u8+IxYTkmooWnSAK37RllffKmbNLT31hGkbhH8g4J+YMfcguz5KYWMe4jH6D2zBupUHcSogFhvU0LpbM/Z+eZiYN6iPwHte21TGH5b+BitC/mVLSfeG2gBiXhA1BBJj5YSupJsYt4xbTXLSJpIijJrUk78sKWPosPY8cPtKxCsWw7LF+zh7eD6IB7V4a/hnDP/AJa3z9fmHeiHJkLHj+zJ72ueIGNAAgwNVmhzbkrLNtVgCMPDh4xuYubaaZxbcRMeLVkHb08mSODUxSER8y+OBlCbp/UQ53Z6t4sH7+rBsdxVxPEYEbwTvBOPjiAhePF5jiHXMn7ebKwvzeXp2KavuOVn5Bww/4sJ2jVQA7x0+EccGBqmJs/LDHThCrAoYTyqZpKy8FkJLInBI3BFGiktLse3jmxBShGGIJ2D7e9exa8mdiBGMMZjAIlEDKY6gpoEwCHhgzEYcEcv/UsLQ4Y0RUVTACSxdWIV4cEYxCmlVloVX9FZ+hOEHiq7qpRplYkWwZLC2/AhOa+k9PIdfTepPBmlcPL4PJGOkxRMkTcgpv+vMjlJ4+dNDPD29G2lp6RgRBBBArAEjIILy/3nvOOlxywMTzmT5nkNgavHqMWJQ9ahXvPeICEltYMiI1oSk8JFDjPLKssP8GMMPvFh0ECsRnfME8fWkvFD+VRVrl1WgBqqiekRSaDzCm4hfTjgBojSwKZLEsKEQOIcr/wp8gGJJC1O0OmMGbYc8hKiAGvCCEuBNyIHiCozLxHph/LTBqEuAA1XDhOmnknAw7tGTmT1nD97HwAia7gHPwlEnKz9g+DsLLu+hKQ9GPaiCEawYbJrn+JOb8vL4NcSCAAWMBIRhBCnPm1NWY43Ba0RDQxJRjxqPq1jP9gWDgTg2ngkmjlOHqvL3vEAkDlWHRlXc+mBHiGIYkwZkkFIBLxRe0JKEt2CFMAzx3vPGwj38kOF7S687QV96/wBBKsVReZmgigKK4n2MZSvKuWJCD1wY4RWi0AMCJsEvxh2LcwYRQbyl5sv1xGyAiBCE6Wyf2Izt9zRh473tcM7jUMDzNyqg6gDP/betBhvHGEVNDZNuXklD3PG761cz/61dGKtEXhCjIB5nIpZdfbzydwzf816wPsWYi9sQ9wJeSRqPeo+xjn4DmyOkUyceqwKSAo0z8671WI2xp7YaQaioqMDiqF37CXVffELdptWk1IAxpHvPwqGe9Mjy/3j+SgQBRAx3PdwXlRAkhSfOhOnHU1EbMe3ZflxyXmfq1CEiiBi+47FMn7+Xv2f41uhO7XXWO1sxaQm8d4DHC4hTRAxWMvlkWRmTbv2AfbX13HvrF5QednynOlXJ5NGfklKDc4rxcbqPL8ULeAEvgkFpN2E/ncZ/BQ0RbwyL+I4qRIElRoBoEqsWIcH9Y78i0gBRDxLHYqiXkJfeKUYFjFpUPd9xxgNC0ag+yvcCvlV4ZhZPvlsHUYiIgijOQFwNHo9Sy4ChzVnwzh6MBggRXiweBQ2IqxBGQu+mwoRndhBmZ7JxmcFohIhHBbJdhBpPLJZBgwXBoHiWnhbyyCvFHJPbiHrvmfy7VVipw5gmuDDg6qs/xBjDLTd8xGUjOpIdNvAd9YKqwUlEtrHMWrSXvzF8S7wlHllEwXuPEWFXDYhYIiDSdBbP3cHwwtYYMWAErOA1HdEQI4Z7Hu9HpBBX5Z1ftOe8DzxpeKzPQbH8cVCcNwdmk0xzXLBE8KSI4ooTQ+CVuNYjROAENXHEQLlXjHGIOC476yhemredOpvJd0QEI8LYwrZEAkYC3h3VTfmW4VseQ2gFQUAskYcw9NSGSTI1wfRnN3Hp5b1I1ibBR3jAO8d7S7ZwxtDWBMaiOLwRChonmPHCNywdno6LxRnyCWBAxJCMWwqLAjQeY8lZCZb1tzz4h910zAm5a1pfkBixeIpTBubx+zm7CaMQ4yMCI0Qerh15DM/O3Yo1IMSwqRhOBY/H48hO8ldm+XU9ddaiQzg1iAISgArndUgw48lt3PfQCUSkOBymWLikguFD22CdR2OWMZNP5qMVhxl0bh6BT2fctFO499F+FLQIeegPW5j25h7eH1JH3FqMEayvZ8nQgMWDDA+8tokHZ++hW9MG1Ed4EUAZPLgZb88/TH1gUBRjYlw+rAWvLS4laR1xG2fMlW148M876JibxDmHF8WL5+FlR1h4VUcNVA2RCUn4BpSAMCUMH9aUvZ9XEEUe8Q6NEsx8oZjbrj+KqpI6LAnunt6HKb/dwJ2Pnsx9N6+iNrmF5UX78SooAV0yITCGx17dixolxKAKQhyxDfTMbUQYRkx8cCDqBe+SDBmaz8t/OsD0F/sy+qq1pOIViMaoN8I1w1vzxPwtZLosfCjgIyKNYYxBRFBVQBAaYVQVMY5jGucAiidJp2NbEHpoaEjx+fJipj81kITEiDTg3QXlDDqnJVHkuH1GN+697WNum96DFW+XMHhgc6wqAd9SiLzn5ef788oz/TnOpvPG8yfxxst96ZqehnchYj3jRq9g4tglrFpaxvNzDvDQ73sz+uoveeqVk4gn41x5Ziv+OHcXoRh8XcDUqd15fd4h2mQn2JcEFUFVAItoSLoYjIjBK0SREBfL80VVNEiKDYfqOKNFGu9/eAQvjlrqeeTpTZxzaT5v/LmYLz7YgyGD8dN7MvHmVdwxsz9vL93D6UPzGDSkDZZveWXKmM8gnsPYWd0Qacmk6z+GoB4JBB8ZBg8v4KwhXXnljc3MeuU0brriA554thfzZ2zgl5e05bmlpfzPRUczc24p1fW1oI6kT5IVGm4a0RRnDHjFYBADDWGSQEQwPiCQJC2bNKPkUDleMujTPB0jcbrm1bN28de88NgJXDlmPU+9uo1rL+/Nqy9upr7Kcdqwo5k8czi3XbcUJM5bC8tRdVw8rANq4IOivdx/41IIDhGnCTkupNbEGHJ2R3zoeHnuDqKGWp57ZSQ3XV7ErNcLuelX7zGy8Che/ePXXHphN56fvYV0U8lTzwzig3nbKa+oxTbOQIOAWW/uw6ujQ3ac7dWQnQgIRB2BeoYObstTs7fRJjeDu+5bwyP3HMvS17ZgyeCdpeU0Pyad5z6dxA39xvH4S5v43SXteX52MZmZabz+px0ICvE4kXqSEbywoJi4WKY/fQYxE+F9hBHBaYJR177Hi3OLEaNo4Amy0rnql0X8/tUBjL7yfa4obM6ri8q4pLApL7xVjPMZzHqyP6uX7eKDjXW0yk1QUtqAGoeKEsdhfYSLIEzVEXh1qIBDODovC8QRRiEushQcl8uSRQfp3zrO75/Yxu25f2b66nu5tvftPP7WHkb98ihmvLKF35zblnpreHvBHsQGgGLEEqny26uLEAQjQhgmyY5lgAgKGATnPAKYNOX9+cUUntOEae9sY/TITjz9dgl1qWreeO4EVr63ixfeLCM/LyLuMrjushzqfYwIT0HjDIadnk/xvBJCYzBqBOeVJ+fuweJwPmBo+wxuffAbju3Skj6tslHS6NWiOXdP+ZJM53n18+mk1PPEayWMOq8Tljhvz63gV+ccxSXntMGHgsPhbYxZzw9k1rMDsakEzzw3iOkzB5CZCoh5TzzpuGxEU64Y1pYbz2nHnLf2ky4Bvz63CzPeKgNveO3lQaRijZhbdIjI1OJ8HENEt+4dmDl7J6qwr6YWMfyV93Hk/Wt76MwFpWT5dK4szOS9ojI6tGxM0c4Uj07uSTqOJa9tZ2NpA8O7NGXe5koe/PAe8IZLT76bhFUUw9XnNsaFafxhQTnWBFw6vBHWWFQNMW2gNoA0p9SJIR0hVAM+yevza0m6Gn498igSMcPMBbvwDYL3wsvPn4Q3AbffvIoMgVCUkhrH/Xd0Zu/6Gh6fv48oBvGGgJRNESPgqsJW2CNlmRPvuLgZ72+qoV/3PLRaEYTOecKseQcY0L8VnXo2Zc1nZRydK7RrmcGTU4oY9JvjufCqoRRedxYLn3ufj76uZO2uakad15wTjsmk0sFLi/azrriSrl1zeX1BOd07N+Hl+WX07JjLi4v2clLnXI7rnqBHjzyefaeET7+uxnjHCy+eyvnntydFFnfdupLdNQ3kJdJIF8uNV7TiwLZ6Hpl3gI45jqoGz+iReazc7Lh+ZGNmLKxBCgva6u2FuTw2dz8dAs+5w9uydX0t+8oPU9Akl0U7Kpj60ECaDx7K8qvvY9lW5awujfnLNwcYMriAAXeOAldPw1eruWHUIhwONMSHafz64qNJJ0YURagqIgYRQQVqY5bfv7GZuEsh8RiqIVMn9KVZq6akfBrv/XENyzfWE6RSiHhKK+p44P5eVOy2TH5+PcbGcE5pnx0yZMhxPPvWl9xwQUvOmLFBhG9tf3GA3jl6JwUt6hg8qB0rivZSkJ8gHaFOhEUHI+YsmwA4JvW9mzP75KPes2hbDZU+xZWD2tHj/C4c2X4AVU/KC3dPWIvBAAY1ghpF1REEFgPEMdS7eq69pAPtjski3WSgKhR/eYg/f1hCWtKwN1lN+8xMkmHA1FnHcnALjBn3Fe0aCbu0gVgy4trhrZm+uJQshSuHpzP42Z0ifOv8Nq318fHdeW76BuImxtXXF7DgD9uJGcN51xzLQ/etY8fhel7e+BDi43xy5cOExvHh5io6NcukNq7sqKjHeeHCwfm06t4UKxbjwJPExCwqULqpkiiK+I6oQUmSZjOoMTFeL9pFZXUV6hJYUrTNzGF75SGaScC03w8lIsb1v1lGq7yQfUcMLROWEYOaYkzAtMW7GTO0gEcWlTBvzz4Rvrf7hXN13MRPaZ+b4OyhTekxoC1/emAti0tCruuVh5eIF78O+cMHkyEopWzehzz56Occ3RS8S+ebqho65WSx9UgDDkMDQmAsimJE8epA+KvAW1zM4FOemI2zv6qSSASJPK1zMjhQ5SjIiXPPY32wouDg0lEr6ZSWAJMkFfOUVAb8urA5z84/QKYafjUylzNmrBO+ZfjerfdsZPzdfdlysJ7l845Qs6ee37w+mhOyLWIUI472gXLh8XcQkkXTEWcz+S93MHB4AWI8GRIDPEdlWQqy06iuqgfjEOMpq6zBi1B2RDlYkySmSml5PQdrkuw9cphWmekEZCDGUF6nXDy4KZMe64uqgSCdX/3mY3pkpvPbu/KplzTSnWXqHZ2ZvaSEQCPuv7s96g1/Y/leQW7OxN5NIi757/as+6yMqLie3JzDnDX1l2yZ8wlxCSg+FHLuiek8cP9yZj/3AcO7p8hsl03vgW3pdBRs/aISxaPxkJJKJZEQxEBlg5ITD6iuj7DGkB23VCU93ntigaVpPI2SOs8tw1oy8tJ2tG2fR6JRnMuvXsG8OdvIb5SBC6qZ94Gnmani2jEd2bmhnE+/CrmxsAn790c8vKCU4qqaSXzL8r2tVZWTakp04uDTWjF7UTnHtBSWfFRJQWYpfa65kK1FayktVy66qTMtDhyhqsrx4ry9LFqwnTO65hCK0PG4JnTtmUe3nq1J7arnUF2KEEttTQPNM9JokhGQGzMYVcoblHiQxvXnNOOYggT9uuTg1JPdIoux937BO/N3I0AqUHJjIdbHaRKLuOaWLny9poqnF+9BJIPenRrz9LtlvLO7RPie8AMjC1rojDtPZPSkL/hV7zRSkkn34Y3o+IvLeKDHfawJUlx3fBM+2FFLpxxLvQlYuucwEMcYx6N39cR4jwJiLDHxeJ/Ftq93ghf+RhTEGnzkCG0uz8zdgiJ4UY5Og1vG9OCmBzdigiRtjcVoDtfe1oItnzneWLybw8mDTLt/ELdM3sA7e0qEvxPwA2/t3C83rd+rT4zrxKh71vPbU2OUvFtCZmIh507pye3nD6XoyqeIGpKQk0Gmq+WY3ARtM4Vk0nH75HVENkYQKkaEKPA4L4gqFst3VCA0IJFHvMfFK4gTIRoDUUxgKN5chQq4mgxundqJ9SvK2PdFHUUfHaQyqmbG/aez7/MaXBTxQ4YfMWXhfmqlMc9M6cUbqxtIBs2ZNn45PUYUsvPZPzFsxlWMGdsNbyGMRcRcBr+4phtxG3BS0wSZwIB2mbTNtrTMyCTNQ35OnGY5MVpmW1pkpRF4T8w4po07jhgpCjLTUVGsKi5Vzcy5Jdx+SXPapDt2bK4ku3k2b394gEPVIdPvO4HtX6QYv2gHC0oPCD9g+RHbKmsmla9NTRwxsB2F57di4jNruKhPB7bMW0GbHvlUlmznpUd30L1vJv0HHMXqNeW8saiMFlkGIwFl9SHqQ0BQFcaPPZ5VnxwEPCiIBFSlIggjOje2fL41pHEswZFkPaEKV45oRkmpoVm68F//3ZVZr33Dpq0H2FWTxpQJXSnZeISHivaweOc+4UcI/8RZrVvpMxPb0n7IufxX36f5bb9crAgfb6rkuA4BnUccwysz13Hmac0hlUVB7zTmvLyFtaX1tMpK4LwjGQupqEqnSY5DfIQ1AaEXdh+pIW4FH2Zg47WMHtGFWNJTF/PMW36E665vx91TNmN8Bi1ykxyu8kybcCJb11Uw+e2tLNx3UPgHhH/h7DYF+sxdHWl//kguOHUyVoVRvVqyu2w/3ljUR5zzy25s33yIj98/iKeBUCIGDyxAFJQUzicIJIVRj3OKmhhIhPceEWHm2xWkjOO2wnwijfP4gu20z8tgT00SEyVw3vPY7T0p3rqbx5dU82bxLuGfEH6Ci9u2UZUkz39yN9UL5nDlHd+QoI7zuzbBRYZd1UdolpmJcw30O6M1kbcEGuC8R0yEugzEN4AxGO8IHYgNiGFQVZwLiZssHl70DTGXgcaVqlRIrBoefvRYYpLN6ImraRDP0r37hX9B+DcMbNtW318xFqyjbN4Crhm/nCiRRjwJAzs0Rr1F1fDp/iraZSZQlHpjqa5uoHFOgCIEKJEX9tV7rOevvCqe7wTEtQajcN357Ti6a0tSiThj7l/H2zv2CT+R8G86r0MbFbE8dXNvIurBpAhswA2T1xNTR+A9zkB+TmOcd3gRjtRV0ygrGxUw3hN5OFzjUQkJVFAVUAHnueYXeQjZBCj3LSoladL4YOc24d8g/Ezn5TdVG1NuOqcpHbt0hHgt3qQRT1ZTHWQwYfLXBNaCV+o1QgERQbzH2gDvHeI8N1+UTyqKIBYDVaIqZeaKclDD7J27hZ9B+A8Nb99KRQVBMSbgxrPy6NirKahFVRERvPfEYzF2rt8PYrACTiMwCpLGH5eVsa86RFUJsSzavVf4D/wvsK9H61mBIb0AAAAASUVORK5CYII="><img id="restCup" alt="" src="data:image/png;base64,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"><canvas id="array" width="69" height="69" aria-hidden="true"></canvas>
-<button id="reroll" hidden><span>重摇</span><small id="rerollLeft"></small></button><div id="fresh" aria-label="本轮新摇出的五颗骰子"></div><button class="solid" id="wheel">摇 5 骰</button><div id="trayLabel">摇骰区<small id="available"></small></div></div><div id="note"></div></div>
+<button class="solid circleBtn" id="seed"><span>投存骰</span><small>3 颗</small></button><button class="circleBtn" id="reroll" hidden><span>重摇</span><small id="rerollLeft"></small></button><div id="fresh" aria-label="本轮新摇出的五颗骰子"></div><button class="solid circleBtn" id="wheel"><span>摇 5 骰</span></button><div id="trayLabel">摇骰区<small id="available"></small></div></div><div id="note"></div></div>
 </section></div>
 <section id="cover" aria-label="投骰问道 · 无尽试炼">
  <canvas width="992" height="546" id="night" aria-hidden="true"></canvas>
@@ -670,7 +749,7 @@ aside{background:#10242d;border-right:4px solid #995d32;box-shadow:inset 0 0 0 4
  <div id="elements" aria-hidden="true"></div>
  <button id="start"><b>开始试炼</b></button>
  <button id="how">玩法说明</button>
- <span class="edition">山门夜战　v0.9</span>
+ <span class="edition">山门夜战　v10</span>
 </section>
 <div id="toast"  hidden role="status"></div><div id="overlay" hidden><div id="dialog" role="dialog" aria-modal="true" aria-labelledby="title"><header><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></header><nav id="tabs"></nav><div id="content" tabindex="0"></div><div id="actions"></div></div></div>
 </main></div>
@@ -681,10 +760,30 @@ aside{background:#10242d;border-right:4px solid #995d32;box-shadow:inset 0 0 0 4
 (()=>{
 'use strict';
 const ELEMENTS=['金','木','水','火','土'];
-const POINT={five:['五同点',400],four:['四同点',325],full:['三带二',275],straight:['顺子',240],trips:['三同点',195],two:['两对',120],pair:['一对',80],high:['散点',30]};
-const ELEM={five:['五同属性',375],four:['四同属性',300],full:['属性三带二',250],all:['五行齐全',115],trips:['三同属性',80]};
+// [牌型名, 基础点数, 基础倍率]
+const POINT={
+ five:['五同点',100,10],four:['四同点',70,7],full:['三带二',45,4],straight:['顺子',40,4],
+ trips:['三同点',30,3],two:['两对',25,2],pair:['一对',15,2],high:['散点',5,1]
+};
+const ELEM={
+ five:['五同属性',70,6],four:['四同属性',50,4],full:['属性三带二',35,3],
+ all:['五行齐全',25,2],trips:['三同属性',15,1]
+};
 const basePool=()=>ELEMENTS.flatMap(e=>Array.from({length:6},(_,k)=>({id:e+'-'+(k+1),el:e,n:k+1})));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const fmtMult=m=>Number.isInteger(m)?String(m):String(+m.toFixed(2));
+function scoringIndices(hand,pName,eName){
+ const validE=eName&&eName!=='无有效五行牌型';
+ const nCnt=n=>hand.filter(d=>d.n===n).length;
+ const eCnt=el=>hand.filter(d=>d.el===el).length;
+ const out=[];
+ hand.forEach((d,i)=>{
+  const inP=pName==='顺子'?true:pName==='散点'?!validE:nCnt(d.n)>=2;
+  const inE=!validE?false:(['五行齐全','属性三带二'].includes(eName)||eCnt(d.el)>=3);
+  if(inP||inE)out.push(i);
+ });
+ return out;
+}
 function evaluate(hand,partsOnly=false){
  if(hand.length!==5)return null;
  const ns=hand.map(x=>x.n).sort((a,b)=>a-b), es=hand.map(x=>x.el);
@@ -698,86 +797,137 @@ function evaluate(hand,partsOnly=false){
  else if(ec.length===5)e=ELEM.all;else if(ec[0]===3)e=ELEM.trips;
  const combo=p!==POINT.high&&!!e;
  const pScore=p===POINT.high&&e?0:p[1];
- return {pName:p[0],eName:e?.[0]||'无有效五行牌型',pScore,eScore:e?.[1]||0,bonus:combo?75:0,total:partsOnly?null:pScore+(e?.[1]||0)+(combo?75:0),combo};
+ const pMult=p===POINT.high&&e?0:p[2];
+ const eName=e?.[0]||'无有效五行牌型';
+ const eScore=e?.[1]||0, eMult=e?.[2]||0;
+ const bonus=combo?2:0;
+ const pipIndices=scoringIndices(hand,p[0],eName);
+ const pipScore=pipIndices.reduce((sum,i)=>sum+hand[i].n,0);
+ const chips=pScore+eScore+pipScore;
+ const mult=pMult+eMult+bonus;
+ return {pName:p[0],eName,pScore,pMult,eScore,eMult,pipScore,pipIndices,bonus,chips,mult,xMult:1,total:partsOnly?null:Math.round(chips*mult),combo};
 }
 
 // 纯规则层。下标用于内部存储，界面和奖励按从 1 开始的局数计算。
 const FOES=['游魂','野鬼','怨灵','魇鬼','鬼王'];
-const EARLY=[600,810,960,1030,1110,1140,1160,1180,1200,1250];
+const EARLY=[900,1200,1450,1650,1950,2050,2200,2350,2500,2850];
 function stageAt(index){
  const n=index+1;
- return {name:FOES[index%5],boss:n%5===0,
-  hp:EARLY[index]??(1250+(n-10)*17+Math.floor((n-10)/5)*15)};
+ if(index<EARLY.length)return {name:FOES[index%5],boss:n%5===0,hp:EARLY[index]};
+ const k=n-10;
+ const hp=Math.round((2850+k*160+Math.floor(k/5)*250+Math.floor(k*k*4.5))/10)*10;
+ return {name:FOES[index%5],boss:n%5===0,hp};
 }
 const SPELLS=['飞剑','御剑阵','焚天诀','太虚止时'];
-const powerOf=total=>total>=600?3:total>=450?2:total>=300?1:0;
+const powerOf=total=>total>=1200?3:total>=800?2:total>=450?1:0;
+const HEAL_BASE=14,HEAL_STEP=3;
+const healCost=owner=>HEAL_BASE+(owner.heals||0)*HEAL_STEP;
 const PRICE=[18,23,29];
 const CHARMS=[
- ['双喜临门','一对伤害 +15，两对伤害 +35。'],
- ['三花聚顶','三同点或三带二 +40，四同点或五同点 +75。'],
- ['五气朝元','凑齐金、木、水、火、土时，伤害 +45。'],
+ ['双喜临门','一对 +20 基础点、+1 倍率；两对 +30 基础点、+2 倍率。'],
+ ['三花聚顶','三同点或三带二 +3 倍率；四同点或五同点 +5 倍率。'],
+ ['五气朝元','凑齐金、木、水、火、土时，+30 基础点、+3 倍率。'],
  ['回风符','每局多 1 次重摇，合计 3 次。'],
- ['七星剑','顺子伤害 +45，同时五行齐全时再加 45。'],
- ['聚灵葫芦','同一五行最多有 3、4、5 颗时，分别 +25、60、100。'],
- ['藏锋诀','留下的 3 颗存骰有相同点数时，下一手伤害 +50。'],
- ['乘胜追击','连续打出相同点数牌型，每手多加 30，最高 +90。散点或换局中断。'],
+ ['七星剑','顺子 +4 倍率；同时五行齐全时，总倍率再 ×1.5。'],
+ ['聚灵葫芦','同一五行最多有 3、4、5 颗时，分别 +2、+4、+7 倍率。'],
+ ['藏锋诀','留下的 3 颗存骰有相同点数时，下一手总倍率 ×1.5。'],
+ ['乘胜追击','连续打出相同点数牌型，每手 +2 倍率，最高 +6 倍率。散点或换局中断。'],
  ['缩地成寸','五颗点数互不相同，就按顺子结算。'],
- ['天地共鸣','复合奖励额外 +50，从 75 提升到 125。']
+ ['天地共鸣','触发复合牌型时，最终总倍率 ×1.5。']
 ].map(([name,desc],id)=>{
  const tier=id<4?0:id<8?1:2;
  return {name,desc,id,tier,cost:PRICE[tier]}
 });
 const GRADES=['凡品','灵品','仙品'];
 const RELICS=[
- ['双生骰',16,{'一对':20,'两对':20},'让第一颗骰子复制第二颗的点数。'],
- ['聚星骰',16,{'三同点':30,'四同点':50,'五同点':50},'翻转一到两颗。1 ↔ 6、2 ↔ 5、3 ↔ 4。'],
- ['两仪骰',19,{'三带二':25,'属性三带二':25},'交换两颗骰子的点数，五行不变。'],
- ['步罡骰',18,{'顺子':40},'指定一颗骰子，点数加 1 或减 1。'],
- ['五行骰',18,{'五行齐全':35},'将一颗骰子的五行改为指定属性。'],
- ['归元骰',20,{'三同属性':30,'四同属性':50,'五同属性':50},'使前两颗骰子的五行与第三颗相同。']
+ ['双生骰',16,{'一对':[10,1],'两对':[15,1]},'让第一颗骰子复制第二颗的点数。'],
+ ['聚星骰',16,{'三同点':[15,1],'四同点':[25,2],'五同点':[30,2]},'翻转一到两颗。1 ↔ 6、2 ↔ 5、3 ↔ 4。'],
+ ['两仪骰',19,{'三带二':[20,2],'属性三带二':[20,2]},'交换两颗骰子的点数，五行不变。'],
+ ['步罡骰',18,{'顺子':[20,2]},'指定一颗骰子，点数加 1 或减 1。'],
+ ['五行骰',18,{'五行齐全':[15,2]},'将一颗骰子的五行改为指定属性。'],
+ ['归元骰',20,{'三同属性':[15,1],'四同属性':[25,2],'五同属性':[30,2]},'使前两颗骰子的五行与第三颗相同。']
 ].map(([name,cost,boost,spell],id)=>({name,cost,boost,spell,id,
- summary:Object.entries(boost).map(([key,val])=>key+' +'+val).join('、')}));
-const freshRun=()=>({hp:5,coins:0,charms:[],bag:null,levels:[0,0,0,0,0,0]});
-const boosted=(key,owner)=>RELICS.reduce((v,q)=>v+owner.levels[q.id]*(q.boost[key]||0),0);
+ summary:Object.entries(boost).map(([key,[c,m]])=>key+' +'+c+'点 +'+m+'倍').join('、')}));
+const freshRun=()=>({hp:5,coins:0,charms:[],bag:null,levels:[0,0,0,0,0,0],heals:0});
+const boosted=(key,owner)=>RELICS.reduce(([c,m],q)=>{
+ const b=q.boost[key],lv=owner.levels[q.id];
+ return b&&lv?[c+lv*b[0],m+lv*b[1]]:[c,m];
+},[0,0]);
 const dieCount=(dice,key)=>Math.max(0,...dice.map(d=>dice.filter(x=>x[key]===d[key]).length));
+function effectLabel(e){
+ if(e.label)return e.label;
+ const parts=[];
+ if(e.addChips)parts.push('+'+e.addChips+'点');
+ if(e.addMult)parts.push('+'+e.addMult+'倍');
+ if(e.xMult&&e.xMult!==1)parts.push('×'+fmtMult(e.xMult));
+ return parts.join(' ');
+}
 function calcHand(dice,owner,state){
  const r=evaluate(dice),p=owner.charms;
  const effects=[];
  if(p.includes(8)&&r.pName==='散点'){
-  r.pName='顺子';r.pScore=POINT.straight[1];r.combo=!!r.eScore;r.bonus=r.combo?75:0;
-  effects.push({id:8,add:0});
+  r.pName='顺子';r.pScore=POINT.straight[1];r.pMult=POINT.straight[2];
+  r.combo=!!r.eScore;r.bonus=r.combo?2:0;
+  r.pipIndices=[0,1,2,3,4];r.pipScore=dice.reduce((sum,d)=>sum+d.n,0);
+  effects.push({id:8,addChips:0,addMult:0,xMult:1,label:'化作顺子'});
  }
- r.pScore+=boosted(r.pName,owner);r.eScore+=boosted(r.eName,owner);
+ const [bpC,bpM]=boosted(r.pName,owner), [beC,beM]=boosted(r.eName,owner);
+ r.pScore+=bpC;r.pMult+=bpM;r.eScore+=beC;r.eMult+=beM;
+ const alteredIndices=r.pipIndices.filter(i=>dice[i].altered);
+ const spellMult=alteredIndices.length*2;
  const chain=r.pName!=='散点'&&state.prev===r.pName?Math.min(3,state.chain+1):0;
  const top=dieCount(dice,'el');
+ const rawEffects=[];
  for(const id of p){
-  let v=0;
+  let addChips=0,addMult=0,xMult=1;
   switch(id){
-   case 0:v=r.pName==='一对'?15:r.pName==='两对'?35:0;break;
-   case 1:v=['三同点','三带二'].includes(r.pName)?40:['四同点','五同点'].includes(r.pName)?75:0;break;
-   case 2:v=r.eName==='五行齐全'?45:0;break;
-   case 4:v=r.pName==='顺子'?(r.eName==='五行齐全'?90:45):0;break;
-   case 5:v=[0,0,0,25,60,100][top];break;
-   case 6:v=state.pair?50:0;break;
-   case 7:v=30*chain;break;
-   case 9:v=r.combo?50:0;break;
+   case 0:if(r.pName==='一对'){addChips=20;addMult=1}else if(r.pName==='两对'){addChips=30;addMult=2}break;
+   case 1:if(['三同点','三带二'].includes(r.pName))addMult=3;else if(['四同点','五同点'].includes(r.pName))addMult=5;break;
+   case 2:if(r.eName==='五行齐全'){addChips=30;addMult=3}break;
+   case 4:if(r.pName==='顺子'){addMult=4;if(r.eName==='五行齐全')xMult=1.5}break;
+   case 5:addMult=[0,0,0,2,4,7][top];break;
+   case 6:if(state.pair)xMult=1.5;break;
+   case 7:addMult=2*chain;break;
+   case 9:if(r.combo)xMult=1.5;break;
   }
-  if(v)effects.push({id,add:v});
+  if(addChips||addMult||xMult!==1){
+   const ef={id,addChips,addMult,xMult};ef.label=effectLabel(ef);rawEffects.push(ef);
+  }
  }
- const extra=effects.reduce((sum,x)=>sum+x.add,0);
- return {...r,chain,effects,extra,total:r.pScore+r.eScore+r.bonus+extra}
+ // 按「加点/加倍 → 混合 → 纯乘算」排序，确保动画逐步演算与最终倍率完全一致。
+ const rank=e=>(e.xMult>1?(e.addMult||e.addChips?1:2):0);
+ rawEffects.sort((a,b)=>rank(a)-rank(b));
+ effects.push(...rawEffects);
+ let chips=r.pScore+r.eScore+r.pipScore;
+ let mult=r.pMult+r.eMult+r.bonus+spellMult;
+ let xMult=1;
+ for(const e of effects){
+  chips+=e.addChips;mult+=e.addMult;
+  if(e.xMult>1){mult=+(mult*e.xMult).toFixed(4);xMult=+(xMult*e.xMult).toFixed(4)}
+ }
+ mult=+mult.toFixed(2);
+ const total=Math.round(chips*mult);
+ return {...r,alteredIndices,spellMult,chain,effects,chips,mult,xMult,total};
 }
 // 只算实际掷出的那一批。锁定、留存和施法产生的变化不能重复领奖。
 function luck(dice){
- const rewards=[];
+ const rewards=[],hit=new Set();
  if(dice.length>=3){
   for(const [field,label] of [['n','点'],['el','行']]){
-   const n=dieCount(dice,field);
-   if(n>=3)rewards.push([['','','','三','四','五'][n]+'同'+label,n===5?8:n===4?3:1]);
+   const counts=new Map();
+   for(const d of dice)counts.set(d[field],(counts.get(d[field])||0)+1);
+   const n=Math.max(0,...counts.values());
+   if(n>=3){
+    rewards.push([['','','','三','四','五'][n]+'同'+label,n===5?8:n===4?3:1]);
+    for(const d of dice)if(counts.get(d[field])===n)hit.add(d.id);
+   }
   }
-  if(dice.length===5&&dieCount(dice,'el')===1)rewards.push(['五行齐全',3]);
+  if(dice.length===5&&dieCount(dice,'el')===1){
+   rewards.push(['五行齐全',3]);
+   for(const d of dice)hit.add(d.id);
+  }
  }
- return {names:rewards.map(x=>x[0]).join(' · '),value:rewards.reduce((a,x)=>a+x[1],0)}
+ return {names:rewards.map(x=>x[0]).join(' · '),value:rewards.reduce((a,x)=>a+x[1],0),ids:[...hit],items:rewards}
 }
 function victory(hp){
  return {base:6,bonus:Math.max(0,hp-2),nextHP:Math.min(5,hp+2)}
@@ -854,13 +1004,70 @@ function notify(text,ms=1550){
   box.animate([{translate:'0 9px',opacity:.1},{translate:'0 0',opacity:1}],{duration:165});
  toastTimer=setTimeout(()=>box.hidden=true,ms)
 }
-function payLuck(mode){
+async function payLuck(mode){
  const r=luck(s.rolled);s.rolled=[];
- if(!r.value)return;
- run.coins+=r.value;
+ if(!r.value)return false;
  s.gains.push({...r,source:mode==='seed'?'初投':('第 '+(s.used+1)+' 手'+(mode==='reroll'?'重摇':'新骰'))});
- txt('money',run.coins);bounce($('money'));tick(4,true);
- notify(r.names+'　购买点 +'+r.value,1600)
+ const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const row=$(mode==='seed'?'hold':'fresh');
+ const allBtns=Array.from(row.children).filter(b=>b.dataset.die);
+ const hitBtns=allBtns.filter(b=>r.ids.includes(b.dataset.die));
+ const quietBtns=allBtns.filter(b=>!r.ids.includes(b.dataset.die));
+ quietBtns.forEach(b=>b.classList.add('quiet'));
+ // 结算处亮出醒目购买点奖励铭牌
+ const formula=$('formula');
+ formula.className='breakdown';
+ formula.innerHTML='<div class="part luck active"><span>'+r.names+'</span><b><i class="coin"></i> +'+r.value+'</b></div>';
+ const badge=formula.firstChild;
+ bounce(badge,1.16);
+ // 逐颗点亮触发奖励的骰子边缘，伴随星屑与递增音效
+ for(let i=0;i<hitBtns.length;i++){
+  const b=hitBtns[i],phys=b.querySelector('.physical')||b;
+  b.classList.add('luckGlow');
+  const resin=b.querySelector('.resin');
+  if(resin&&!reduced)resin.animate([{transform:'scale(1)'},{transform:'scale(1.16) translateY(-5px)',offset:.35},{transform:'scale(1)'}],{duration:310,easing:'ease-out'});
+  starSpray(phys,'#ffd966',10);tick(i+1,true);
+  await delay(reduced?18:105);
+ }
+ await delay(reduced?24:220);
+ // 从结算处（#formula）生成飞行光徽 + 金星拖尾，飞向左侧购买点（#money）
+ const gameRect=$('game').getBoundingClientRect(),scale=1489/gameRect.width||1;
+ const srcRect=badge.getBoundingClientRect(),dstRect=$('money').getBoundingClientRect();
+ const sx=(srcRect.left+srcRect.width/2-gameRect.left)*scale,sy=(srcRect.top+srcRect.height/2-gameRect.top)*scale;
+ const ex=(dstRect.left+dstRect.width/2-gameRect.left)*scale,ey=(dstRect.top+dstRect.height/2-gameRect.top)*scale;
+ const mx=(sx+ex)/2,my=Math.min(sy,ey)-62;
+ const fly=document.createElement('div');fly.className='coinFly';
+ fly.innerHTML='<i class="coin"></i><b>+'+r.value+'</b>';
+ fly.style.left=sx+'px';fly.style.top=sy+'px';
+ $('game').append(fly);
+ const trails=[];
+ if(!reduced)for(let k=0;k<4;k++){
+  const orb=document.createElement('i');orb.className='coinTrail';
+  orb.style.left=sx+'px';orb.style.top=sy+'px';$('game').append(orb);
+  trails.push(orb.animate([
+   {transform:'translate(-50%,-50%) scale(.8)',opacity:.95},
+   {transform:'translate(calc(-50% + '+(mx-sx)+'px),calc(-50% + '+(my-sy+((k%2?-1:1)*10))+'px)) scale(1.15)',opacity:.9,offset:.48},
+   {transform:'translate(calc(-50% + '+(ex-sx)+'px),calc(-50% + '+(ey-sy)+'px)) scale(.25)',opacity:0}
+  ],{duration:460,delay:36*(k+1),easing:'cubic-bezier(.28,.62,.35,1)',fill:'forwards'}).finished.then(()=>orb.remove()).catch(()=>orb.remove()));
+ }
+ const flyMs=reduced?45:510;
+ sound(660,.14,.045,1.45);
+ await fly.animate([
+  {transform:'translate(-50%,-50%) scale(.88)',opacity:.95},
+  {transform:'translate(calc(-50% + '+(mx-sx)+'px),calc(-50% + '+(my-sy)+'px)) scale(1.22)',opacity:1,offset:.46},
+  {transform:'translate(calc(-50% + '+(ex-sx)+'px),calc(-50% + '+(ey-sy)+'px)) scale(.75)',opacity:1}
+ ],{duration:flyMs,easing:'cubic-bezier(.32,.66,.35,1)',fill:'forwards'}).finished.catch(()=>{});
+ fly.remove();await Promise.all(trails);
+ // 飞抵瞬间入账，购买点跳涨并迸发金星
+ run.coins+=r.value;txt('money',run.coins);
+ bounce($('money'),1.48);starSpray($('money').parentElement,'#ffd966',16);
+ sample('charm',.34,1.22);tick(5,true);
+ notify(r.names+'　购买点 +'+r.value,1800);
+ await delay(reduced?20:260);
+ hitBtns.forEach(b=>b.classList.remove('luckGlow'));
+ quietBtns.forEach(b=>b.classList.remove('quiet'));
+ formula.className='';
+ return true;
 }
 // 按同一套像素网格绘制符纸、法器和铜钱。小槽与择符页共用原图。
 const iconCache=new Map();
@@ -927,6 +1134,15 @@ function icon(kind,id){
    [[10,9],[20,9],[15,14],[10,19],[20,19]],[[10,8],[20,8],[10,14],[20,14],[10,20],[20,20]]][id];
   for(const [x,y] of spots){const r=id?2:4;rect(x-r,y-r,r*2+1,r*2+1,ink);rect(x-r+1,y-r+1,r*2,r*2,hue);rect(x-r+1,y-r+1,2,2,light)}
   star(27,4,light)
+ }else if(kind==='pill'){
+  // 像素丹瓶与翠绿回春丹
+  rect(12,2,8,3,ink);rect(13,3,6,2,brass);rect(14,3,4,1,gold);
+  rect(10,5,12,4,ink);rect(11,6,10,2,gold);rect(12,6,8,1,light);
+  orb(16,19,11,ink);orb(16,19,10,'#175c4f');orb(16,18,9,'#2ea682');orb(16,17,7,'#5fe8af');
+  orb(14,14,3,'#c8ffdd');rect(12,12,2,2,light);
+  rect(14,15,4,10,'#fff5c8');rect(11,18,10,4,'#fff5c8');
+  rect(15,16,2,8,'#60f2b5');rect(12,19,8,2,'#60f2b5');
+  star(25,7,light)
  }else{
   rect(15,0,2,5,brass);rect(10,4,12,3,gold);square(6,7,20,16,3,'#89293a');
   square(7,7,18,14,3,'#de4634');rect(10,7,12,14,'#fc7939');rect(13,7,6,14,'#ffca67');
@@ -986,14 +1202,24 @@ async function collectKeep(){
  await Promise.all(motions);
  $('table').classList.remove('collecting');row.dataset.step='ready';
  if(motions.length)sound(225,.09,.032,.45);
- if(s.pair&&run.charms.includes(6))notify('藏锋诀　下次出手 +50')
+ if(s.pair&&run.charms.includes(6))notify('藏锋诀　下次出手总倍率 ×1.5')
 }
 
 let history=[],busy=false,modal='',focusBack=null,lastHit=null;
 const isEnd=()=>['lost','cleared'].includes(s.phase);
 const txt=(id,v)=>$(id).textContent=v;
 const diceText=arr=>arr.map(d=>d.el+d.n).join('　');
-const scoreText=r=>[r.pName+' '+r.pScore,r.eScore?r.eName+' '+r.eScore:'',r.bonus?'复合 '+r.bonus:'',...r.effects.map(e=>CHARMS[e.id].name+(e.add?' +'+e.add:''))].filter(Boolean).join(' ＋ ');
+const scoreText=r=>{
+ const items=[
+  r.pScore||r.pMult?r.pName+'('+r.pScore+'点+'+r.pMult+'倍)':'',
+  r.eScore||r.eMult?r.eName+'(+'+r.eScore+'点+'+r.eMult+'倍)':'',
+  r.pipScore?'骰面 +'+r.pipScore+'点':'',
+  r.spellMult?'施法 +'+r.spellMult+'倍':'',
+  r.bonus?'复合 +'+r.bonus+'倍':'',
+  ...r.effects.map(e=>CHARMS[e.id].name+(e.label?' '+e.label:''))
+ ].filter(Boolean).join(' ＋ ');
+ return items+' ＝ '+r.chips+' × '+fmtMult(r.mult)+' ＝ '+r.total;
+};
 function fit(){
  const screen=$('screen');
  const ratio=Math.min(screen.clientWidth/1489,screen.clientHeight/818);
@@ -1369,13 +1595,14 @@ function sword(x,y,angle,L,c,trail=0){
  g.restore()
 }
 async function evoke(effect,order=0){
- const q=CHARMS[effect.id],slot=$('charms').querySelector('[data-id="'+q.id+'"]'),col=palettes[q.tier][2];
+ const q=CHARMS[effect.id],slot=$('charms').querySelector('[data-id="'+q.id+'"]'),col=effect.xMult>1?'#ff9068':palettes[q.tier][2];
+ const label=effect.label||(effect.add?'+'+effect.add:'化作顺子');
  const box=document.createElement('div');box.className='invocation';
  box.style.setProperty('--light',col);
- box.innerHTML=pict('seal',q.id)+'<div><b>'+q.name+'</b><strong>'+(effect.label||(effect.add?'+'+effect.add:'化作顺子'))+'</strong></div>';
+ box.innerHTML=pict('seal',q.id)+'<div><b>'+q.name+'</b><strong>'+label+'</strong></div>';
  $('game').append(box);
  pixelText(box.querySelector('b'),41,'#fff0be',2);
- pixelText(box.querySelector('strong'),effect.add?43:32,col,2);
+ pixelText(box.querySelector('strong'),label.length>6?27:label.length>4?32:40,col,2);
  const art=box.firstChild,duration=reducedMotion()?380:840;
  if(slot){
   const origin=slot.firstChild.getBoundingClientRect(),dst=art.getBoundingClientRect(),scale=1489/$('game').getBoundingClientRect().width;
@@ -1749,9 +1976,9 @@ async function shakeCup(mode){
   });
   await lift;cup.hidden=true;
   circle.dataset.step='scatter';txt('note',seed?'初始存骰':again?'重摇结果':'本轮新骰');
-  payLuck(mode);
-  // 揭盅且最后一颗落定以后，完整展示一秒，再移回各自的可选位置。
-  await delay(1000);
+  const rewarded=await payLuck(mode);
+  // 揭盅且最后一颗落定以后，展示结果再归位；若已播购买点飞行动画则缩短停顿。
+  await delay(rewarded?(reduced?25:240):1000);
   circle.dataset.step='align';txt('note',seed?'存骰归位':'归位');
   if(seed)txt('formula','');
   const stagger=seed ? .10 : .026,travel=seed ? .80 : .89,arc=seed?32:7;
@@ -1843,6 +2070,7 @@ function render(){
  txt('stageTitle','第 '+(s.index+1)+' 局');txt('stageName',st.name);
  $('steps').innerHTML=FOES.map((x,i)=>'<i class="'+(i<s.index%5?'done':i===s.index%5?'now':'')+'"></i>').join('');
  txt('until',s.index%3===2?'本局后开放黑市':'距黑市 '+(3-s.index%3)+' 局');
+ $('until').classList.toggle('soon',s.index%3===2);
  txt('money',run.coins);showInventory();
  txt('foe',st.boss?'鬼王·BOSS':st.name);txt('left',s.hp+' / 5');txt('pool',s.pool.length+' / 30');txt('dealt',s.damage);
  txt('health',s.hp+' / 5');txt('turn6','第 '+min(5,s.used+(isEnd()||settling?0:1))+' 回合');
@@ -1856,10 +2084,10 @@ function render(){
  }
  $('wash').hidden=busy||!(pick||s.phase==='ready'&&s.used>0);
  $('wash').disabled=busy||run.coins<2;$('wash').title=run.coins<2?'购买点不足，需 2 点':'用 2 点重洗全部 30 颗骰子';
- $('seed').hidden=s.phase!=='seed';$('hold').hidden=s.phase==='seed';
+ $('seed').hidden=s.phase!=='seed'||busy;$('seed').disabled=$('seed').hidden;
  $('wheel').hidden=s.phase!=='ready'||busy;$('wheel').disabled=$('wheel').hidden;
  $('reroll').hidden=!pick||busy;$('reroll').disabled=busy||!pick||s.redraw===0;
- $('trayLabel').hidden=!$('wheel').hidden||!$('reroll').hidden;
+ $('trayLabel').hidden=!$('seed').hidden||!$('wheel').hidden||!$('reroll').hidden;
  txt('rerollLeft',s.redraw+' / '+s.maxDraw);txt('available',busy?'结算中':'待投骰');
  txt('keptCount',s.keep.filter(d=>!s.selected.includes(d.id)).length+' / 3');
  txt('note',busy?'':pick?(s.redraw?(s.pool.length<5?'池余 '+s.pool.length+' 颗，按余量重摇':'只重摇盘中未选的新骰'):'本局重摇已用完'):'本局可重摇 '+s.redraw+' 次');
@@ -1976,79 +2204,112 @@ function bounce(el,magnitude=1.22){
  el.getAnimations().forEach(a=>a.cancel());
  el.animate([{transform:'scale(.93)'},{transform:'scale('+magnitude+') rotate(-3deg)',offset:.31},{transform:'scale(.98) rotate(1.4deg)',offset:.78},{transform:'none'}],{duration:245,easing:'ease-out'})
 }
-function award(button,add,el,seq,display,total){
+function award(button,text,kind,seq,display,val){
  const tilt=(seq%2?1:-1)*(4+Math.random()*3);
  button.classList.remove('quiet');
- button.classList.add(el?'elGlow':'numGlow');
- const color=el?getComputedStyle(button).getPropertyValue('--gem'):'#8ceafa';
+ button.classList.add(kind==='el'?'elGlow':'numGlow');
+ const color=kind==='mult'?'#ff8674':kind==='el'?getComputedStyle(button).getPropertyValue('--gem'):'#8ceafa';
  button.style.zIndex=4;
  button.animate([{transform:'none'},{transform:'translateY(-16px) scale(1.15) rotate('+tilt+'deg)',offset:.26},{transform:'translateY(3px) scale(.97)',offset:.64},{transform:'translateY(-2px) scale(1.025)',offset:.82},{transform:'none'}],{duration:338,easing:'ease-out'}).onfinish=()=>{button.style.zIndex=''};
- const tag=document.createElement('span');tag.className='delta '+(el?'attribute':'point');tag.textContent='+'+add;
+ const tag=document.createElement('span');tag.className='delta '+(kind==='mult'?'multPop':kind==='el'?'attribute':'point');tag.textContent=text;
  tag.style.setProperty('--flash',color);button.append(tag);pixelText(tag,19,color.trim());
  const anim=tag.animate([{opacity:0,transform:'translate(-50%,9px) scale(.55)'},{opacity:1,transform:'translate(-50%,-6px) rotate('+(-tilt)+'deg) scale(1.1)',offset:.21},{opacity:1,transform:'translate(-50%,-14px) scale(1)',offset:.65},{opacity:0,transform:'translate(-50%,-28px) scale(.86)'}],{duration:510,easing:'ease-out'});
  anim.onfinish=()=>tag.remove();starSpray(button,color,9);
- display.textContent=total;bounce(display,1.32);tick(seq,el)
+ display.textContent=val;bounce(display,1.32);tick(seq,kind!=='point')
 }
 async function countHand(dice,r,buttons){
- const mid=document.querySelector('.middle'),formula=$('formula');
- mid.classList.add('tallying');formula.className='breakdown';
- const blocks=[];
- function counter(name,kind){
-  const wrap=document.createElement('div');wrap.className='part '+kind;wrap.innerHTML='<span>'+name+'</span><b>0</b>';
-  if(blocks.length)formula.insertAdjacentHTML('beforeend','<i>+</i>');
-  formula.append(wrap);blocks.push(wrap);pixelText(wrap.querySelector('b'),18,'#fff8db');return wrap
+ const mid=document.querySelector('.middle'),formula=$('formula'),hb=$('handBreakdown');
+ mid.classList.add('tallying');formula.className='breakdown balatro';
+ hb.hidden=false;
+ hb.innerHTML='<span class="htItem htPoint"><em>点数</em><b>'+(r.pScore||r.pMult?r.pName:'散点')+'</b></span><i class="htSep"></i>'+
+  '<span class="htItem htElem'+(r.eScore?'':' htNone')+'"><em>五行</em><b>'+(r.eScore?r.eName:'无')+'</b></span><i class="htSep"></i>'+
+  '<span class="htItem htCombo'+(r.combo?'':' htNone')+'"><em>复合</em><b>'+(r.combo?'+'+r.bonus+'倍':'未达成')+'</b></span>';
+ const htP=hb.querySelector('.htPoint'),htE=hb.querySelector('.htElem'),htC=hb.querySelector('.htCombo');
+ formula.innerHTML='<div class="handTag" id="handTag"></div><div class="part chipsBox active"><span>基础点</span><b>0</b></div><i class="timesSign">×</i><div class="part multBox active"><span>倍率</span><b>0</b></div>';
+ const tagEl=$('handTag'),chipsBox=formula.querySelector('.chipsBox'),multBox=formula.querySelector('.multBox');
+ const chipsNum=chipsBox.querySelector('b'),multNum=multBox.querySelector('b');
+ pixelText(chipsNum,22,'#e6fbff');pixelText(multNum,22,'#ffe9e3');
+ const setTag=(text,tone='')=>{
+  tagEl.textContent=text;tagEl.dataset.tone=tone;
+  if(text)bounce(tagEl,1.12);
+ };
+ let curChips=0,curMult=0,seq=0;
+ const pushChips=add=>{if(!add)return;curChips+=add;chipsNum.textContent=String(curChips);bounce(chipsBox,1.16);bounce(chipsNum,1.28)};
+ const pushMult=(add,x=1)=>{
+  if(add)curMult=+(curMult+add).toFixed(4);
+  if(x>1)curMult=+(curMult*x).toFixed(4);
+  multNum.textContent=fmtMult(+curMult.toFixed(2));
+  bounce(multBox,x>1?1.28:1.16);bounce(multNum,x>1?1.4:1.28);
+  if(x>1)starSpray(multBox,'#ff9b6a',16);
+ };
+ const fast=reducedMotion();
+ await delay(fast?35:170);
+ // 1. 牌型基础点数与基础倍率入框，同时点亮上方牌型总览卡片
+ if(r.pScore||r.pMult){
+  formula.dataset.phase='points';
+  htP.classList.add('lit');bounce(htP,1.1);
+  setTag(r.pName,'point');
+  pushChips(r.pScore);pushMult(r.pMult);
+  starSpray(chipsBox,'#7ce5ff',8);starSpray(multBox,'#ff8674',8);tick(seq++,false);
+  await delay(fast?40:310);
  }
- formula.replaceChildren();
- const point=r.pScore&&counter(r.pName,'point'),element=r.eScore&&counter(r.eName,'attribute'),bonus=r.bonus&&counter('复合','bonus');
- const extra=r.extra&&counter('符箓','charms');
- if(blocks.length===4)formula.classList.add('four');
- const occurrences=(k,d)=>dice.filter(other=>other[k]===d[k]).length;
- let seq=0;
- async function phase(el,wrap,val){
-  const indices=[];
-  dice.forEach((d,i)=>{
-   if(el?(['五行齐全','属性三带二'].includes(r.eName)||occurrences('el',d)>=3):(['散点','顺子'].includes(r.pName)||occurrences('n',d)>1))indices.push(i)
-  });
-  buttons.forEach((b,i)=>{b.classList.toggle('quiet',!indices.includes(i));b.classList.remove('numGlow','elGlow')});
-  wrap.classList.add('active');bounce(wrap,1.09);formula.dataset.phase=el?'element':'points';
-  await delay(115);
-  let sum=0;
-  for(let j=0;j<indices.length;j++){
-   // 分摊仅用于动画；逐步取整并把余数分配到相应拍点，确保最终数值不变。
-   const amount=round(val*(j+1)/indices.length);
-   award(buttons[indices[j]],amount-sum,el,seq,wrap.querySelector('b'),amount);
-   seq++;sum=amount;await delay(max(130,219-seq*9))
+ if(r.eScore||r.eMult){
+  formula.dataset.phase='element';
+  htE.classList.add('lit');bounce(htE,1.1);
+  setTag(r.eName,'element');
+  pushChips(r.eScore);pushMult(r.eMult);
+  starSpray(chipsBox,'#8ff5bd',8);starSpray(multBox,'#ff8674',8);tick(seq++,true);
+  await delay(fast?40:310);
+ }
+ // 2. 参与计分的骰子逐颗跳出实际点数 (+n)，若为施法改造骰再触发 (+2倍)
+ const nCnt=n=>dice.filter(o=>o.n===n).length, eCnt=el=>dice.filter(o=>o.el===el).length;
+ buttons.forEach((b,i)=>{b.classList.toggle('quiet',!r.pipIndices.includes(i));b.classList.remove('numGlow','elGlow')});
+ formula.dataset.phase='pips';
+ setTag('骰面点数','point');
+ await delay(fast?25:100);
+ for(const i of r.pipIndices){
+  const d=dice[i],b=buttons[i];
+  const inP=r.pName==='顺子'?true:r.pName==='散点'?!r.eScore:nCnt(d.n)>=2;
+  const inE=r.eScore>0&&(['五行齐全','属性三带二'].includes(r.eName)||eCnt(d.el)>=3);
+  curChips+=d.n;
+  award(b,'+'+d.n,inE&&!inP?'el':'point',seq++,chipsNum,String(curChips));
+  bounce(chipsBox,1.1);
+  if(inE&&inP)b.classList.add('elGlow');
+  await delay(fast?24:max(125,205-seq*8));
+  if(d.altered){
+   curMult=+(curMult+2).toFixed(4);
+   award(b,'+2倍','mult',seq++,multNum,fmtMult(+curMult.toFixed(2)));
+   bounce(multBox,1.18);
+   await delay(fast?24:180);
   }
-  await delay(245);wrap.classList.remove('active');wrap.classList.add('earned')
  }
- await delay(190);
- if(point)await phase(false,point,r.pScore);
- if(element)await phase(true,element,r.eScore);
+ await delay(fast?25:180);
  buttons.forEach(b=>b.classList.remove('quiet'));
- if(bonus){
-  formula.dataset.phase='bonus';bonus.classList.add('active');bonus.querySelector('b').textContent=r.bonus;
-  bounce(bonus,1.35);starSpray(bonus,'#ffe287',15);tick(seq+1,true);
-  buttons.forEach((b,i)=>{b.animate([{transform:'none'},{transform:'translateY(-8px)'},{transform:'none'}],{duration:236,delay:i*33})});
-  await delay(465);bonus.classList.remove('active');bonus.classList.add('earned')
+ // 3. 复合牌型 (+2 倍率)
+ if(r.bonus){
+  formula.dataset.phase='bonus';htC.classList.add('lit');bounce(htC,1.14);starSpray(htC,'#ffe287',12);
+  setTag('复合 +'+r.bonus+'倍','bonus');
+  pushMult(r.bonus);starSpray(multBox,'#ffe287',14);tick(seq++,true);
+  buttons.forEach((b,i)=>{b.animate([{transform:'none'},{transform:'translateY(-8px)'},{transform:'none'}],{duration:220,delay:i*30})});
+  await delay(fast?40:380);
  }
- let sum=0;
+ // 4. 符箓按序触发（加点 / +倍率 / 独立 ×倍率）
  for(const effect of r.effects){
   formula.dataset.phase='charm';
+  setTag(CHARMS[effect.id].name,effect.xMult>1?'xmult':'charm');
   const visual=evoke(effect,r.effects.indexOf(effect));
-  if(effect.add){
-   sum+=effect.add;extra.classList.add('active');
-   extra.querySelector('b').textContent=sum;bounce(extra,1.18)
-  }
+  if(effect.addChips)pushChips(effect.addChips);
+  if(effect.addMult||effect.xMult>1)pushMult(effect.addMult,effect.xMult);
   await visual
  }
- if(extra){extra.classList.remove('active');extra.classList.add('earned')}
+ // 5. 左右两框向中央撞击，乘算合出最终伤害
  formula.dataset.phase='combine';
  const center=formula.getBoundingClientRect(),scale=1489/$('game').getBoundingClientRect().width;
- for(const node of blocks){
+ for(const node of [chipsBox,multBox]){
   const b=node.getBoundingClientRect(),dx=(center.left+center.width/2-b.left-b.width/2)*scale;
-  node.animate([{transform:'none'},{transform:'translate('+dx+'px,-16px) scale(.64)',opacity:.25,offset:.65},{transform:'none',opacity:1}],{duration:380})
+  node.animate([{transform:'none'},{transform:'translate('+dx+'px,-12px) scale(.72)',opacity:.28,offset:.62},{transform:'none',opacity:1}],{duration:fast?60:340})
  }
- await delay(249);
+ await delay(fast?45:235);
 
  mid.classList.remove('tallying');mid.classList.add('resolved');
  txt('score',r.total);txt('scoreTag','本次伤害');formula.dataset.phase='total';
@@ -2059,9 +2320,33 @@ async function countHand(dice,r,buttons){
  pixelText(banner.querySelector('b'),tier>=2?56:49,tier>=2?'#fffbd7':'#ffdf87');pixelText(banner.querySelector('small'),26,'#fff1c5');
  banner.animate([{opacity:0,transform:'translate(-50%,-4px) scale(1.65)'},{opacity:1,transform:'translate(-50%,0) scale(.96)',offset:.17},{opacity:1,transform:'translate(-50%,0) scale(1.05)',offset:.58},{opacity:1,transform:'translate(-50%,-5px) scale(.88)'}],{duration:765,fill:'forwards'});
  sound(216,.28,.091,.32);sound(1380,.38,.032,.92);sound(2400,.12,.085,.8,0,'noise');
- await delay(315)
+ await delay(fast?60:315)
 }
 
+async function stageClearCurtain(){
+ const r=s.receipt;if(!r)return;
+ const gained=r.base+r.bonus,to=run.coins,from=to-gained,n=s.index+1,st=stageAt(s.index),fast=reducedMotion();
+ const el=document.createElement('div');el.id='curtain';
+ el.innerHTML='<div class="curtainRule"></div><div class="curtainTitle">第 '+n+' 局 · 驱邪成功</div>'+
+  '<div class="curtainSub">成功驱除 '+st.name+'</div>'+
+  '<div class="curtainPurse"><i class="coin"></i><span class="curtainNum">'+from+'</span><span class="curtainGain">+'+gained+'</span></div>'+
+  '<div class="curtainParts"><span>过关<b>+'+r.base+'</b></span>'+(r.bonus?'<span>余血奖励<b>+'+r.bonus+'</b></span>':'')+'</div><div class="curtainRule"></div>';
+ $('game').append(el);
+ const numEl=el.querySelector('.curtainNum'),purse=el.querySelector('.curtainPurse'),gainEl=el.querySelector('.curtainGain');
+ await el.animate([{opacity:0},{opacity:1}],{duration:fast?25:220,fill:'forwards'}).finished.catch(()=>{});
+ await delay(fast?20:140);
+ const steps=Math.max(1,gained);
+ for(let i=1;i<=steps;i++){
+  numEl.textContent=String(from+i);
+  if(i===1||i===steps||i%2===0){bounce(numEl,1.22);tick(Math.min(7,i),true)}
+  await delay(fast?4:Math.max(38,Math.floor(320/steps)));
+ }
+ bounce(purse,1.12);bounce(gainEl,1.28);starSpray(purse,'#ffd966',18);
+ sample('charm',.38,1.15);
+ await delay(fast?40:460);
+ await el.animate([{opacity:1},{opacity:0}],{duration:fast?25:190,fill:'forwards'}).finished.catch(()=>{});
+ el.remove();
+}
 async function resolveHand(){
  if(busy||s.selected.length!==5)return;
  busy=true;render();
@@ -2079,10 +2364,10 @@ async function resolveHand(){
  $('feedback').innerHTML='<b>−'+r.total+'</b>';pixelText($('feedback').firstChild,48,'#ffed89');
  if(s.enemyHP){await delay(650);$('castLabel').hidden=true;sound(123,.28,.079,.26);sound(716,.13,.076,.32,0,'noise');render();$('feedback').innerHTML='<b style="font-size:40px;color:#ffac91">反击　−1 血</b>';pixelText($('feedback').firstChild,42,'#ffab83');await delay(475)}
  else await delay(610);
- txt('feedback','');action=null;flame=null;$('castLabel').hidden=true;document.querySelector('.finalDamage')?.remove();document.querySelector('.middle').classList.remove('resolved','tallying');$('formula').className='';$('formula').removeAttribute('data-phase');settling=false;
+ txt('feedback','');action=null;flame=null;$('castLabel').hidden=true;document.querySelector('.finalDamage')?.remove();$('handBreakdown').hidden=true;$('handBreakdown').replaceChildren();document.querySelector('.middle').classList.remove('resolved','tallying');$('formula').className='';$('formula').removeAttribute('data-phase');settling=false;
  if(!isEnd())await collectKeep();
  busy=false;render();if(isEnd()){
-  if(s.phase==='cleared'){sample('charm',.32,.75);sound(900,.14,.05,.82,0,'noise')}
+  if(s.phase==='cleared'){sample('charm',.32,.75);sound(900,.14,.05,.82,0,'noise');await stageClearCurtain()}
   else{sound(128,.46,.13,.21);sound(220,.17,.19,.45,.07,'noise')}
   result()
  }
@@ -2114,7 +2399,9 @@ function dismiss(){
  $('content').replaceChildren();$('tabs').replaceChildren();$('actions').replaceChildren();
  if(focusBack?.isConnected&&!focusBack.disabled)focusBack.focus({preventScroll:true});
 }
-let stock=[],offers=[],papers=[];
+let stock=[],offers=[],papers=[],healedInShop=false,shopRerolls=0;
+const SHOP_REROLL_BASE=4,SHOP_REROLL_STEP=2;
+const shopRerollCost=()=>SHOP_REROLL_BASE+shopRerolls*SHOP_REROLL_STEP;
 function closeDialog(){
  if(!modal||['result','offer','shop'].includes(modal))return;
  if(modal==='replace'){shop();return}
@@ -2176,7 +2463,7 @@ function inspectCharm(id){
  if(busy||modal||dragging)return;
  const q=CHARMS[id];openDialog('info',q.name,true);
  $('content').innerHTML='<div class="insight grade'+q.tier+'">'+pict('seal',id)+'<div><b class="gradeLabel">'+GRADES[q.tier]+'符箓</b><p>'+q.desc+'</p>'+
- (id===6?'<small>'+(s.pair?'已蓄势，下次出手 +50':'留下一对存骰可蓄势')+'</small>':id===7?'<small>当前连击加成 +'+s.chain*30+'</small>':'')+'</div></div>';
+ (id===6?'<small>'+(s.pair?'已蓄势，下次出手总倍率 ×1.5':'留下一对存骰可蓄势')+'</small>':id===7?'<small>当前连击加成 +'+s.chain*2+' 倍率</small>':'')+'</div></div>';
  button('actions','知道了',dismiss,'primary')
 }
 function result(){
@@ -2196,16 +2483,29 @@ function result(){
   if(lost){run=JSON.parse(checkpoint);enter(s.index);return}
   if(n%3===0){
    papers=charmChoices(run.charms).map(id=>({id,sold:false}));
-   stock=shuffle(RELICS.slice()).slice(0,3).map(q=>({id:q.id,sold:false}));shop()}
+   stock=shuffle(RELICS.slice()).slice(0,3).map(q=>({id:q.id,sold:false}));
+   healedInShop=false;shopRerolls=0;shop()}
   else enter(n)
  },'primary').focus({preventScroll:true})
 }
 function shop(message=''){
  openDialog('shop','黑市');
- const holding=RELICS[run.bag];
- $('content').innerHTML='<div class="marketTop">'+pict('lamp',0)+'<span>第 '+(s.index+1)+' 局后 · 符箓 '+run.charms.length+'/3 · 道具骰 ' + (holding?1:0) + '/1</span><b><i class="coin"></i> '+run.coins+' 购买点</b>'+pict('lamp',0)+'</div><div id="papers"></div><div id="wares"></div><div id="bagLine">'+
- (holding?pict('gem',holding.id)+'已携带 '+holding.name+'　<span>炼化后可腾出骰位</span>':'<span>道具骰位空闲　·　可携带一颗，或在此直接炼化</span>')+'</div><div id="marketMsg" role="status"></div>';
+ const holding=RELICS[run.bag],hCost=healCost(run);
+ $('content').innerHTML='<div class="marketTop">'+pict('lamp',0)+'<span>第 '+(s.index+1)+' 局后 · 血量 '+run.hp+'/5 · 符箓 '+run.charms.length+'/3 · 道具骰 '+(holding?1:0)+'/1</span><b><i class="coin"></i> '+run.coins+' 购买点</b>'+pict('lamp',0)+'</div><div id="papers"></div><div id="wares"></div><div id="shopFooter"><div id="healLine">'+pict('pill',0)+'<div class="footInfo"><b>回春丹 · 恢复 +1 血</b><small>每场限购 1 次 · 购后涨价 +'+HEAL_STEP+'</small></div></div><div id="bagLine">'+
+ (holding?pict('gem',holding.id)+'<div class="footInfo"><b>已携带 '+holding.name+'</b><small>炼化可腾出骰位</small></div>':'<div class="footInfo"><b>道具骰位空闲</b><small>可携带一颗，或直接炼化</small></div>')+
+ '</div></div><div id="marketMsg" role="status"></div>';
  txt('marketMsg',message);
+ const healBtn=document.createElement('button');
+ healBtn.className='buyHeal';
+ healBtn.disabled=healedInShop||run.hp>=5||run.coins<hCost;
+ healBtn.innerHTML=healedInShop?'本次已购':run.hp>=5?'血量已满':'<i class="coin"></i> '+hCost+'　'+(run.coins<hCost?'点数不足':'疗伤');
+ healBtn.onclick=()=>{
+  if(modal!=='shop'||healedInShop||run.hp>=5||run.coins<hCost)return;
+  run.coins-=hCost;run.hp++;s.hp=run.hp;run.heals=(run.heals||0)+1;healedInShop=true;
+  sample('charm',.42,1.18);tick(4,true);render();
+  shop('已服下回春丹，血量恢复至 '+run.hp+' / 5（下次疗伤需 '+healCost(run)+' 点）');
+ };
+ $('healLine').append(healBtn);
  for(const item of papers){
   const q=CHARMS[item.id],box=document.createElement('div');
   box.className='paperSale grade'+q.tier;box.style.setProperty('--hue',palettes[q.tier][2]);
@@ -2227,7 +2527,19 @@ function shop(message=''){
   };
   box.append(btn);$('wares').append(box)
  }
- if(holding)button('bagLine','炼化 '+holding.name,()=>refine(true),'melt');
+ if(holding)button('bagLine','炼化',()=>refine(true),'melt');
+ const rCost=shopRerollCost();
+ const rerollBtn=button('actions','','','rerollShop');
+ rerollBtn.innerHTML='刷新黑市 <i class="coin"></i> '+rCost;
+ rerollBtn.disabled=run.coins<rCost;
+ rerollBtn.onclick=()=>{
+  if(modal!=='shop'||run.coins<rCost)return;
+  run.coins-=rCost;shopRerolls++;
+  papers=charmChoices(run.charms).map(id=>({id,sold:false}));
+  stock=shuffle(RELICS.slice()).slice(0,3).map(q=>({id:q.id,sold:false}));
+  clatter();tick(3,true);render();
+  shop('已刷新符箓与道具骰（下次刷新需 '+shopRerollCost()+' 点）');
+ };
  button('actions','离开黑市 · 下一局',()=>enter(s.index+1),'primary');
  $('content').focus({preventScroll:true})
 }
@@ -2345,15 +2657,16 @@ const EXAMPLES={
  '三同属性':['火1 火4 火6 金2 木2',3]
 };
 function scoreTable(){
- function rows(title,set,footer=''){
-  return '<div class="scoreCol"><h3>'+title+'</h3>'+Object.values(set).map(([key,n])=>{
-   const [dice,num]=EXAMPLES[key],up=boosted(key,run);
+ function rows(title,set,isElem=false,footer=''){
+  return '<div class="scoreCol"><h3>'+title+'</h3>'+Object.values(set).map(([key,n,m])=>{
+   const [dice,num]=EXAMPLES[key],[upC,upM]=boosted(key,run),up=upC||upM;
    const icons=dice.split(' ').map((v,i)=>'<img class="'+(i>=num?'muted':'')+'" src="'+ART.dices[v[0]+'-'+v[1]]+'" alt="'+v+(i>=num?'不参与该项':'')+'">').join('');
-   return '<div class="scoreRow"><span>'+key+'</span><div>'+icons+'</div><b class="'+(up?'raised':'')+'">'+(n+up)+'</b></div>'
+   const text=isElem?('+'+(n+upC)+'/+'+(m+upM)+'倍'):((n+upC)+'×'+(m+upM));
+   return '<div class="scoreRow"><span>'+key+'</span><div>'+icons+'</div><b class="'+(up?'raised':'')+'">'+text+'</b></div>'
   }).join('')+footer+'</div>'
  }
- return '<div class="scoreGrid">'+rows('点数牌型',POINT)+rows('五行牌型',ELEM,
- '<div class="legend"><b>彩色</b> 参与本项计分　<em>灰色</em> 不参与<br>分值已含炼化，绿色数字为强化值。<br>点数成型且五行有效，另加 '+(run.charms.includes(9)?'125（含天地共鸣）':'75')+'。<br>散点遇有效五行，只计五行分。<br>'+(run.charms.includes(8)?'缩地成寸生效，散点按顺子算。':'顺子为 12345 或 23456。')+'</div>')+'</div>'
+ return '<div class="scoreGrid">'+rows('点数牌型（基础点×倍率）',POINT,false)+rows('五行牌型（追加点/倍率）',ELEM,true,
+ '<div class="legend"><b>伤害 = 基础点数 × 总倍率</b>；<em>灰色</em>不参与。<br>计分骰将自身点数(1~6)加进左框；施法骰再 +2 倍。<br>点数成型且五行有效触发复合：+2 倍'+(run.charms.includes(9)?'（天地共鸣 ×1.5）':'')+'。<br>纯散点 5 颗皆计点；散点遇有效五行只计五行。'+(run.charms.includes(8)?'缩地成寸已生效。':'')+'</div>')+'</div>'
 }
 function recordHTML(){
  const list=history.map((h,i)=>'<section><h3>第 '+(i+1)+' 次出手　'+h.score.total+' 伤害</h3><div>'+scoreText(h.score)+'</div><div class="details">原存骰　'+diceText(h.kept)+'<br>新摇骰　'+diceText(h.fresh)+(h.spell?'<br>施法　'+h.spell:'')+'<br>已提交　'+diceText(h.dice)+'<br>留存骰　'+diceText(h.next)+'<br>敌方余血 '+h.enemy+'　道士余血 '+h.hp+'</div></section>').reverse();
@@ -2375,8 +2688,9 @@ function details(tab){
  '<h3>无尽试炼</h3><p>每局对战一名敌人，逢五局出现鬼王。最多 5 格血，敌人存活会反击扣 1 血，胜利后恢复 2 格。失败重试会回到本局开战前。</p>'+
  '<h3>八选五</h3><p>先投 3 颗存骰，再摇 5 颗新骰。点击选入或退回，拖动可替换或换位。第 5 颗入列自动出手，余下 3 颗留到下一轮。</p>'+
  '<h3>骰池与重洗</h3><p>每局有 30 颗不同的骰子，可重摇未选的新骰 2 次，回风符额外加 1 次。池中不足时可指定少量重摇。花 2 点可以全部重洗，重新投出 3 + 5 颗。</p>'+
- '<h3>购买点与黑市</h3><p>过关 +6，剩余 3、4、5 血再奖 1、2、3 点。单次投出三同点或三同属性 +1，四同 +3，五同 +8，五行齐全 +3。点数与五行可叠加，每类取最高，重摇只算新投出的骰子。</p>'+
- '<p>开局免费选一张符箓。每过 3 局开放黑市，补充 2 张符箓、3 颗道具骰。符箓每张 18 / 23 / 29 点，最多 3 张，满位可替换。道具骰最多携带 1 颗。</p><h3>道法威力</h3><p>按单次最终伤害施展招式。300 以下飞剑，300 起御剑阵，450 起焚天诀，600 起太虚止时。时停不消耗额外出手次数。</p>';
+ '<h3>计分方式（基础点 × 倍率）</h3><p>最终伤害 = 左侧基础点数 × 右侧总倍率。牌型决定基础点与倍率，参与计分的骰子把自身实际点数（1~6）加入左框（纯散点 5 颗皆计入）；经道具骰施法改动的骰子参与计分时额外 +2 倍率。点数成型且五行有效触发复合（+2 倍率）；高阶符箓还可触发 ×1.5 独立乘算。</p>'+
+ '<h3>购买点与黑市</h3><p>过关 +6，剩余 3、4、5 血再奖 1、2、3 点。单次投出三同点或三同属性 +1，四同 +3，五同 +8，五行齐全 +3，触发时骰子亮起金边并飞入购买点。</p>'+
+ '<p>开局免费选一张符箓。每过 3 局开放黑市，补充 2 张符箓、3 颗道具骰与 1 份回春丹。回春丹可恢复 1 格血（每场限购 1 次，首次 14 点，每次购买后涨价 +3 点）；可在黑市消耗购买点刷新符箓与道具骰（4 点起，本场每次 +2 点）。符箓每张 18 / 23 / 29 点，最多 3 张，满位可替换。道具骰最多携带 1 颗，炼化可同时永久提升对应牌型的基础点与倍率。</p><h3>道法威力</h3><p>按单次最终伤害施展招式。450 以下飞剑，450 起御剑阵，800 起焚天诀，1200 起太虚止时。时停不消耗额外出手次数。</p>';
  $('tabs').querySelector('.active').focus({preventScroll:true})
 }
 $('menu').onclick=()=>details('log');
@@ -2401,7 +2715,7 @@ document.addEventListener('keydown',e=>{
 });
 // 保留可读文本和无障碍名称，同步绘制整数网格字形。数字用独立的 5×7 字模。
 const numerals={
- '0':'0e11111111110e','1':'040c040404040e','2':'0e11010204081f','3':'1e01010e01011e','4':'02060a121f0202','5':'1f10101e01011e','6':'0e10101e11110e','7':'1f010204080808','8':'0e11110e11110e','9':'0e11110f01010e','/':'01010204081010','−':'0000001f000000','—':'0000001f000000',' ':'00000000000000','+':'0004041f040400'
+ '0':'0e11111111110e','1':'040c040404040e','2':'0e11010204081f','3':'1e01010e01011e','4':'02060a121f0202','5':'1f10101e01011e','6':'0e10101e11110e','7':'1f010204080808','8':'0e11110e11110e','9':'0e11110f01010e','/':'01010204081010','−':'0000001f000000','—':'0000001f000000',' ':'00000000000000','+':'0004041f040400','×':'00110a040a1100','.':'00000000000c0c'
 };
 const labelBank=new Map();
 function glyph(text,tint,space){
@@ -2432,10 +2746,10 @@ function pixelText(node,height,tint,space=1){
  draw();new MutationObserver(draw).observe(node,{childList:true,characterData:true,subtree:true})
 }
 for(const [sel,h,tint,space] of [
- ['#spellName',35,'#fff8c4',3],['#title',33,'#ffd484',1],['.brand span',36,'#ffda85',1],['#stageName',46,'#fff1c2',2],['#stageTitle',22,'#e9b566',1],
+ ['#spellName',35,'#fff8c4',3],['#title',33,'#ffd484',1],['#stageName',46,'#fff1c2',2],['#stageTitle',22,'#e9b566',1],
  ['.hp strong',26,'#fff1cb'],['#preview strong,.reserve strong',29,'#ffdf9a'],['.section span,.info h3 span',24,'#efb75f'],
- ['#round span',24,'#ffde91'],['#seed',28,'#382118'],['#wheel',24,'#382118'],['#reroll span',25,'#382118'],
- ['.stat b,#health,#ehp',16,'#ffecc2'],['#maxhp',14,'#cbc4a9'],['#count,#keptCount',15,'#b4cbc2'],['#rerollLeft',14,'#563320'],['#score',30,'#ffce70']
+ ['#round span',24,'#ffde91'],
+ ['.stat b,#health,#ehp',16,'#ffecc2'],['#maxhp',14,'#cbc4a9'],['#count,#keptCount',15,'#b4cbc2'],['#score',30,'#ffce70']
 ])document.querySelectorAll(sel).forEach(n=>pixelText(n,h,tint,space));
 
 

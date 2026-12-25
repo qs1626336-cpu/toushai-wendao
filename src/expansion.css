@@ -1,38 +1,88 @@
 /* 无尽试炼。面板与铜饰沿用战场的像素网格。 */
 #game{--jade:#80e7bf;--violet:#d2b4ff;--wheat:#ffdb94;--slate:#0e242e}
+aside{padding-top:20px}
 #stageTitle{white-space:nowrap}
-.stage{gap:10px;height:265px}
-#mark{width:70px;height:70px}
-#steps{margin-top:2px}
-#until{font-size:17px;color:#cddbd1;letter-spacing:1px;margin-top:4px}
-.info{padding-top:19px}
-.info h3{margin-bottom:5px}
-.stat{height:42px}
+.stage{gap:13px;height:282px}
+#mark{width:76px;height:76px}
+#steps{margin-top:4px}
+.info{padding-top:26px}
+.info h3{margin-bottom:8px}
+.stat{height:45px}
 .purse{color:var(--wheat)}
 .purse span{display:flex;align-items:center;gap:6px}
 #money{color:#ffd37a;font-size:24px}
 .coin{display:inline-block;vertical-align:-2px;position:relative;width:20px;height:20px;background:#ffc452;box-shadow:inset 2px 2px #ffe79a,inset -3px -3px #b9682e;clip-path:polygon(25% 0,75% 0,75% 10%,90% 10%,90% 25%,100% 25%,100% 75%,90% 75%,90% 90%,75% 90%,75% 100%,25% 100%,25% 90%,10% 90%,10% 75%,0 75%,0 25%,10% 25%,10% 10%,25% 10%)}
 .coin:before{content:"";position:absolute;inset:6px;background:#623515;box-shadow:1px 1px #ffec8f}
-.tools{margin-top:17px;gap:11px}
-.items{padding:35px 17px 0 20px}
-.cards{margin:15px 0 28px;height:129px;gap:6px;display:grid;grid-template-columns:repeat(3,1fr)}
-.cards i{position:relative;margin-top:1px;height:101px;outline:1px solid #26434b}
-.cards .slot{display:flex;flex-direction:column;align-items:center;height:129px;color:var(--wheat);gap:4px;line-height:1.2;position:relative}
-.slot img{width:53px;height:99px;filter:drop-shadow(0 4px #081723)}
+.tools{margin-top:24px;gap:13px}
+.items{padding:22px 17px 0 20px}
+.cards{margin:12px 0 18px;height:124px;gap:6px;display:grid;grid-template-columns:repeat(3,1fr)}
+.cards i{position:relative;margin-top:1px;height:98px;outline:1px solid #26434b}
+.cards .slot{display:flex;flex-direction:column;align-items:center;height:124px;color:var(--wheat);gap:4px;line-height:1.2;position:relative}
+.slot img{width:51px;height:95px;filter:drop-shadow(0 4px #081723)}
 .slot small{font-size:18px}
 .slot:hover:enabled img{transform:translateY(-4px);filter:brightness(1.2)}
-.itemdice{width:100%;height:102px;display:flex;gap:8px;justify-content:center;align-items:center;color:var(--wheat);margin-top:14px}
+.itemdice{width:100%;height:92px;display:flex;gap:8px;justify-content:center;align-items:center;color:var(--wheat);margin-top:10px}
 .itemdice:hover:enabled{background:#1d3a43;border-color:#d5a25f}
 .itemdice small,.itemdice strong{display:block;font-size:17px}
 .itemdice small{color:#accac8;font-size:15px;margin-top:4px}
-.itemdice img{width:62px;height:62px;opacity:1}
+.itemdice img{width:58px;height:58px;opacity:1}
+#until{margin-top:14px;padding:11px 8px;text-align:center;font-size:18px;font-weight:700;letter-spacing:1px;color:#ffe29f;background:#0e242e;border:2px solid #8a6b3f;clip-path:var(--step);box-shadow:inset 0 2px #26414b,inset 0 -3px #07151c}
+#until.soon{color:#fff7cb;border-color:#f4b24c;background:#3e2512;box-shadow:inset 0 2px #ffd378,0 0 14px #f29d3866}
 .emptygem{display:block;position:relative;width:40px;height:40px;box-shadow:inset 0 0 0 3px #45626b,inset 0 -8px #254550;background:#18343d;clip-path:var(--step)}
 .emptygem:before{content:"";position:absolute;width:6px;height:6px;background:#82938a;left:9px;top:8px;box-shadow:8px 7px #82938a,16px 14px #82938a}
 #preview{gap:12px}
-#wash{display:flex;align-items:center;justify-content:center;gap:5px;clip-path:var(--step);background:#213e45;border:2px solid #ba904d;box-shadow:inset 0 -4px #0a1e27;min-height:43px;padding:3px 10px;font-size:18px;font-weight:600;color:var(--wheat)}
+/* 全部重洗移至存骰区左侧；所有骰子空位改为正方形 */
+.reserve{padding:0 26px 0 4px}
+.reserveHead{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-width:144px}
+.reserve strong{margin-bottom:0}
+#wash{display:inline-flex;align-items:center;justify-content:center;gap:5px;clip-path:var(--step);background:#213e45;border:2px solid #ba904d;box-shadow:inset 0 -4px #0a1e27;min-height:38px;padding:3px 10px;margin-top:4px;font-size:16px;font-weight:600;color:var(--wheat);white-space:nowrap}
 #wash:disabled{color:#8ea9ad;border-color:#496269;background:#172d36}
 #wash:hover:enabled{background:#385459}
 #wash:disabled .coin{opacity:.6}
+#cast{left:28px;top:98px;gap:12px}
+#cast .die{width:104px;height:104px}
+#cast .die:not(.empty){top:-2px}
+#cast .die .physical{width:88px;height:92px;top:-4px}
+#cast .die .sealBadge{bottom:-10px;font-size:20px;height:28px;line-height:24px;width:36px}
+#hold .die{width:92px;height:92px}
+#hold .die .physical{width:76px;height:80px;top:-4px}
+#table.seeding #hold .die:before{inset:0}
+#fresh .die{width:86px;height:86px}
+/* 圆盘内统一圆形摇骰/投存骰/重摇按钮（原生矢量字体保持高清锐利） */
+#board #seed,#board #wheel,#board #reroll{position:absolute;left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:100px;height:100px;border-radius:50%;clip-path:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:12;background:radial-gradient(circle at 38% 30%,#fff4c2,#f2be62 50%,#c67d33 100%);border:4px solid #7f431d;box-shadow:inset 0 4px #fff6ca,inset 0 -5px #aa5923,0 0 0 3px #f4c66d,0 6px 14px #040d15cc;color:#311b0f;font-family:"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+#board #seed span,#board #wheel span,#board #reroll span{font-size:21px;font-weight:900;line-height:1.15;letter-spacing:1px;color:#311b0f;text-shadow:0 1px 0 #ffe9a8}
+#board #seed small,#board #reroll small{font-size:14px;font-weight:800;line-height:1.1;color:#5a3118;text-shadow:0 1px 0 #ffe39b}
+#board #seed{animation:seedPulse 1.85s ease-in-out infinite}
+@keyframes seedPulse{0%,100%{box-shadow:inset 0 4px #fff6ca,inset 0 -5px #aa5923,0 0 0 3px #f4c66d,0 0 14px #ffcf6670,0 6px 14px #040d15cc;filter:brightness(1)}50%{box-shadow:inset 0 4px #fff9dc,inset 0 -5px #b56128,0 0 0 4px #ffe494,0 0 28px #ffe178dd,0 0 46px #ffa93877,0 6px 14px #040d15cc;filter:brightness(1.09)}}
+#board #seed:hover,#board #wheel:hover,#board #reroll:enabled:hover{filter:brightness(1.12);background:radial-gradient(circle at 38% 30%,#fff9d8,#ffd175 50%,#d98e3d 100%)}
+#board #seed:active,#board #wheel:active,#board #reroll:enabled:active{transform:translate(-50%,calc(-50% + 2px)) scale(.96)}
+#circle.inMotion #seed,#circle.inMotion #restCup{display:none!important}
+#circle.waiting #restCup{opacity:.42;filter:drop-shadow(0 6px 0 #071923ad) brightness(.82)}
+/* 顶部牌型摘要：轻量化半透明提示条，视觉弱于下方核心的「基础点 × 倍率」双框 */
+#handBreakdown{position:absolute;left:28px;right:24px;top:24px;height:40px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 16px;background:#0a1c24b8;border:1px solid #304d57;border-radius:4px;z-index:3}
+.htItem{display:inline-flex;align-items:baseline;gap:7px;opacity:.34;transition:opacity .16s}
+.htItem em{font-style:normal;font-size:14px;letter-spacing:1px;color:#8ba8a8}
+.htItem b{font-size:18px;font-weight:700;color:#c7dad4;white-space:nowrap}
+.htItem.lit{opacity:.95}
+.htItem.htPoint.lit b{color:#9ce6fb}
+.htItem.htElem.lit b{color:#95ecc1}
+.htItem.htCombo.lit b{color:#f5d57d}
+.htItem.htNone{opacity:.28}
+.htSep{display:block;width:1px;height:18px;background:#2f4e57;flex:none}
+.resolved #handBreakdown{opacity:0;pointer-events:none;transition:opacity .15s}
+/* 每小节通关全黑过幕与购买点增长动画 */
+#curtain{position:absolute;inset:0;z-index:30;background:#040a11f4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;pointer-events:none}
+.curtainRule{width:340px;height:3px;background:linear-gradient(90deg,transparent,#e6b458,transparent)}
+.curtainTitle{font-size:36px;font-weight:900;letter-spacing:6px;color:#ffe6a1;text-shadow:0 4px #452312}
+.curtainSub{font-size:20px;letter-spacing:3px;color:#9bc4bc}
+.curtainPurse{display:flex;align-items:center;gap:18px;padding:16px 36px;background:#0e232e;border:3px solid #e6b458;clip-path:var(--step);box-shadow:0 0 36px #ffbd4248,inset 0 3px #ffe08a44;position:relative}
+.curtainPurse .coin{width:32px;height:32px}
+.curtainNum{font:900 48px/1 Arial;color:#ffe082;min-width:86px;text-align:right;font-variant-numeric:tabular-nums}
+.curtainGain{font:900 32px/1 Arial;color:#7cf2bb;text-shadow:0 3px #0c3526}
+.curtainParts{display:flex;gap:24px;font-size:20px;color:#d6e4dc}
+.curtainParts b{color:#ffd97a;margin-left:6px}
+#dialog #actions .rerollShop{display:inline-flex;align-items:center;gap:7px;color:#ffe08e;border-color:#c8944a;background:#1b3640}
+#dialog #actions .rerollShop:enabled:hover{background:#294c57;border-color:#ffcf6e}
 #toast{position:absolute;left:57.5%;transform:translateX(-50%);top:276px;z-index:8;background:#0d222bfa;color:#ffdd8b;clip-path:var(--step);border:3px solid #c98544;box-shadow:inset 0 -4px #081820;padding:10px 24px;font-size:23px;white-space:nowrap;pointer-events:none}
 #table.collecting #hold{z-index:6}
 #table.collecting #trayLabel{visibility:hidden}
@@ -40,6 +90,26 @@
 .charmFlash{position:absolute;top:23px;left:64px;right:64px;text-align:center;color:#ffe6a1;line-height:52px;font-size:29px;letter-spacing:2px;font-weight:bold;text-shadow:3px 3px #5a3931;animation:signal .22s ease-out both}
 @keyframes signal{from{transform:translateY(10px);opacity:.35}}
 #formula .part.charms{--tone:#402e55;--edge:#dfbaff}
+#formula.balatro{gap:10px}
+#formula .handTag{min-width:110px;height:38px;padding:0 10px;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;letter-spacing:1px;color:#d6e4de;background:#0c1e26cc;border:1px solid #49666e;border-radius:4px;white-space:nowrap}
+#formula .handTag[data-tone="point"]{border-color:#4fa8c2;color:#a8e9fc}
+#formula .handTag[data-tone="element"]{border-color:#4ea880;color:#a7f2cc}
+#formula .handTag[data-tone="bonus"]{border-color:#c9a24b;color:#fae096}
+#formula .handTag[data-tone="charm"]{border-color:#a284c9;color:#e3ccff}
+#formula .handTag[data-tone="xmult"]{border-color:#d96c52;color:#ffd5a8;background:#3c1816cc}
+#formula .part.chipsBox{--tone:#104c75;--edge:#7ee8ff;min-width:172px;height:54px;padding:7px 16px;border-width:3px;background:linear-gradient(180deg,#1a6394,#0d3857);box-shadow:inset 0 3px #9cf0ff44,0 5px #05111a,0 0 18px #33b8ff38}
+#formula .part.multBox{--tone:#7f2226;--edge:#ff8975;min-width:162px;height:54px;padding:7px 16px;border-width:3px;background:linear-gradient(180deg,#a6302d,#61181c);box-shadow:inset 0 3px #ffb39c44,0 5px #05111a,0 0 18px #ff5c4240}
+#formula .part.chipsBox b,#formula .part.multBox b{min-width:58px}
+#formula .timesSign{font:900 32px/1 Arial;color:#ffde7a;text-shadow:0 3px #572b14,0 0 12px #ffbf4755;font-style:normal}
+.delta.multPop{--flash:#ff8674;background:#320f14}
+/* 翻出牌型购买点奖励：骰子金边高亮 + 结算铭牌 + 飞向左侧购买点 */
+#formula .part.luck{--tone:#593912;--edge:#ffd767;padding:7px 18px;gap:12px;box-shadow:0 0 20px #ffca4755,0 4px #08151f}
+#formula .part.luck b{display:inline-flex;align-items:center;gap:6px;min-width:auto;color:#ffea9e;font:900 25px/1 Arial}
+.die.luckGlow .physical{box-shadow:0 0 0 3px #fff8c4,0 0 0 7px #ffbe3b,0 0 22px #ffd85c;filter:brightness(1.18) drop-shadow(0 0 10px #ffd24c)}
+.die.luckGlow .shine{opacity:1;filter:drop-shadow(0 0 5px #fff9b0)}
+.coinFly{position:absolute;z-index:25;pointer-events:none;display:inline-flex;align-items:center;gap:7px;padding:7px 15px;background:#3f260c;border:3px solid #ffe07c;color:#fff4b8;font:900 26px/1 Arial;clip-path:var(--step);box-shadow:0 0 22px #ffca45aa,0 4px #07131c;white-space:nowrap}
+.coinTrail{position:absolute;z-index:24;pointer-events:none;width:12px;height:12px;background:#ffe483;box-shadow:0 0 10px #ffbe3b,0 0 4px #fff;transform:translate(-50%,-50%)}
+.purse{position:relative}
 #formula.four{font-size:17px;gap:5px;letter-spacing:0;left:6px;right:3px}
 #formula.four .part{padding:6px;gap:6px}
 #formula.four .part b{min-width:32px}
@@ -55,11 +125,11 @@
 #dialog #content[data-tab="table"]{padding:12px 25px 22px;max-height:590px}
 .scoreGrid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
 #dialog .scoreCol h3{font-size:22px;letter-spacing:2px;border-bottom:3px solid #8b7044;margin:0}
-.scoreRow{display:grid;grid-template-columns:1fr 233px 90px;align-items:center;line-height:1.2;font-size:22px;height:58px;border-bottom:2px solid #294a53;color:#e2eddf}
+.scoreRow{display:grid;grid-template-columns:1fr 224px 104px;align-items:center;line-height:1.2;font-size:21px;height:56px;border-bottom:2px solid #294a53;color:#e2eddf}
 .scoreRow>div{display:flex;justify-content:space-between}
-.scoreRow img{width:41px;height:44px;filter:drop-shadow(0 3px #08171f)}
+.scoreRow img{width:40px;height:43px;filter:drop-shadow(0 3px #08171f)}
 .scoreRow .muted{filter:grayscale(1) brightness(.55);opacity:.63}
-.scoreRow b{color:#ffdc8b;text-align:right;font:700 23px monospace}
+.scoreRow b{color:#ffdc8b;text-align:right;font:700 20px monospace;white-space:nowrap}
 .scoreRow b.raised,.legend b,#dialog #content .raised{color:var(--jade)}
 .legend{padding:13px 0 0 4px;color:#cbdbd5;font-size:19px;line-height:1.55}
 .legend em{color:#9fa7ab;font-style:normal}
@@ -120,11 +190,18 @@
 #dialog .ware p{font-size:19px;margin:0 0 7px;align-self:stretch;color:#dbe7dd;line-height:1.45}
 .ware p b{color:var(--hue)}
 #dialog .ware .buy{margin-top:auto;width:100%;padding:8px;min-height:48px;color:#ffda8c}
-#bagLine{display:flex;align-items:center;justify-content:center;gap:15px;min-height:65px;margin-top:6px}
-#bagLine img{width:47px}
-#bagLine span,#marketMsg{color:#b7cdc5;font-size:20px}
-#dialog #bagLine button{min-height:46px;padding:6px 15px;font-size:20px}
-#marketMsg{text-align:center;min-height:26px;color:var(--jade)}
+#shopFooter{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
+#healLine,#bagLine{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:6px 14px;background:#0b202a;border:2px solid #3c5961;clip-path:var(--step);margin-top:0}
+#healLine{border-color:#448a72;box-shadow:inset 0 2px #5fe8af}
+#healLine img,#bagLine img{width:42px;flex:none}
+#healLine .footInfo,#bagLine .footInfo{display:flex;flex-direction:column;gap:2px;font-size:18px;color:#dcebe3;margin-right:auto}
+#healLine .footInfo b{color:#7cf0be;font-size:20px}
+#healLine .footInfo small,#bagLine .footInfo small{color:#a8c5be;font-size:15px}
+#bagLine span,#marketMsg{color:#b7cdc5;font-size:19px}
+#dialog #healLine button,#dialog #bagLine button{min-height:44px;padding:5px 14px;font-size:18px;white-space:nowrap}
+#dialog .buyHeal{color:#86f5c4;border-color:#53b48c}
+#dialog .buyHeal:enabled:hover{border-color:#86f5c4;background:#1a473c}
+#marketMsg{text-align:center;min-height:24px;margin-top:4px;color:var(--jade)}
 #targetDice{display:flex;gap:9px;justify-content:center;margin:20px 0}
 #dialog .spellTile{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;padding:8px 6px;gap:5px;position:relative}
 .spellTile img{width:70px}
