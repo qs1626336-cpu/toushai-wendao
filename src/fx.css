@@ -1,0 +1,67 @@
+/* 黑市的两张符和三颗道具骰在同一屏出现。 */
+#overlay[data-type=shop] #dialog{width:1188px;max-height:788px}
+#overlay[data-type=shop] header{min-height:59px;padding:6px}
+#overlay[data-type=shop] #content{max-height:637px;padding:2px 25px}
+#overlay[data-type=shop] #actions{justify-content:center;padding:4px 20px 17px}
+.marketTop{height:59px}
+.marketTop img{height:55px;width:55px}
+#papers{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:16px}
+.paperSale{display:grid;grid-template-columns:70px 1fr 119px;gap:15px;align-items:center;background:#0b202a;min-height:164px;padding:10px 15px;border:3px solid #405863;box-shadow:inset 0 3px var(--hue);clip-path:var(--step)}
+.paperSale img{width:70px;filter:drop-shadow(0 5px #050f1c)}
+#dialog #content .paperSale h3{font-size:26px;color:var(--hue);margin:0 0 7px}
+.paperSale small{font-size:17px;color:#dad4b5}
+#dialog .paperSale p{font-size:19px;line-height:1.4;margin:0;color:#dbe7dd}
+#dialog .paperSale button{color:#ffda8c;padding:9px 3px;font-size:20px;line-height:1.5;min-height:84px}
+#wares{gap:16px}
+#wares .ware{display:grid;grid-template-columns:66px 1fr;grid-template-rows:69px minmax(51px,auto) minmax(51px,auto) auto;column-gap:16px;row-gap:6px;align-items:center;padding:12px 17px}
+#wares .ware img{width:64px}
+#dialog #content #wares h3{margin:0}
+#wares .ware p,#wares .ware button{grid-column:1 / -1}
+#dialog #wares p{line-height:1.34;margin:0}
+#bagLine{min-height:55px}
+#dialog .buy:enabled:hover,#dialog .buyCharm:enabled:hover{border-color:var(--hue)}
+/* 封面和双声道开关 */
+#cover{position:absolute;inset:0;z-index:9;background:#0b1723;color:#ffe7af;text-align:center}
+#night{position:absolute;inset:0;width:100%;height:100%}
+#cover h1{position:absolute;clip-path:inset(50%);width:1px;height:1px}
+.audioKeys{position:absolute;top:28px;right:30px;display:flex;gap:14px}
+.audioKeys button,#music{background:#0d242fef;border:3px solid #906842;color:#ffe6a2;clip-path:var(--step);box-shadow:inset 0 -5px #081721,inset 0 3px #30424a;font-size:20px;padding:8px 17px 10px}
+.audioKeys [aria-pressed=false],#music[aria-pressed=false]{color:#95a7a7;border-color:#51616a}
+#music{position:absolute;right:428px;top:19px;width:44px;height:44px;z-index:4;padding:0;background:#0e252e}
+#music i{position:absolute;top:9px;left:14px;width:16px;height:15px;border:3px solid;border-top-width:5px;border-bottom:0;transform:skewY(-10deg)}
+#music i:before,#music i:after{content:"";position:absolute;width:8px;height:6px;background:currentColor;top:8px;left:-8px}
+#music i:after{left:5px}
+#music[aria-pressed=false]:after{content:"";position:absolute;inset:6px 17px;transform:rotate(-45deg);background:#e2a583;box-shadow:0 0 0 2px #112531}
+#subtitle,#start,#how,#elements{position:absolute;left:50%;transform:translateX(-50%);display:flex;align-items:center;justify-content:center}
+#subtitle{top:328px;gap:22px;color:#fff7d5;filter:drop-shadow(0 4px #081622)}
+#subtitle:before,#subtitle:after{content:"";width:86px;height:14px;background:#ffd484;clip-path:polygon(0 43%,84% 43%,92% 0,100% 50%,92% 100%,84% 57%,0 57%)}
+#subtitle:after{transform:scaleX(-1)}
+#elements{top:406px;gap:15px;pointer-events:none}
+#elements img{width:69px;filter:drop-shadow(0 6px #11202d) drop-shadow(0 0 9px #ffd58840);animation:float 2.8s steps(12) infinite alternate}
+@keyframes float{to{transform:translateY(-11px)}}
+#start{top:540px;height:94px;width:339px;color:#362117;background:#ffca65;clip-path:var(--step);border:4px solid #512b24;box-shadow:inset 0 6px #ffe6a1,inset 0 -10px #b6532f,inset 0 -16px #e68b39,inset 0 0 0 4px #e6933e;gap:29px;padding-bottom:8px}
+#start:before,#start:after{content:"";width:16px;height:16px;transform:rotate(45deg);background:#914127;border:4px solid #da8432;box-shadow:0 0 0 3px #ffdf7e}
+#start .print6:before{filter:drop-shadow(0 3px #ffe18e)}
+#start:hover,#start:focus-visible{background:#ffe697;top:537px}
+#start:active{top:543px}
+#how{top:653px;min-width:191px;min-height:58px;color:#ffeac3;font-size:23px;letter-spacing:4px;text-shadow:0 3px #050e1c;background:#0b1c27ef;clip-path:var(--step);border:3px solid #996a3c}
+#how:hover,#music:hover,.audioKeys button:hover,#how:focus-visible,.audioKeys button:focus-visible{border-color:#ffdd86;color:#fff7ce}
+.edition{position:absolute;bottom:22px;right:34px;letter-spacing:2px;font-size:18px;color:#b0b9ad}
+/* 法术提示只占用战场上方，保留双方血条和下方的计分过程。 */
+.invocation{position:absolute;left:677px;top:103px;z-index:7;height:205px;display:flex;align-items:center;gap:78px;pointer-events:none}
+.invocation img{width:110px;filter:drop-shadow(0 6px #091525) drop-shadow(0 0 12px var(--light))}
+.invocation div{height:138px;min-width:263px;display:grid;place-items:center;background:linear-gradient(90deg,transparent,#081720f0 14% 86%,transparent);padding:10px 31px;position:relative}
+.invocation div:before,.invocation div:after{content:'';position:absolute;top:0;height:3px;left:0;right:0;background:linear-gradient(90deg,transparent,var(--light),transparent)}
+.invocation div:after{top:auto;bottom:0}
+.invocation strong{filter:drop-shadow(0 3px #123139)}
+#arena:has(#castLabel:not([hidden])) #round{visibility:hidden}
+#castLabel{position:absolute;top:8px;left:50%;translate:-50% 0;z-index:2;display:flex;align-items:center;justify-content:center;height:64px;background:linear-gradient(90deg,transparent,#061525f2 16% 84%,transparent);border-bottom:3px solid var(--light);padding-inline:32px;gap:18px;filter:drop-shadow(0 3px #061820)}
+#castLabel:before,#castLabel:after{content:'';width:12px;height:12px;rotate:45deg;background:var(--light);box-shadow:0 0 9px var(--light)}
+#arena.frozen #scene{filter:saturate(.84) brightness(1.14)}
+#arena.frozen .hp{filter:saturate(.4)}
+.finalDamage canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-69%);width:411px;height:145px;filter:drop-shadow(0 0 14px #ff522d99);pointer-events:none}
+.finalDamage[data-power="3"] canvas{filter:drop-shadow(0 0 15px #3cdcffaa)}
+.finalDamage[data-power] .print6{position:relative}
+.finalDamage[data-power] .print6:before{filter:drop-shadow(3px 0 #430e13) drop-shadow(-3px 0 #430e13) drop-shadow(0 5px #6b1811) drop-shadow(0 -3px #430e13)}
+.finalDamage[data-power="3"] .print6:before{filter:drop-shadow(3px 0 #092954) drop-shadow(-3px 0 #092954) drop-shadow(0 5px #122988) drop-shadow(0 -3px #092954)}
+@media(prefers-reduced-motion:reduce){#elements img{animation:none}}

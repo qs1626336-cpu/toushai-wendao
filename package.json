@@ -1,0 +1,11 @@
+{
+  "name": "toushai-wendao-v09",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node tests/score.cjs && node tests/items.cjs && node tests/ui.cjs && node tests/features.cjs && node tests/campaign.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

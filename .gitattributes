@@ -1,0 +1,7 @@
+src/* -text
+*.html -text
+*.png binary
+*.gif binary
+
+*.mp3 binary
+*.mp4 binary
