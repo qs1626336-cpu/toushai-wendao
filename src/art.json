@@ -1,6 +1,29 @@
 {
   "tao": "tao",
   "demon": "demon",
+  "foes": [
+    "foes/f0",
+    "foes/f1",
+    "foes/f2",
+    "foes/f3",
+    "foes/f4",
+    "foes/f5",
+    "foes/f6",
+    "foes/f7",
+    "foes/f8",
+    "foes/f9"
+  ],
+  "scenes": [
+    "scenes/s0",
+    "scenes/s1",
+    "scenes/s2",
+    "scenes/s3",
+    "scenes/s4",
+    "scenes/s5",
+    "scenes/s6",
+    "scenes/s7"
+  ],
+  "boat": "scenes/s0_boat",
   "cup": "cup",
   "dices": {
     "火-1": "dice/火-1",

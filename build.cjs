@@ -4,9 +4,17 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const read=p=>fs.readFileSync(path.join(__dirname,p),'utf8');
 function embed(name){
- const bytes=fs.readFileSync(path.join(__dirname,'src/assets',name+'.png'));
- if(bytes.readUInt32BE(0)!==0x89504e47)throw Error(name+' 需要 PNG 文件');
- return 'data:image/png;base64,'+bytes.toString('base64')
+ const pngPath=path.join(__dirname,'src/assets',name+'.png');
+ if(fs.existsSync(pngPath)){
+  const bytes=fs.readFileSync(pngPath);
+  if(bytes.readUInt32BE(0)!==0x89504e47)throw Error(name+' 需要 PNG 文件');
+  return 'data:image/png;base64,'+bytes.toString('base64')
+ }
+ const webpPath=path.join(__dirname,'src/assets',name+'.webp');
+ if(fs.existsSync(webpPath)){
+  return 'data:image/webp;base64,'+fs.readFileSync(webpPath).toString('base64')
+ }
+ throw Error('找不到素材文件: '+name);
 }
 const files=JSON.parse(read('src/art.json'));
 const art=JSON.parse(JSON.stringify(files),(k,v)=>typeof v==='string'?embed(v):v);
@@ -104,15 +112,15 @@ function compile(web=false){
 
 const offlineHtml=compile(false);
 if(process.argv.includes('--check')){
- assert.deepEqual(Buffer.from(offlineHtml).equals(fs.readFileSync(path.join(__dirname,'投骰问道_山门夜战_v11.html'))),true,'与发布版存在差异。已修改源码时这是正常情况。');
- console.log('v11 OK · 与离线发布版逐字节一致');
+ assert.deepEqual(Buffer.from(offlineHtml).equals(fs.readFileSync(path.join(__dirname,'投骰问道_山门夜战_v12.html'))),true,'与发布版存在差异。已修改源码时这是正常情况。');
+ console.log('v12 OK · 与离线发布版逐字节一致');
 }else{
  fs.mkdirSync(path.join(__dirname,'dist'),{recursive:true});
  fs.writeFileSync(path.join(__dirname,'dist/game.html'),offlineHtml);
  console.log('已生成 dist/game.html');
  if(process.argv.includes('--release')){
-  fs.writeFileSync(path.join(__dirname,'投骰问道_山门夜战_v11.html'),offlineHtml);
+  fs.writeFileSync(path.join(__dirname,'投骰问道_山门夜战_v12.html'),offlineHtml);
   fs.writeFileSync(path.join(__dirname,'index.html'),compile(true));
-  console.log('已更新 投骰问道_山门夜战_v11.html 与 index.html（在线异步音频版）');
+  console.log('已更新 投骰问道_山门夜战_v12.html 与 index.html（在线异步音频版）');
  }
 }

@@ -314,3 +314,148 @@ function drawSpell(tier,u,t){
   seal(403,y,34+q*(35+tier*4),t,c);g.restore();
  }
 }
+// 10 只怪物各自专属的反击音效与招式视觉特效
+function counterSfx(id){
+ if(id===0){sound(760,.11,.08,1.9,0,'triangle');sound(1320,.09,.07,.35,.06,'noise')}
+ else if(id===1){sound(135,.22,.09,.45,0,'sawtooth');for(let k=0;k<3;k++)sound(920-k*140,.07,.08,.4,k*.055,'noise')}
+ else if(id===2){sound(640,.18,.055,1.45,0,'sine');for(let k=0;k<3;k++)sound(1180+k*160,.07,.06,.5,k*.06,'triangle')}
+ else if(id===3){sound(98,.3,.1,.32,0,'sawtooth');sound(310,.22,.08,.55,.04,'noise');sound(480,.14,.05,.72,.12,'square')}
+ else if(id===4){sound(68,.42,.14,.22,0,'sawtooth');sound(115,.36,.12,.28,.04,'triangle');sound(380,.26,.11,.18,.06,'noise')}
+ else if(id===5){sound(1460,.14,.06,.52,0,'sawtooth');for(let k=0;k<4;k++)sound(1240-k*90,.06,.05,.45,k*.04,'noise')}
+ else if(id===6){sound(520,.32,.055,1.18,0,'sine');sound(780,.28,.04,.86,.05,'sine');sound(940,.22,.04,.32,.1,'noise')}
+ else if(id===7){sound(1920,.14,.065,1.32,0,'triangle');sound(280,.18,.09,.25,.05,'noise');sound(135,.26,.09,.3,.08,'sawtooth')}
+ else if(id===8){sound(165,.28,.08,.7,0,'sine');sound(250,.22,.07,1.4,.06,'triangle');sound(640,.26,.09,.22,.08,'noise')}
+ else{sound(62,.48,.15,.2,0,'sawtooth');sound(108,.4,.12,.32,.05,'square');sound(1150,.18,.11,.35,.08,'noise');sound(820,.2,.08,.45,.15,'noise')}
+}
+function drawCounterFx(id,u,t,span){
+ const fly=u>.82&&u<1.20,hit=u>1.08&&u<1.50;
+ if(fly){
+  const q=span(.82,.34),x=378-282*q;
+  if(id===0){
+   // 刀魈：旋转血锈飞刀
+   const y=114-sin(q*PI)*24,ang=-t*28;
+   glow(x,y,22,'#ff7440',.7);
+   g.save();g.translate(round(x),round(y));g.rotate(ang);
+   poly('#c95838',-9,-3,10,-4,12,2,-7,4);poly('#ffe7ba',-8,-3,9,-4,9,-1,-8,-1);rect('#5e3824',-12,-1,5,3);
+   g.restore();
+   for(let k=1;k<=6;k++)rect(k%2?'#ff9c54':'#c94932',x+k*8,y+sin(q*18+k)*4,3,2);
+  }else if(id===1){
+   // 噬骨犬：三道交叉血红利爪扑袭
+   const y=104-sin(q*PI)*14;
+   glow(x,y,28,'#e62938',.75);
+   for(let k=-1;k<=1;k++){
+    const cy=y+k*9;
+    line('#8c101c',x-18,cy-5,x+28,cy+6,4);
+    line('#ff4d5a',x-16,cy-4,x+24,cy+5,2);
+    line('#ffd6cc',x-12,cy-3,x+14,cy+3,1);
+   }
+  }else if(id===2){
+   // 符枪骷：三道幽蓝符纸枪芒贯刺
+   for(let k=0;k<3;k++){
+    const qq=clamp01((q-k*.09)/.82);if(qq<=0)continue;
+    const bx=372-278*qq,by=72+k*16;
+    glow(bx,by,20,'#76e6ff',.68);
+    line('#6b48d6',bx-14,by,bx+44,by,5);line('#8ff4ff',bx-18,by,bx+32,by,2);
+    rect('#ffeeb8',bx+14,by-4,4,8);rect('#d13b3b',bx+15,by-2,2,4);
+   }
+  }else if(id===3){
+   // 怨轮尸：翻滚腐黄怨气弹 + 飞转木轮残影
+   const y=112-abs(sin(q*PI*2))*10;
+   glow(x,y,26,'#d8a43b',.72);
+   ring(x,y,13,'#8f6532',24,1,-t*18);
+   for(let k=0;k<6;k++){const a=-t*18+k*PI/3;line('#c9944a',x,y,x+cos(a)*12,y+sin(a)*12,1)}
+   for(let k=0;k<18;k++){
+    const bx=x+12+k*5,by=y+sin(t*14+k*.7)*8;
+    rect(k%3?'#d6b252':'#b83a2d',bx,by,3,3);
+   }
+  }else if(id===4){
+   // 青面夜叉 (BOSS①)：碎山震棒地裂冲击波
+   const gx=368-274*q;
+   glow(gx,126,34,'#7be86e',.72);
+   line('#6ee87c',gx,132,374,132,4);line('#fff1a6',gx,131,374,131,2);
+   for(let i=0;i<9;i++){
+    const sx=gx+i*14;if(sx>378)continue;
+    const h=max(3,(24-i*2)*sin(clamp01((378-sx)/40)*PI*.5));
+    poly('#596957',sx-4,133,sx+5,133,sx+1,133-h);
+    poly('#a8ff8a',sx-2,132,sx+2,132,sx,132-h*.85);
+   }
+   for(let k=0;k<16;k++)rect(k%2?'#c6ff8c':'#8a7e63',gx+cos(k*2.1+q*9)*16,126-abs(sin(k*1.7+q*8))*26,2,2);
+  }else if(id===5){
+   // 鸦骨煞：黑羽漫天箭雨
+   for(let k=0;k<11;k++){
+    const qq=clamp01((q-k*.028)/.76);if(qq<=0)continue;
+    const fx=382-290*qq,fy=64+(k%5)*13+sin(qq*6+k)*5;
+    line('#121826',fx-10,fy,fx+12,fy-2,3);line('#7993bf',fx-10,fy,fx+4,fy-1,1);
+    rect('#e8f0ff',fx-11,fy,2,1);
+   }
+   glow(x,90,26,'#6882b8',.55);
+  }else if(id===6){
+   // 四臂鬼姬：六团螺旋幽火噬魂
+   for(let k=0;k<6;k++){
+    const qq=clamp01((q-k*.045)/.78);if(qq<=0)continue;
+    const fx=378-286*qq,fy=86+sin(qq*PI*3+k*1.05)*(22*(1-qq*.5));
+    const col=k%2?'#69f5ff':'#f28dff';
+    glow(fx,fy,15,col,.75);
+    oval(col,fx,fy,4,3);oval('#ffffff',fx-1,fy,2,2);
+    rect(col,fx+6,fy+sin(t*16+k)*2,3,2);
+   }
+  }else if(id===7){
+   // 玄甲鬼将：巨大弯月形居合血斩
+   const y=92;
+   glow(x,y,38,'#ff3842',.82);
+   for(let a=-1.05;a<=1.05;a+=.11){
+    const cx=x-cos(a)*22,cy=y+sin(a)*34;
+    rect('#450912',cx+4,cy,7,4);rect('#ff2a3c',cx,cy,5,3);rect('#fff0e8',cx-2,cy,2,2);
+   }
+   for(let k=0;k<18;k++)rect(k%2?'#ff4a56':'#220a14',x+10+k*5,y+sin(k*1.3+t*14)*22,4,2);
+  }else if(id===8){
+   // 腐腹灯魔：翻滚翠绿毒雾弹与腐液气泡
+   for(let k=0;k<9;k++){
+    const qq=clamp01((q-k*.035)/.78);if(qq<=0)continue;
+    const fx=372-280*qq,fy=96-sin(qq*PI)*(22+(k%3)*10)+(k%4-1.5)*6;
+    const col=k%3===0?'#d9ff59':'#4ad649';
+    glow(fx,fy,14,col,.65);
+    oval('#1f5e24',fx,fy,5,4);oval(col,fx-1,fy-1,3,3);rect('#f2ffad',fx-2,fy-2,1,1);
+   }
+  }else{
+   // 赤牛鬼王 (BOSS②)：修罗焚天血炎魔雷巨波
+   const bx=372-282*q,y=86;
+   glow(bx,y,46,'#ff2e1f',.92);glow(bx+24,y,36,'#ffaa33',.72);
+   poly('#7a0c14cc',bx-16,y,bx+72,y-24,bx+72,y+24);
+   poly('#ff3d24dd',bx-12,y,bx+56,y-14,bx+56,y+14);
+   poly('#ffe68a',bx-6,y,bx+36,y-6,bx+36,y+6);
+   bolt(bx+64,y-10,bx-12,y+sin(t*24)*8,'#ff5964',t*26,2);
+   bolt(bx+64,y+10,bx-10,y-sin(t*22)*8,'#ffd266',t*26+4,1);
+   for(let k=0;k<28;k++)rect(k%3?'#ff5226':'#ffeb85',bx+k*4,y+sin(k*2.1+t*20)*18,3,2);
+  }
+ }
+ if(hit){
+  const q=span(1.08,.40),hx=95,hy=91;
+  const cols=['#ff8345','#ff3648','#7eeeff','#d9a941','#7cf072','#7e98c9','#b688ff','#ff384c','#6ee84f','#ff4426'];
+  burst(hx,hy,q,cols[id]||'#ec5ca7');
+  g.save();g.globalAlpha=1-q;
+  if(id===1){
+   // 血爪三连斜裂
+   for(let k=-1;k<=1;k++){line('#ff2e44',hx-24+k*7,hy-20,hx+24+k*7,hy+20,3);line('#ffe0dc',hx-22+k*7,hy-19,hx+22+k*7,hy+19,1)}
+  }else if(id===4){
+   // 震地冲击环
+   ring(hx,132,14+56*q,'#96ff78',48,.18);
+  }else if(id===6){
+   // 苍白鬼莲与鬼爪印
+   seal(hx,hy,16+22*q,t*3,'#8ff8ff');
+  }else if(id===7){
+   // 居合一闪白红巨叉斩
+   line('#ff243a',hx-36,hy+22,hx+38,hy-24,6);line('#ffffff',hx-36,hy+22,hx+38,hy-24,2);
+  }else if(id===8){
+   // 毒沼气泡
+   for(let k=0;k<10;k++)oval(k%2?'#7cf24b':'#d8ff66',hx+cos(k*1.9)*26*q,hy+16-q*28+(k%3)*8,3,2);
+  }else if(id===9){
+   // 修罗血雷冲天柱
+   const w=round((1-q)*26);
+   if(w>1){rect('#ff352288',hx-w/2,12,w,122);rect('#ffe996cc',hx-w/4,12,max(2,w/2),122)}
+   bolt(hx,14,hx+sin(t*30)*12,130,'#ff6961',t*24,3);
+   ring(hx,132,18+66*q,'#ff5433',56,.2);
+  }
+  g.restore();
+ }
+}

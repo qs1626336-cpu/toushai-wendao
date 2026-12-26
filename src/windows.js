@@ -3,7 +3,7 @@ const SHOP_REROLL_BASE=4,SHOP_REROLL_STEP=2;
 const shopRerollCost=()=>SHOP_REROLL_BASE+shopRerolls*SHOP_REROLL_STEP;
 function closeDialog(){
  if(!modal||['result','offer','shop'].includes(modal))return;
- if(['replace','pickEl','shopInfo'].includes(modal)){shop();return}
+ if(['replace','pickEl','shopInfo','shopPool'].includes(modal)){shop();return}
  if(isEnd())result();else dismiss()
 }
 function newRun(){
@@ -136,6 +136,18 @@ function relicSpellDemoHTML(id){
   default:return '';
  }
 }
+function armSellButton(label,fn){
+ let armed=false,timer=0;
+ const b=button('actions',label,()=>{
+  if(!armed){
+   armed=true;b.classList.add('armed');b.textContent='确认出售？';tick(0,true);
+   clearTimeout(timer);timer=setTimeout(()=>{if(!b.isConnected)return;armed=false;b.classList.remove('armed');b.textContent=label},3000);
+   return;
+  }
+  clearTimeout(timer);fn();
+ },'sellAction');
+ return b;
+}
 function inspectCharm(id){
  if(busy||modal||dragging)return;
  const slot=run.charms.indexOf(id),q=CHARMS[id],refund=sellValue(q.cost),demo=charmDemoHTML(id);
@@ -146,7 +158,7 @@ function inspectCharm(id){
   :id===12?('本轮试炼已永久累积 +'+(run.shuangxiu||0)+' 倍率'):'';
  $('content').innerHTML='<div class="insight grade'+q.tier+'">'+pict('seal',id)+'<div><b class="gradeLabel">'+GRADES[q.tier]+'符箓 · 原价 '+q.cost+' 点</b><p>'+q.desc+'</p>'+
  (extraNote?'<small>'+extraNote+'</small>':'')+'</div></div>'+(demo?'<div class="demoBox">'+demo+'</div>':'');
- if(slot>=0)button('actions','出售 · +'+refund+' 点',()=>sellCharm(slot,false),'sellAction');
+ if(slot>=0)armSellButton('出售 · +'+refund+' 点',()=>sellCharm(slot,false));
  button('actions','知道了',dismiss,'primary')
 }
 function inspectShopItem(kind,obj,ownedSlot){
@@ -156,10 +168,11 @@ function inspectShopItem(kind,obj,ownedSlot){
   openDialog('shopInfo',q.name,true);
   const extra=id===12?'本轮试炼已累积 +'+(run.shuangxiu||0)+' 倍率':id===11?'当前持币加成 +'+Math.min(10,Math.floor((run.coins||0)/10)*2)+' 倍率':'';
   $('content').innerHTML='<div class="insight grade'+q.tier+'">'+pict('seal',id)+'<div><b class="gradeLabel">'+GRADES[q.tier]+'符箓 · '+q.cost+' 点（回收 +'+sellValue(q.cost)+' 点）</b><p class="bigDesc">'+q.desc+'</p>'+(extra?'<small>'+extra+'</small>':'')+'</div></div>'+(demo?'<div class="demoBox">'+demo+'</div>':'');
-  button('actions','返回黑市',()=>shop());
   if(ownedSlot!==undefined){
-   button('actions','出售 · +'+sellValue(q.cost)+' 点',()=>sellCharm(ownedSlot,true),'sellAction');
-  }else if(!obj.sold){
+   armSellButton('出售 · +'+sellValue(q.cost)+' 点',()=>sellCharm(ownedSlot,true));
+  }
+  button('actions','返回黑市',()=>shop());
+  if(ownedSlot===undefined&&!obj.sold){
    const full=run.charms.length===3,canBuy=!run.charms.includes(id)&&(full?run.coins+maxCharmTradeIn()>=q.cost:run.coins>=q.cost);
    const b=button('actions',full?'折抵替换 ('+q.cost+' 点)':'购买 ('+q.cost+' 点)',()=>{modal='shop';purchasePaper(obj)},'primary');
    b.disabled=!canBuy;
@@ -180,17 +193,18 @@ function inspectShopItem(kind,obj,ownedSlot){
   }
  }else if(kind==='relic'){
   const isOwned=ownedSlot==='owned',q=RELICS[isOwned?run.bag:obj.id];
-  const sp=q.refineSpec,sampleN=Array.isArray(sp.n)?sp.n[0]:sp.n,sampleEl=sp.chooseEl?'火':'金';
+  const sp=q.refineSpec,sampleN=Array.isArray(sp.n)?sp.n[0]:sp.n;
   const holding=RELICS[run.bag],oldRef=holding?sellValue(holding.cost):0,eqCost=Math.max(0,q.cost-oldRef);
   openDialog('shopInfo',q.name,true);
   $('content').innerHTML='<div class="insight grade'+q.tier+'">'+pict('gem',q.id)+'<div><b class="gradeLabel">'+GRADES[q.tier]+'法器 · '+q.cost+' 点（回收 +'+sellValue(q.cost)+' 点）</b>'+
    '<p class="bigDesc">购入时在「装备」与「炼化」中二选一。</p></div></div>'+
    '<div class="detailCard"><h4>✦ 装备为随身法器（每局免费施法 1 次）</h4><p>装备后每局战斗都可免费施法 1 次，下局自动恢复；不可再炼化，可随时半价出售（+'+sellValue(q.cost)+' 点）。<br><b>法术：</b>'+q.spell+'</p>'+relicSpellDemoHTML(q.id)+'</div>'+
-   '<div class="detailCard refineCard"><h4>✦ 直接炼化入池（不占法器位 · 永久加入灵骰）</h4><div class="refinePreview">'+miniDieHTML(sampleEl,sampleN,sp.mark,false,true,!sp.chooseEl)+'<div><p>'+q.refineDesc+'</p><small>灵骰将永久加入你的试炼骰池，每次抽到并打出计分均自动触发灵印加成。</small></div></div></div>';
-  button('actions','返回黑市',()=>shop());
+   '<div class="detailCard refineCard"><h4>✦ 直接炼化入池（不占法器位 · 永久加入灵骰）</h4><div class="refinePreview">'+miniDieHTML('火',sampleN,sp.mark,false,true,false)+'<div><p>'+q.refineDesc+'</p><small>灵骰将永久加入你的试炼骰池，每次抽到并打出计分均自动触发灵印加成。</small></div></div></div>';
   if(isOwned){
-   button('actions','出售 · +'+sellValue(q.cost)+' 点',()=>sellRelic(true),'sellAction');
-  }else if(!obj.sold){
+   armSellButton('出售 · +'+sellValue(q.cost)+' 点',()=>sellRelic(true));
+  }
+  button('actions','返回黑市',()=>shop());
+  if(!isOwned&&!obj.sold){
    const eqBtn=button('actions',(holding?'折抵换装':'装备')+' · '+eqCost+' 点',()=>{
     if(obj.sold||run.bag===q.id||run.coins<eqCost)return;
     run.coins-=eqCost;run.bag=q.id;s.bagUsed=false;obj.sold=true;tick(1,true);render();
@@ -199,8 +213,7 @@ function inspectShopItem(kind,obj,ownedSlot){
    eqBtn.disabled=run.bag===q.id||run.coins<eqCost;
    const rfBtn=button('actions','炼化入池 · '+q.cost+' 点',()=>{
     if(obj.sold||run.coins<q.cost)return;
-    if(q.refineSpec.chooseEl)pickSpiritElement(obj);
-    else finishRefine(obj);
+    pickSpiritElement(obj);
    },'buyRefine');
    rfBtn.disabled=run.coins<q.cost;
   }
@@ -208,18 +221,20 @@ function inspectShopItem(kind,obj,ownedSlot){
 }
 function result(){
  const lost=s.phase==='lost',n=s.index+1,st=stageAt(s.index),next=stageAt(n),r=s.receipt;
- openDialog('result',lost?'第 '+n+' 局 · 挑战失败':'第 '+n+' 局 · 驱邪成功');
+ const grandClear=!lost&&n===CLEAR_STAGE;
+ openDialog('result',lost?'第 '+n+' 局 · 挑战失败':grandClear?'问道圆满 · 40 关通关！':'第 '+n+' 局 · 驱邪成功');
  const luckSum=s.gains.filter(g=>g.value>0).reduce((v,x)=>v+x.value,0);
- $('content').innerHTML='<p class="summary">'+(lost?st.name+' 还剩 '+s.enemyHP+' 血':'成功驱除'+st.name)+'</p>'+
+ const clearBanner=grandClear?('<div class="grandClearBox"><div class="grandTitle">✦ 八重秘境尽破 · 证道功成 ✦</div><p>已历忘川渡口至幽冥鬼殿全部八重秘境，斩尽 40 关妖魔！</p><div class="grandStats"><span>最高单手伤害 <b>'+(run.bestHit||s.damage)+'</b></span><span>已装符箓 <b>'+run.charms.length+' / 3</b></span><span>试炼骰池 <b>'+(30+(run.extraDice||[]).length)+' 颗</b></span></div></div>'):'';
+ $('content').innerHTML=clearBanner+'<p class="summary">'+(lost?st.name+' 还剩 '+s.enemyHP+' 血':'成功驱除'+st.name)+'</p>'+
  '<p>出手 '+s.used+' 次　累计伤害 '+s.damage+' / '+st.hp+'</p>'+
  (lost?'<p class="details">重试将恢复本局开战前的血量、购买点与物品，重新洗骰。</p>':
  '<div class="receipt"><div>过关 <b>+ '+r.base+'</b></div><div>余血奖励 <b>+ '+r.bonus+'</b></div>'+(r.bossBonus?'<div>鬼王悬赏 <b>+ '+r.bossBonus+'</b></div>':'')+'<div>摇骰奖励 <b>+ '+luckSum+'</b></div></div>'+
  '<p class="gainline"><span><i class="coin"></i> 购买点余额 '+run.coins+'</span><span>血量 '+s.hp+' → '+r.nextHP+' / 5</span></p>'+
- '<p class="details">下一局　'+next.name+' · '+next.hp+' 血'+(n%3===0?'　黑市现已开放':'')+'</p>');
+ '<p class="details">'+(grandClear?'继续挑战将保留全部构筑进入「无尽模式 · 星陨剑墟」（第 41 局起）。':('下一局　'+next.name+' · '+next.hp+' 血'+(next.sceneId!==st.sceneId?' · 踏入新境【'+next.sceneName+'】':'')+(n%3===0?'　黑市现已开放':'')))+'</p>');
  for(const b of $('content').querySelectorAll('.receipt b'))pixelText(b,17,'#ffdb94',1);
  button('actions','本局详情',()=>details('log'));
- if(lost)button('actions','重新开局',newRun);
- button('actions',lost?'重试本局':n%3===0?'前往黑市':'进入下一局',()=>{
+ if(lost||grandClear)button('actions','重新开局',newRun);
+ button('actions',lost?'重试本局':grandClear?'再入无尽 · 第 41 局':n%3===0?'前往黑市':'进入下一局',()=>{
   if(modal!=='result')return;
   if(lost){run=JSON.parse(checkpoint);enter(s.index);return}
   if(n%3===0){
@@ -229,25 +244,61 @@ function result(){
   else enter(n)
  },'primary').focus({preventScroll:true})
 }
-function finishRefine(goods,chosenEl){
+function finishRefine(goods,chosenEl,chosenN){
  const q=RELICS[goods.id];
  if(goods.sold||run.coins<q.cost)return;
  run.coins-=q.cost;goods.sold=true;
- const die=makeSpiritDie(q.id,run,chosenEl);
+ const die=makeSpiritDie(q.id,run,chosenEl,chosenN);
  run.extraDice=run.extraDice||[];run.extraDice.push(die);run.nextDieId=(run.nextDieId||1)+1;
  sample('charm',.48,1.15);tick(5,true);render();
- shop('已炼化「'+q.name+'」，永久加入灵骰 '+die.el+die.n+'【'+die.mark+'】！（骰池共 '+(30+run.extraDice.length)+' 颗）')
+ shop('炼化成功！已永久加入灵骰 '+die.el+die.n+'【'+die.mark+'】（骰池共 '+(30+run.extraDice.length)+' 颗，可在左侧查看）')
 }
 function pickSpiritElement(goods){
- const q=RELICS[goods.id];
- openDialog('pickEl','炼化「'+q.name+'」· 选择灵骰五行',true);
- $('content').innerHTML='<div class="insight">'+pict('gem',q.id)+'<div><h3>'+GRADES[q.tier]+'法器 · 炼化入池</h3><p class="bigDesc">'+q.refineDesc+'</p><p class="details">花费 '+q.cost+' 点 · 点击下方想要加入骰池的真实灵骰：</p></div></div><div id="elPick"></div>';
- for(const el of ELEMENTS){
-  const b=button('elPick','',()=>finishRefine(goods,el),'elChoice');
-  b.dataset.el=el;
-  b.innerHTML=miniDieHTML(el,q.refineSpec.n,q.refineSpec.mark,false,true)+'<span>'+el+' · '+q.refineSpec.n+'点</span>';
+ const q=RELICS[goods.id],sp=q.refineSpec;
+ let chosenN=sp.n;
+ openDialog('pickEl','炼化「'+q.name+'」· '+(sp.chooseN?'自选点数与五行':'选择灵骰五行'),true);
+ $('content').innerHTML='<div class="insight">'+pict('gem',q.id)+'<div><h3>'+GRADES[q.tier]+'法器 · 炼化入池</h3><p class="bigDesc">'+q.refineDesc+'</p><p class="details">花费 '+q.cost+' 点 · '+(sp.chooseN?'先选点数，再点击下方五行灵骰入池：':'点击下方想要加入骰池的真实灵骰：')+'</p></div></div>'+(sp.chooseN?'<div id="numPick"></div>':'')+'<div id="elPick"></div>';
+ function drawElChoices(){
+  const wrap=$('elPick');wrap.replaceChildren();
+  for(const el of ELEMENTS){
+   const b=button('elPick','',()=>finishRefine(goods,el,chosenN),'elChoice');
+   b.dataset.el=el;
+   b.innerHTML=miniDieHTML(el,chosenN,sp.mark,false,true)+'<span>'+el+' · '+chosenN+'点</span>';
+  }
  }
+ if(sp.chooseN){
+  for(const num of sp.chooseN){
+   const nb=button('numPick','',()=>{
+    dieClickSfx('pick');chosenN=num;
+    for(const x of $('numPick').children)x.classList.toggle('active',+x.dataset.n===chosenN);
+    drawElChoices();
+   },'numChoice'+(num===chosenN?' active':''));
+   nb.dataset.n=num;
+   nb.innerHTML=miniDieHTML('金',num,'',false,false,true)+'<span>'+num+'点</span>';
+  }
+ }
+ drawElChoices();
  button('actions','返回黑市',()=>shop())
+}
+function openShopPool(){
+ if(modal!=='shop')return;
+ const extra=run.extraDice||[],pool=runPool(run);
+ const markDesc=m=>m==='仙'?'独立 ×1.5':m==='玄'?'+25点 +3倍':'+2倍';
+ openDialog('shopPool','当前试炼骰池 · 共 '+pool.length+' 颗');
+ const addedHTML=extra.length
+  ?'<div class="poolAddedGrid">'+extra.map(d=>'<div class="poolDieCard" data-mark="'+d.mark+'">'+miniDieHTML(d.el,d.n,d.mark,false,true)+'<div><b>'+d.el+d.n+'<em>【'+d.mark+'】</em></b><small>'+markDesc(d.mark)+'</small><span>'+d.origin+'</span></div></div>').join('')+'</div>'
+  :'<p class="poolEmpty">暂未炼化新灵骰 · 可在黑市炼化法器，向骰池永久加入带灵印的专属灵骰。</p>';
+ const rowsHTML=ELEMENTS.map(el=>{
+  const list=pool.filter(d=>d.el===el).sort((a,b)=>a.n-b.n||(a.mark?1:0)-(b.mark?1:0));
+  const extraCnt=list.filter(d=>d.mark).length;
+  return '<div class="poolElemRow"><div class="poolElemTag" data-el="'+el+'"><b>'+el+'</b><small>'+list.length+' 颗'+(extraCnt?' (+'+extraCnt+')':'')+'</small></div><div class="poolElemDice">'+
+   list.map(d=>miniDieHTML(d.el,d.n,d.mark||'',false,false,false)).join('')+'</div></div>';
+ }).join('');
+ $('content').innerHTML=
+  '<div class="poolSection"><h3>✦ 已新加灵骰（'+extra.length+' 颗）</h3>'+addedHTML+'</div>'+
+  '<div class="poolSection"><h3>✦ 完整试炼骰池分布（基础 30 颗 ＋ 新加 '+extra.length+' 颗）</h3><div class="poolRows">'+rowsHTML+'</div></div>'+
+  '<p class="details poolHint">提示：骰池明细仅在黑市开放查看，便于规划炼化方向；战斗中仅显示剩余颗数。</p>';
+ button('actions','返回黑市',()=>shop(),'primary').focus({preventScroll:true});
 }
 function shop(message=''){
  openDialog('shop','黑市 · 第 '+(s.index+1)+' 局后');
@@ -262,7 +313,7 @@ function shop(message=''){
       '<div class="heroRow"><strong>道士</strong><span>血量 '+run.hp+' / 5</span></div>'+
       '<div class="shopHpBar">'+hpBars+'</div>'+
       '<div class="heroPurse"><i class="coin"></i> <b>'+run.coins+'</b> <small>购买点</small></div>'+
-      '<div class="heroDeck">骰池 '+(30+extraN)+' 颗'+(extraN?'（含 '+extraN+' 灵骰）':'')+'</div>'+
+      '<div class="heroDeckRow"><span class="heroDeck">骰池 '+(30+extraN)+' 颗'+(extraN?' <em>(+'+extraN+'灵)</em>':'')+'</span><button class="viewPoolBtn" type="button">查看骰池</button></div>'+
      '</div>'+
     '</div>'+
     '<div class="selfBlock"><h4><span>已装符箓</span><small>'+run.charms.length+' / 3 · 可半价出售</small></h4><div id="shopCharms"></div></div>'+
@@ -279,6 +330,7 @@ function shop(message=''){
   '</div>';
  txt('marketMsg',message);
  pixelText($('content').querySelector('.heroPurse b'),21,'#ffda7c',1);
+ $('content').querySelector('.viewPoolBtn').onclick=openShopPool;
 
  // 左侧：已装符箓列表（点击看详情，右侧按钮随时半价出售）
  const sc=$('shopCharms');
@@ -359,10 +411,11 @@ function shop(message=''){
    };
    box.append(btn);
   }else{
-   const q=RELICS[goods.id],sp=q.refineSpec,sampleN=Array.isArray(sp.n)?sp.n[0]:sp.n,sampleEl=sp.chooseEl?'火':'金';
+   const q=RELICS[goods.id],sp=q.refineSpec,sampleN=Array.isArray(sp.n)?sp.n[0]:sp.n;
+   const refineTag=sp.chooseN?(sp.chooseN.length===2?'3/4点':'1~6点'):sampleN+'点';
    box.className='ware isRelic clickable grade'+q.tier;box.style.setProperty('--hue',palettes[q.tier][2]);
    box.innerHTML=pict('gem',q.id)+'<div class="wareHead"><h3>'+q.name+'</h3><small>'+GRADES[q.tier]+'法器</small></div>'+
-    '<div class="relicBrief"><div><b>装备</b> 每局施法 1 次</div><div class="briefDie"><b>炼化</b> '+miniDieHTML(sampleEl,sampleN,sp.mark,false,false,!sp.chooseEl)+' <span>【'+sp.mark+'】灵骰</span></div></div>'+
+    '<div class="relicBrief"><div><b>装备</b> 每局施法 1 次</div><div class="briefDie"><b>炼化</b> '+miniDieHTML('火',sampleN,sp.mark,false,false,false)+' <span>'+refineTag+'【'+sp.mark+'】</span></div></div>'+
     '<span class="tapHint">点击查看技能详情</span>';
    box.onclick=e=>{if(!e.target.closest('button'))inspectShopItem('relic',goods)};
    const btns=document.createElement('div');btns.className='wareBtns';
@@ -382,8 +435,7 @@ function shop(message=''){
    rf.innerHTML=goods.sold?'已售':'<i class="coin"></i> '+q.cost+' 炼化';
    rf.onclick=()=>{
     if(modal!=='shop'||goods.sold||run.coins<q.cost)return;
-    if(q.refineSpec.chooseEl)pickSpiritElement(goods);
-    else finishRefine(goods);
+    pickSpiritElement(goods);
    };
    btns.append(eq,rf);box.append(btns);
   }
@@ -430,8 +482,8 @@ $('bag').onclick=()=>{
  const ref=sellValue(q.cost);
  openDialog('bag',q.name,true);
  $('content').innerHTML='<div class="insight grade'+q.tier+'">'+pict('gem',q.id)+'<div><b class="gradeLabel">'+GRADES[q.tier]+'法器 · 每局免费施法 1 次</b><h3>施法效果（仅本轮）</h3><p>'+q.spell+'</p><small>'+(s.bagUsed?'本局已施法，下一局自动恢复。':s.phase==='choose'?'当前可立即施法。':'摇出 5 颗新骰后可以施法。')+'</small></div></div><p class="details">已装备的法器不可炼化，每局可免费施法 1 次；不想要时可按半价出售。</p>';
+ armSellButton('出售 · +'+ref+' 点',()=>sellRelic(false));
  button('actions','暂不使用',dismiss);
- button('actions','出售 · +'+ref+' 点',()=>sellRelic(false),'sellAction');
  button('actions',s.bagUsed?'本局已施法':'施法',()=>targetSpell(q),'primary castSpell').disabled=s.phase!=='choose'||s.bagUsed
 };
 function makeTiles(dice,click){
@@ -576,12 +628,12 @@ function details(tab){
   (run.charms.length?run.charms.map(id=>'<div class="catalog">'+pict('seal',id)+'<b>'+CHARMS[id].name+'</b><span>'+CHARMS[id].desc+'（可售 +'+sellValue(CHARMS[id].cost)+' 点）</span></div>').join(''):'<p class="details">暂未装备符箓。</p>')+
   '<h3>随身法器　'+(RELICS[run.bag]?RELICS[run.bag].name+'（'+GRADES[RELICS[run.bag].tier]+'）':'空置')+'</h3>'+
   (RELICS[run.bag]?'<div class="catalog gemRow">'+pict('gem',run.bag)+'<b>'+RELICS[run.bag].name+'</b><span>每局免费施法 1 次：'+RELICS[run.bag].spell+'（可售 +'+sellValue(RELICS[run.bag].cost)+' 点）</span></div>':'<p class="details">每三局在黑市装备法器，或在购入时直接炼化向骰池加入永久灵骰。</p>')+
-  '<h3>骰池灵骰　'+extra.length+' 颗（骰池总计 '+(30+extra.length)+' 颗）</h3>'+
-  (extra.length?'<div class="spiritList">'+extra.map(d=>'<span class="spiritPill" data-mark="'+d.mark+'">'+d.el+d.n+'<b>'+d.mark+'</b></span>').join('')+'</div>':'<p class="details">尚未炼化特殊灵骰入池。</p>')+
+  '<h3>试炼骰池　共 '+(30+extra.length)+' 颗</h3>'+
+  '<p class="details">基础 30 颗，已额外炼入 '+extra.length+' 颗灵骰（仅在黑市购买界面可查看灵骰与骰池明细）。</p>'+
   '<h3>悟道卷强化（永久牌型升级）</h3>'+
   SCROLLS.map(q=>'<div class="catalog gemRow">'+pict('scroll',q.id)+'<b>'+q.name+' ×'+run.levels[q.id]+'</b><span>'+q.summary+'</span></div>').join('');
  $('content').innerHTML=tab==='log'?recordHTML():tab==='table'?scoreTable():tab==='items'?inventory():
- '<h3>无尽试炼</h3><p>每局对战一名敌人，逢五局出现鬼王。最多 5 格血，敌人存活会反击扣 1 血，胜利后恢复 2 格。失败重试会回到本局开战前。</p>'+
+ '<h3>问道主线与无尽试炼</h3><p>全程共八重秘境（忘川渡口、百鬼夜市、悬棺绝壁、无面神庙、红月荒村、倒悬天宫、星陨剑墟、幽冥鬼殿），每 5 局一幕、逢五出现镇关鬼王。击败第 40 局鬼王即主线通关，第 41 局起可保留全部构筑进入无尽模式。最多 5 格血，敌人存活会反击扣 1 血，胜利后恢复 2 格。</p>'+
  '<h3>八选五与计分（基础点 × 倍率）</h3><p>最终伤害 = 左侧基础点数 × 右侧总倍率。牌型决定基础点与倍率，计分骰把自身实际点数（1~6）加入左框（纯散点 5 颗皆计入）；灵印【术】+2 倍、【玄】+25 点 +3 倍、【仙】独立 ×1.5。复合 +2 倍率；高阶符箓可触发 ×1.5 / ×2 独立乘算。</p>'+
  '<h3>购买点与黑市</h3><p>过关 +7，击杀鬼王额外悬赏 +5，剩余 3、4、5 血再奖 1、2、3 点。单次投出三同 +2，四同 +4，五同 +8，五行齐全 +4，触发时骰子亮起金边并飞入购买点。</p>'+
  '<p>开局免费三选一获赠符箓（全池 18 张）。每 3 局开启全屏黑市：左侧实时展示你的行囊并支持随时按 50% 半价出售旧符或旧法器；右侧含 3 张符箓（16 / 21 / 26 点，满槽支持 50% 折抵替换）与 5 格奇珍货架（初开 3 格混刷悟道卷与凡/灵/仙三阶法器，另 2 格可花 5 / 8 点永久解锁），**点击黑市任意卡片可弹出大字详情与骰面演示**。悟道卷（12~15 点）即买即升牌型；法器（14 / 19 / 25 点）购入时二选一：装备后每局免费施法 1 次（不可再炼化），或直接炼化向骰池永久加入对应品阶的【术 / 玄 / 仙】灵骰！</p><h3>七档道法威力</h3><p>按单次最终伤害施展 7 档招式：400 以下飞剑，400 起御剑阵，750 起焚天诀，1200 起紫霄雷剑，1800 起太虚止时（时停 ①），2800 起九天剑域（时停 ②），4500 起万剑归墟（终极时停 ③）。</p>';

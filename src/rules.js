@@ -48,14 +48,20 @@ function evaluate(hand,partsOnly=false){
 }
 
 // 纯规则层。下标用于内部存储，界面和奖励按从 1 开始的局数计算。
-const FOES=['游魂','野鬼','怨灵','魇鬼','鬼王'];
+const FOES=['刀魈','噬骨犬','符枪骷','怨轮尸','青面夜叉','鸦骨煞','四臂鬼姬','玄甲鬼将','腐腹灯魔','赤牛鬼王'];
+const FOE_MOVES=['恶刀斩','血爪裂','阴符贯刺','碾骨冲撞','碎山震地','黑羽箭雨','幽火噬魂','居合血斩','腐瘴喷吐','修罗焚天'];
+const SCENES=['忘川渡口','百鬼夜市','悬棺绝壁','无面神庙','红月荒村','倒悬天宫','星陨剑墟','幽冥鬼殿'];
+const CLEAR_STAGE=40; // 八重秘境 × 每幕 5 局 = 第 40 局主线通关，第 41 局起进入无尽模式
 const EARLY=[900,1200,1450,1650,1950,2050,2200,2350,2500,2850];
 function stageAt(index){
- const n=index+1;
- if(index<EARLY.length)return {name:FOES[index%5],boss:n%5===0,hp:EARLY[index]};
+ const n=index+1,foeId=index%FOES.length,boss=n%5===0,endless=n>CLEAR_STAGE;
+ const chapter=Math.floor(index/5),sceneId=endless?6:Math.min(SCENES.length-1,chapter);
+ const sceneName=endless?'无尽 · '+SCENES[sceneId]:SCENES[sceneId];
+ const name=FOES[foeId],move=FOE_MOVES[foeId];
+ if(index<EARLY.length)return {name,foeId,move,boss,hp:EARLY[index],sceneId,sceneName,chapter,endless};
  const k=n-10;
  const hp=Math.round((2850+k*160+Math.floor(k/5)*250+Math.floor(k*k*4.5))/10)*10;
- return {name:FOES[index%5],boss:n%5===0,hp};
+ return {name,foeId,move,boss,hp,sceneId,sceneName,chapter,endless};
 }
 const SPELLS=['飞剑','御剑阵','焚天诀','紫霄雷剑','太虚止时','九天剑域','万剑归墟'];
 const powerOf=total=>total>=4500?6:total>=2800?5:total>=1800?4:total>=1200?3:total>=750?2:total>=400?1:0;
@@ -94,28 +100,28 @@ const SCROLLS=[
 ].map(([name,cost,boost],id)=>({name,cost,boost,id,
  summary:Object.entries(boost).map(([key,[c,m]])=>key+' +'+c+'点 +'+m+'倍').join('、')}));
 
-// 6 件法器（凡/灵/仙三品阶）：装备每局免费施法 1 次（不可再炼化，可半价出售）；购买时直接炼化则永久向骰池加入对应品阶特殊灵骰。
+// 6 件法器（凡/灵/仙三品阶）：装备每局免费施法 1 次（不可再炼化，可半价出售）；购买时直接炼化则全部支持自选五行（部分更可自选点数）永久入池对应品阶灵骰。
 // id 保留 0..5 对应宝石图标：0双生 1聚星 2两仪 3步罡 4五行 5归元
 const RELIC_PRICE=[14,19,25];
 const RELICS=[
- ['双生骰',1,'复制另 1 颗的点数，改后带「玄」印（+25点 +3倍）。','入池 1 颗 6点「玄」灵骰（计分 +25点 +3倍）',{n:6,mark:'玄',chooseEl:false}],
- ['聚星骰',2,'翻转 1~3 颗（1↔6、2↔5、3↔4），每颗带强术 +3倍。','入池 1 颗 6点「仙」灵骰（计分独立 ×1.5）',{n:6,mark:'仙',chooseEl:false}],
- ['两仪骰',0,'交换 2 颗的点数，五行不变（2 颗均带术 +2倍）。','入池 1 颗 5点「术」灵骰（计分 +2倍）',{n:5,mark:'术',chooseEl:false}],
- ['步罡骰',0,'指定 1 颗点数 +1 或 -1（带术 +2倍）。','入池 1 颗 3/4点「术」灵骰（计分 +2倍）',{n:[3,4],mark:'术',chooseEl:false}],
- ['五行骰',1,'将 1~2 颗的五行改为指定属性（均带术 +2倍）。','自选五行入池 1 颗 5点「玄」灵骰（+25点 +3倍）',{n:5,mark:'玄',chooseEl:true}],
- ['归元骰',2,'前 2 颗五行同第 3 颗，且第 1 颗点数同步第 3 颗。','自选五行入池 1 颗 6点「仙」灵骰（独立 ×1.5）',{n:6,mark:'仙',chooseEl:true}]
+ ['双生骰',1,'复制另 1 颗的点数，改后带「玄」印（+25点 +3倍）。','自选五行入池 1 颗 6点「玄」灵骰（+25点 +3倍）',{n:6,mark:'玄',chooseEl:true}],
+ ['聚星骰',2,'翻转 1~3 颗（1↔6、2↔5、3↔4），每颗带强术 +3倍。','自选五行入池 1 颗 6点「仙」灵骰（独立 ×1.5）',{n:6,mark:'仙',chooseEl:true}],
+ ['两仪骰',0,'交换 2 颗的点数，五行不变（2 颗均带术 +2倍）。','自选五行入池 1 颗 5点「术」灵骰（计分 +2倍）',{n:5,mark:'术',chooseEl:true}],
+ ['步罡骰',0,'指定 1 颗点数 +1 或 -1（带术 +2倍）。','自选五行与 3/4 点入池 1 颗「术」灵骰（+2倍）',{n:3,mark:'术',chooseEl:true,chooseN:[3,4]}],
+ ['五行骰',1,'将 1~2 颗的五行改为指定属性（均带术 +2倍）。','自选五行与 1~6 点入池 1 颗「玄」灵骰（+25点 +3倍）',{n:5,mark:'玄',chooseEl:true,chooseN:[1,2,3,4,5,6]}],
+ ['归元骰',2,'前 2 颗五行同第 3 颗，且第 1 颗点数同步第 3 颗。','自选五行与 1~6 点入池 1 颗「仙」灵骰（独立 ×1.5）',{n:6,mark:'仙',chooseEl:true,chooseN:[1,2,3,4,5,6]}]
 ].map(([name,tier,spell,refineDesc,refineSpec],id)=>({
  name,tier,cost:RELIC_PRICE[tier],spell,refineDesc,refineSpec,id
 }));
 const sellValue=cost=>Math.floor(cost/2);
 const SLOT_UNLOCK_COST=[5,8];
 const nextSlotCost=owner=>owner.shopSlots<5?SLOT_UNLOCK_COST[owner.shopSlots-3]:null;
-const freshRun=()=>({hp:5,coins:0,charms:[],bag:null,levels:[0,0,0,0,0,0],heals:0,shuangxiu:0,shopSlots:3,extraDice:[],nextDieId:1});
+const freshRun=()=>({hp:5,coins:0,charms:[],bag:null,levels:[0,0,0,0,0,0],heals:0,shuangxiu:0,shopSlots:3,extraDice:[],nextDieId:1,bestHit:0});
 const runPool=owner=>basePool().concat((owner.extraDice||[]).map(d=>({...d})));
-const makeSpiritDie=(relicId,owner,chosenEl)=>{
+const makeSpiritDie=(relicId,owner,chosenEl,chosenN)=>{
  const q=RELICS[relicId],sp=q.refineSpec;
- const el=sp.chooseEl&&ELEMENTS.includes(chosenEl)?chosenEl:ELEMENTS[Math.floor(Math.random()*ELEMENTS.length)];
- const n=Array.isArray(sp.n)?sp.n[Math.floor(Math.random()*sp.n.length)]:sp.n;
+ const el=ELEMENTS.includes(chosenEl)?chosenEl:ELEMENTS[Math.floor(Math.random()*ELEMENTS.length)];
+ const n=sp.chooseN&&sp.chooseN.includes(chosenN)?chosenN:(Array.isArray(sp.n)?sp.n[Math.floor(Math.random()*sp.n.length)]:sp.n);
  const seq=owner.nextDieId||1;
  return {id:'灵-'+seq,el,n,mark:sp.mark,origin:q.name};
 };

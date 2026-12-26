@@ -23,6 +23,7 @@ function submit(score){
  s.keep=kept;s.fresh=[];s.selected=[];s.mods={};s.spell=null;
  s.prev=score.pName;s.chain=score.chain;s.pair=dieCount(kept,'n')>=2;
  if(score.grewShuangxiu)run.shuangxiu=score.nextShuangxiu;
+ run.bestHit=Math.max(run.bestHit||0,score.total);
  s.used++;s.damage+=score.total;s.enemyHP=Math.max(0,stageAt(s.index).hp-s.damage);
  if(!s.enemyHP){
   const st=stageAt(s.index);
@@ -110,6 +111,7 @@ async function payLuck(mode){
 }
 // 按同一套像素网格绘制符纸、法器和铜钱。小槽与择符页共用原图。
 const iconCache=new Map();
+const iconCv=document.createElement('canvas'),iconCtx=iconCv.getContext('2d');
 const palettes=[
  ['#144544','#238775','#67e2b3','#e4ffb2'],
  ['#31295b','#604688','#bc9cff','#fff0c0'],
@@ -118,9 +120,10 @@ const palettes=[
 const gemHues=['#72efbb','#97b5ff','#f09cde','#f5d372','#70e4f5','#fa9471'];
 function icon(kind,id){
  const key=kind+id;if(iconCache.has(key))return iconCache.get(key);
- const can=document.createElement('canvas'),c=can.getContext('2d');
+ const can=iconCv,c=iconCtx;
  const paper=kind==='seal';
  can.width=paper?36:32;can.height=paper?66:32;
+ c.clearRect(0,0,can.width,can.height);
  const ink='#081723',brass='#c6783c',gold='#ffce72',light='#fff3bf',red='#ff5745';
  const rect=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
  const line=(x,y,u,v,col,w=1)=>{

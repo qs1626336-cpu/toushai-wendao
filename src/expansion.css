@@ -95,8 +95,9 @@ aside{padding-top:20px}
 .oldCard em{font-style:normal;font-size:18px;font-weight:700;margin-top:auto;padding:5px 12px;border-radius:3px}
 .oldCard .tradeOk{color:#8bf5c5;background:#103a2f;border:1px solid #489c78}
 .oldCard .tradeNo{color:#f5a594;background:#3a1919;border:1px solid #8a4343}
-#dialog .sellAction{color:#ffcf80;border-color:#b87d3a;background:#322114}
-#dialog .sellAction:hover{background:#4b3019;border-color:#ffdb8e}
+#dialog #actions .sellAction{margin-right:auto;min-height:42px;padding:6px 14px;font-size:17px;color:#9aa8a6;border-color:#43535b;background:#0e1b23;opacity:.86}
+#dialog #actions .sellAction:hover{color:#d8c8b0;border-color:#7d6752;background:#1c252c;opacity:1}
+#dialog #actions .sellAction.armed{color:#ffe2be;border-color:#de5844;background:#4c1b18;opacity:1;box-shadow:0 0 12px #ff4f3d55}
 #elPick{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0 8px}
 #dialog .elChoice{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;font-size:17px;font-weight:700;min-height:92px}
 /* 可视化真实像素骰面演示条、商店点击大字详情窗与施法骰面预览 */
@@ -249,8 +250,9 @@ aside{padding-top:20px}
 #dialog .buyHeal:enabled:hover{border-color:#86f5c4;background:#1a473c}
 #marketMsg{text-align:center;min-height:24px;margin-top:4px;color:var(--jade);font-size:18px}
 #targetDice{display:flex;gap:9px;justify-content:center;margin:20px 0}
-#dialog .spellTile{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;padding:8px 6px;gap:5px;position:relative}
-.spellTile img{width:70px}
+#dialog .spellTile{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;padding:8px 6px;gap:6px;position:relative}
+.spellTile .miniDie.big{width:64px;height:68px}
+.spellTile img{width:100%;height:100%}
 .spellTile small{font-size:17px}
 #dialog .marked{border-color:#ffcb61;background:#604b30}
 .marked i{position:absolute;right:3px;top:2px;background:#fcd36b;color:#2e180e;min-width:23px;font:700 20px monospace}

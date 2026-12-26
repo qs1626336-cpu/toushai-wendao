@@ -75,12 +75,14 @@ assert.equal(calcHand(xianHand,freshRun(),{chain:0}).total,Math.round(19*(2*1.5)
 // 50% 半价回收与奇珍槽位解锁价格
 assert.deepEqual([16,21,26,14,19,25].map(sellValue),[8,10,13,7,9,12]);
 assert.deepEqual([3,4,5].map(s=>nextSlotCost({...freshRun(),shopSlots:s})),[5,8,null]);
-// 炼化产出灵骰（凡/灵/仙品阶挂钩 + 自选五行）
+// 炼化产出灵骰（全部 6 件支持自选五行，步罡/五行/归元额外支持自选点数）
 const spRun=freshRun();
-assert.equal(makeSpiritDie(3,spRun).mark,'术');
-assert.equal(makeSpiritDie(0,spRun).mark,'玄');
-const chosenFire=makeSpiritDie(5,spRun,'火');
-assert.equal(chosenFire.el,'火');assert.equal(chosenFire.n,6);assert.equal(chosenFire.mark,'仙');
+const bugang=makeSpiritDie(3,spRun,'木',4);
+assert.equal(bugang.el,'木');assert.equal(bugang.n,4);assert.equal(bugang.mark,'术');
+const shuang=makeSpiritDie(0,spRun,'水');
+assert.equal(shuang.el,'水');assert.equal(shuang.n,6);assert.equal(shuang.mark,'玄');
+const chosenFire=makeSpiritDie(5,spRun,'火',3);
+assert.equal(chosenFire.el,'火');assert.equal(chosenFire.n,3);assert.equal(chosenFire.mark,'仙');
 // 奇珍混池抽样不重复
 for(let i=0;i<30;i++){
  const pick=curioChoices(5);assert.equal(pick.length,5);

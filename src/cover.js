@@ -85,6 +85,7 @@ function initCover(){
  const t=face.getContext('2d');t.fillStyle='#fff';t.font='900 53px "STKaiti","KaiTi","Noto Serif CJK SC",serif';t.textBaseline='middle';
  [...'投骰问道'].forEach((c,i)=>{t.save();t.translate(7+i*56,[43,40,44,40][i]);t.transform(1,-.055,-.08,1,0,0);t.fillText(c,0,0);t.restore()});
  const data=t.getImageData(0,0,236,84),mark=[];
+ face.width=face.height=0;
  for(let i=0;i<data.data.length;i+=4)if(data.data[i+3]>78)mark.push([130+(i/4)%236,28+floor(i/944)]);
  for(let [w,dy,col] of [[3,3,'#071420'],[2,1,'#081623'],[1,3,'#9a4825'],[1,1,'#592f21'],[0,-1,'#fff4b6']]){
   for(const [x,y] of mark)rect(col,x-w,y-w+dy,w*2+1,w*2+1)
@@ -94,9 +95,11 @@ function initCover(){
  g=target;
  pixelText($('subtitle').firstChild,38,'#ffdf9a',6);pixelText($('start').firstChild,40,'#3f2419',3);
  ELEMENTS.forEach((el,i)=>{const img=spriteImage(ART.dices[el+'-'+[5,3,1,4,2][i]]);img.alt='';img.style.animationDelay=-i*.67+'s';$('elements').append(img)});
- $('start').onclick=()=>{unlockSound();tick(2,true);newRun()};$('how').onclick=()=>details('rules')
+ $('start').onclick=()=>{unlockSound();tick(2,true);newRun()};$('how').onclick=()=>details('rules');
+ if($('inspectBtn'))$('inspectBtn').onclick=()=>{unlockSound();tick(2,true);openInspector()}
 }
 function showCover(){
+ if(typeof closeInspector==='function')closeInspector(true);
  run=freshRun();resetLevel(0);$('cover').hidden=false;dismiss();$('board').inert=true;
  $('toast').hidden=true
 }

@@ -55,16 +55,27 @@ const html=raw.replace('initCover();showCover();',`
   await click('.unlockSlot');assert.equal(await money(),41);assert.equal(await page.locator('.lockedSlot').count(),1);
   // 购买悟道卷（双生卷 12 点）
   await click('.buyScroll');assert.equal(await money(),29);
-  // 炼化归元骰（仙品 25 点）→ 先点卡片看大字详情，再从详情进入自选五行真实灵骰界面
-  await page.locator('.ware.isRelic[class*="grade2"] .wareHead').click();
+  // 炼化归元骰（仙品 25 点）→ 先点卡片看大字详情，再从详情进入自选点数+五行真实灵骰界面
+  await page.locator('.ware.isRelic[class*="grade2"] .wareHead').first().click();
   await page.waitForSelector('#overlay[data-type=shopInfo]');
   await page.screenshot({path:'test-results/shop-detail-v10test.png'});
   await click('#actions .buyRefine');
   await page.waitForSelector('#overlay[data-type=pickEl]');
+  await click('.numChoice[data-n="4"]');
   await page.screenshot({path:'test-results/pick-el-v10test.png'});
   await click('.elChoice[data-el="火"]');
   assert.equal(await money(),4);
-  assert.equal(await read('.heroDeck'),'骰池 31 颗（含 1 灵骰）');
+  assert.equal(await read('.heroDeck'),'骰池 31 颗 (+1灵)');
+  // 打开黑市专属「查看骰池」弹窗，确认能看到新加的火4【仙】灵骰及五行分布
+  await click('.viewPoolBtn');
+  await page.waitForSelector('#overlay[data-type=shopPool]');
+  const poolOverflow=await page.locator('#content').evaluate(e=>[e.scrollHeight-e.clientHeight,e.scrollWidth-e.clientWidth]);
+  assert.deepEqual(poolOverflow,[0,0]);
+  assert.equal(await page.locator('.poolDieCard').count(),1);
+  assert.ok((await read('.poolDieCard')).includes('火4'));
+  await page.screenshot({path:'test-results/shop-pool-v11test.png'});
+  await click('#actions .primary');
+  await page.waitForSelector('#overlay[data-type=shop]');
   // 左侧直接半价出售一张凡品符（+8 点 -> 12 点），再用 4 点刷新黑市（-> 8 点，下次 6 点）
   await click('.sellCharmBtn');assert.equal(await money(),12);assert.deepEqual(await held(),[1,2]);
   assert.equal(await read('.rerollShop'),'刷新黑市  4');
