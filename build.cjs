@@ -104,15 +104,15 @@ function compile(web=false){
 
 const offlineHtml=compile(false);
 if(process.argv.includes('--check')){
- assert.deepEqual(Buffer.from(offlineHtml).equals(fs.readFileSync(path.join(__dirname,'投骰问道_山门夜战_v10.html'))),true,'与发布版存在差异。已修改源码时这是正常情况。');
- console.log('v10 OK · 与离线发布版逐字节一致');
+ assert.deepEqual(Buffer.from(offlineHtml).equals(fs.readFileSync(path.join(__dirname,'投骰问道_山门夜战_v11.html'))),true,'与发布版存在差异。已修改源码时这是正常情况。');
+ console.log('v11 OK · 与离线发布版逐字节一致');
 }else{
  fs.mkdirSync(path.join(__dirname,'dist'),{recursive:true});
  fs.writeFileSync(path.join(__dirname,'dist/game.html'),offlineHtml);
  console.log('已生成 dist/game.html');
  if(process.argv.includes('--release')){
-  fs.writeFileSync(path.join(__dirname,'投骰问道_山门夜战_v10.html'),offlineHtml);
+  fs.writeFileSync(path.join(__dirname,'投骰问道_山门夜战_v11.html'),offlineHtml);
   fs.writeFileSync(path.join(__dirname,'index.html'),compile(true));
-  console.log('已更新 投骰问道_山门夜战_v10.html 与 index.html（在线异步音频版）');
+  console.log('已更新 投骰问道_山门夜战_v11.html 与 index.html（在线异步音频版）');
  }
 }

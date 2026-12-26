@@ -1,5 +1,5 @@
 {
-  "name": "toushai-wendao-v10",
+  "name": "toushai-wendao-v11",
   "private": true,
   "scripts": {
     "build": "node build.cjs",

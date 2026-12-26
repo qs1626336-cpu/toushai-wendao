@@ -48,14 +48,15 @@ aside{padding-top:20px}
 #hold .die .physical{width:76px;height:80px;top:-4px}
 #table.seeding #hold .die:before{inset:0}
 #fresh .die{width:86px;height:86px}
-/* 圆盘内统一圆形摇骰/投存骰/重摇按钮（原生矢量字体保持高清锐利） */
-#board #seed,#board #wheel,#board #reroll{position:absolute;left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:100px;height:100px;border-radius:50%;clip-path:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;z-index:12;background:radial-gradient(circle at 38% 30%,#fff4c2,#f2be62 50%,#c67d33 100%);border:4px solid #7f431d;box-shadow:inset 0 4px #fff6ca,inset 0 -5px #aa5923,0 0 0 3px #f4c66d,0 6px 14px #040d15cc;color:#311b0f;font-family:"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
-#board #seed span,#board #wheel span,#board #reroll span{font-size:21px;font-weight:900;line-height:1.15;letter-spacing:1px;color:#311b0f;text-shadow:0 1px 0 #ffe9a8}
-#board #seed small,#board #reroll small{font-size:14px;font-weight:800;line-height:1.1;color:#5a3118;text-shadow:0 1px 0 #ffe39b}
+/* 圆盘内统一像素风圆形铜金按钮（49×49像素底纹与八卦盘同网格 + 清晰粗体字） */
+#board #seed,#board #wheel,#board #reroll{position:absolute;left:50%;top:50%;right:auto;transform:translate(-50%,-50%);width:98px;height:98px;border:0;border-radius:0;clip-path:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;z-index:12;background:var(--medallion) center/100% 100% no-repeat;box-shadow:none;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #07141e);color:#30190c;font-family:"PingFang SC","Microsoft YaHei",sans-serif;-webkit-font-smoothing:antialiased}
+#board #seed span,#board #wheel span,#board #reroll span{font-size:19px;font-weight:900;line-height:1.15;letter-spacing:1px;color:#30190c;text-shadow:0 2px 0 #ffe9a4}
+#board #seed small,#board #reroll small{font-size:13px;font-weight:800;line-height:1.1;letter-spacing:1px;color:#552d15;text-shadow:0 1px 0 #ffe299}
 #board #seed{animation:seedPulse 1.85s ease-in-out infinite}
-@keyframes seedPulse{0%,100%{box-shadow:inset 0 4px #fff6ca,inset 0 -5px #aa5923,0 0 0 3px #f4c66d,0 0 14px #ffcf6670,0 6px 14px #040d15cc;filter:brightness(1)}50%{box-shadow:inset 0 4px #fff9dc,inset 0 -5px #b56128,0 0 0 4px #ffe494,0 0 28px #ffe178dd,0 0 46px #ffa93877,0 6px 14px #040d15cc;filter:brightness(1.09)}}
-#board #seed:hover,#board #wheel:hover,#board #reroll:enabled:hover{filter:brightness(1.12);background:radial-gradient(circle at 38% 30%,#fff9d8,#ffd175 50%,#d98e3d 100%)}
-#board #seed:active,#board #wheel:active,#board #reroll:enabled:active{transform:translate(-50%,calc(-50% + 2px)) scale(.96)}
+@keyframes seedPulse{0%,100%{filter:drop-shadow(0 4px 0 #07141e) drop-shadow(0 0 6px #ffd46688)}50%{filter:drop-shadow(0 4px 0 #07141e) drop-shadow(0 0 16px #ffe68aee) drop-shadow(0 0 28px #ffa83388) brightness(1.08)}}
+#board #seed:hover,#board #wheel:hover,#board #reroll:enabled:hover{background-image:var(--medallion-hi)}
+#board #seed:active,#board #wheel:active,#board #reroll:enabled:active{transform:translate(-50%,calc(-50% + 2px))}
+#board #reroll:disabled{filter:grayscale(1) drop-shadow(0 4px 0 #07141e);opacity:.62}
 #circle.inMotion #seed,#circle.inMotion #restCup{display:none!important}
 #circle.waiting #restCup{opacity:.42;filter:drop-shadow(0 6px 0 #071923ad) brightness(.82)}
 /* 顶部牌型摘要：轻量化半透明提示条，视觉弱于下方核心的「基础点 × 倍率」双框 */
@@ -86,7 +87,50 @@ aside{padding-top:20px}
 #toast{position:absolute;left:57.5%;transform:translateX(-50%);top:276px;z-index:8;background:#0d222bfa;color:#ffdd8b;clip-path:var(--step);border:3px solid #c98544;box-shadow:inset 0 -4px #081820;padding:10px 24px;font-size:23px;white-space:nowrap;pointer-events:none}
 #table.collecting #hold{z-index:6}
 #table.collecting #trayLabel{visibility:hidden}
-.die.altered .physical:after{content:"术";position:absolute;top:-6px;right:-5px;background:#583b77;color:#ffe1a9;box-shadow:0 0 0 2px #f5ce81;padding:2px;font-size:16px}
+.die.altered .physical:after{content:attr(data-mark);position:absolute;top:-6px;right:-5px;background:#583b77;color:#ffe1a9;box-shadow:0 0 0 2px #f5ce81;padding:1px 4px;font-size:15px;font-weight:800;line-height:1.1}
+.die[data-mark="玄"] .physical:after{background:#12594a;color:#c9ffdf;box-shadow:0 0 0 2px #7cf5bc,0 0 8px #4ce8a288}
+.die[data-mark="仙"] .physical:after{background:#8c2818;color:#fff4b5;box-shadow:0 0 0 2px #ffd966,0 0 12px #ff9a3caa}
+.die[data-mark="仙"] .physical{filter:drop-shadow(0 5px #081820) drop-shadow(0 0 6px #ffbb4488)}
+.itemdice.spent{opacity:.68;filter:saturate(.6)}
+.oldCard em{font-style:normal;font-size:18px;font-weight:700;margin-top:auto;padding:5px 12px;border-radius:3px}
+.oldCard .tradeOk{color:#8bf5c5;background:#103a2f;border:1px solid #489c78}
+.oldCard .tradeNo{color:#f5a594;background:#3a1919;border:1px solid #8a4343}
+#dialog .sellAction{color:#ffcf80;border-color:#b87d3a;background:#322114}
+#dialog .sellAction:hover{background:#4b3019;border-color:#ffdb8e}
+#elPick{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:18px 0 8px}
+#dialog .elChoice{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px;font-size:17px;font-weight:700;min-height:92px}
+/* 可视化真实像素骰面演示条、商店点击大字详情窗与施法骰面预览 */
+.miniDie{display:inline-block;position:relative;width:36px;height:38px;vertical-align:middle;flex:none}
+.miniDie.big{width:54px;height:58px}
+.miniDie img{width:100%;height:100%;image-rendering:pixelated;filter:drop-shadow(0 3px #07151e)}
+.miniDie img.muted{filter:grayscale(1) brightness(.55);opacity:.62}
+.miniDie.markedDie:after{content:attr(data-mark);position:absolute;top:-5px;right:-6px;background:#583b77;color:#ffe1a9;box-shadow:0 0 0 2px #f5ce81;padding:1px 3px;font-size:12px;font-weight:800;line-height:1.1}
+.miniDie.big.markedDie:after{font-size:14px;padding:1px 4px}
+.miniDie[data-mark="玄"]:after{background:#12594a;color:#c9ffdf;box-shadow:0 0 0 2px #7cf5bc}
+.miniDie[data-mark="仙"]:after{background:#8c2818;color:#fff4b5;box-shadow:0 0 0 2px #ffd966}
+.demoBox{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:12px 14px;background:#0a1c25;border:2px solid #35545e;clip-path:var(--step)}
+.demoRow{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.demoTag{font-size:16px;font-weight:700;color:#ffe09c;background:#16313c;padding:3px 9px;border:1px solid #6b5b3d}
+.demoDice{display:inline-flex;align-items:center;gap:6px}
+.demoArrow{font-size:20px;font-weight:900;color:#ffd978;margin:0 2px}
+.bigDesc{font-size:21px;line-height:1.55;color:#eef3e6;margin:4px 0 0}
+.detailCard{background:#0b1f29;border:2px solid #41626c;padding:12px 16px;margin-top:12px;clip-path:var(--step)}
+.detailCard.refineCard{border-color:#448a72;background:#0b2423}
+.detailCard h4{margin:0 0 6px;font-size:19px;color:#ffe299}
+.detailCard.refineCard h4{color:#7cf0be}
+.detailCard p{font-size:18px;line-height:1.5;color:#e3ece4;margin:0 0 8px}
+.refinePreview{display:flex;align-items:center;gap:16px}
+.refinePreview small{color:#a9ccc3;font-size:15px}
+.spellHead{display:flex;justify-content:center;margin-bottom:6px}
+#dialog .paramDie{display:inline-flex;align-items:center;gap:7px;padding:6px 14px;min-height:54px;font-size:19px;font-weight:800}
+#predict{display:flex;align-items:center;justify-content:center;gap:18px;min-height:48px;flex-wrap:wrap}
+.predPair{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;background:#0c202a;border:2px solid #486a74}
+.predHint{color:#86ebc0;font-size:20px}
+.spiritList{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 14px}
+.spiritPill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;background:#0c202a;border:2px solid #4e6b74;color:#f3e5c2;font-size:19px;font-weight:700;clip-path:var(--step)}
+.spiritPill b{padding:1px 5px;font-size:15px;background:#583b77;color:#ffe1a9}
+.spiritPill[data-mark="玄"]{border-color:#53c496}.spiritPill[data-mark="玄"] b{background:#12594a;color:#c9ffdf}
+.spiritPill[data-mark="仙"]{border-color:#f0b84c}.spiritPill[data-mark="仙"] b{background:#8c2818;color:#fff4b5}
 .charmFlash{position:absolute;top:23px;left:64px;right:64px;text-align:center;color:#ffe6a1;line-height:52px;font-size:29px;letter-spacing:2px;font-weight:bold;text-shadow:3px 3px #5a3931;animation:signal .22s ease-out both}
 @keyframes signal{from{transform:translateY(10px);opacity:.35}}
 #formula .part.charms{--tone:#402e55;--edge:#dfbaff}
@@ -104,7 +148,16 @@ aside{padding-top:20px}
 .delta.multPop{--flash:#ff8674;background:#320f14}
 /* 翻出牌型购买点奖励：骰子金边高亮 + 结算铭牌 + 飞向左侧购买点 */
 #formula .part.luck{--tone:#593912;--edge:#ffd767;padding:7px 18px;gap:12px;box-shadow:0 0 20px #ffca4755,0 4px #08151f}
-#formula .part.luck b{display:inline-flex;align-items:center;gap:6px;min-width:auto;color:#ffea9e;font:900 25px/1 Arial}
+#formula .part.luck b{display:inline-flex;align-items:center;gap:7px;min-width:auto;color:#ffea9e;font:900 25px/1 Arial}
+#formula .part.luck em{font-style:normal;display:inline-flex;align-items:center}
+.curtainPurse{display:flex;align-items:center;gap:18px;padding:16px 36px;background:#0e232e;border:3px solid #e6b458;clip-path:var(--step);box-shadow:0 0 36px #ffbd4248,inset 0 3px #ffe08a44;position:relative}
+.curtainPurse .coin{width:32px;height:32px}
+.curtainNum{min-width:86px;display:inline-flex;justify-content:flex-end;align-items:center}
+.curtainGain{display:inline-flex;align-items:center}
+.curtainParts{display:flex;gap:24px;font-size:20px;color:#d6e4dc;align-items:center}
+.curtainParts span{display:inline-flex;align-items:center;gap:6px}
+.curtainParts b{color:#ffd97a;display:inline-flex;align-items:center}
+.receipt div{display:inline-flex;align-items:center;gap:7px}
 .die.luckGlow .physical{box-shadow:0 0 0 3px #fff8c4,0 0 0 7px #ffbe3b,0 0 22px #ffd85c;filter:brightness(1.18) drop-shadow(0 0 10px #ffd24c)}
 .die.luckGlow .shine{opacity:1;filter:drop-shadow(0 0 5px #fff9b0)}
 .coinFly{position:absolute;z-index:25;pointer-events:none;display:inline-flex;align-items:center;gap:7px;padding:7px 15px;background:#3f260c;border:3px solid #ffe07c;color:#fff4b8;font:900 26px/1 Arial;clip-path:var(--step);box-shadow:0 0 22px #ffca45aa,0 4px #07131c;white-space:nowrap}
@@ -128,8 +181,9 @@ aside{padding-top:20px}
 .scoreRow{display:grid;grid-template-columns:1fr 224px 104px;align-items:center;line-height:1.2;font-size:21px;height:56px;border-bottom:2px solid #294a53;color:#e2eddf}
 .scoreRow>div{display:flex;justify-content:space-between}
 .scoreRow img{width:40px;height:43px;filter:drop-shadow(0 3px #08171f)}
-.scoreRow .muted{filter:grayscale(1) brightness(.55);opacity:.63}
-.scoreRow b{color:#ffdc8b;text-align:right;font:700 20px monospace;white-space:nowrap}
+.scoreRow .plainDie,.miniDie img.plainDie{filter:grayscale(1) brightness(1.16) contrast(1.06) drop-shadow(0 3px #08171f)}
+.scoreRow .muted,.miniDie img.muted{filter:grayscale(1) brightness(.44) opacity(.52)!important}
+.scoreRow b{color:#ffdc8b;text-align:right;font:700 20px monospace;white-space:nowrap;justify-self:end}
 .scoreRow b.raised,.legend b,#dialog #content .raised{color:var(--jade)}
 .legend{padding:13px 0 0 4px;color:#cbdbd5;font-size:19px;line-height:1.55}
 .legend em{color:#9fa7ab;font-style:normal}
@@ -149,23 +203,23 @@ aside{padding-top:20px}
 #overlay[data-type="offer"] #actions{justify-content:center;padding:5px 0 0}
 #overlay[data-type="offer"] #actions button{min-height:47px;padding:6px 34px;font-size:20px}
 .offerIntro{text-align:center;color:#bed4c9;font-size:19px;line-height:29px;letter-spacing:2px}
-#choices{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin:18px 14px 4px}
+#choices{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:14px 4px 4px}
 .grade0{--accent:#76e1b3;--trim:#43846d;--shade:#143c39}
 .grade1{--accent:#d6b0ff;--trim:#80639c;--shade:#2e2848}
 .grade2{--accent:#ffcf67;--trim:#b5783b;--shade:#48322c}
-#dialog .pickCard{height:260px;display:grid;grid-template-columns:148px 1fr;align-items:center;gap:20px;padding:16px 25px 16px 15px;background:#0c212b;position:relative;text-align:left;border:4px solid var(--trim);box-shadow:inset 0 0 0 4px #071821,inset 0 0 0 6px #2d434a;color:#f8e8c4}
+#dialog .pickCard{height:264px;display:grid;grid-template-columns:108px 1fr;align-items:center;gap:14px;padding:14px 16px 14px 12px;background:#0c212b;position:relative;text-align:left;border:4px solid var(--trim);box-shadow:inset 0 0 0 4px #071821,inset 0 0 0 6px #2d434a;color:#f8e8c4}
 #dialog .pickCard:hover,#dialog .pickCard:focus-visible{border-color:var(--accent);background:#19323c;outline:0}
-.paperArt{height:205px;display:grid;place-items:center;background:var(--shade);clip-path:var(--step);position:relative}
-.paperArt:before,.paperArt:after{content:"";width:9px;height:9px;position:absolute;top:23px;left:14px;background:var(--trim);box-shadow:112px 152px var(--trim),-2px 164px var(--trim),112px 0 var(--trim)}
-.paperArt:after{width:5px;height:5px;top:66px;left:9px;box-shadow:125px 65px var(--trim)}
-.paperArt img{width:99px;height:182px;filter:drop-shadow(4px 5px #071822);z-index:1}
+.paperArt{height:196px;display:grid;place-items:center;background:var(--shade);clip-path:var(--step);position:relative}
+.paperArt:before,.paperArt:after{content:"";width:7px;height:7px;position:absolute;top:16px;left:10px;background:var(--trim);box-shadow:82px 152px var(--trim),-2px 162px var(--trim),82px 0 var(--trim)}
+.paperArt:after{width:5px;height:5px;top:62px;left:8px;box-shadow:89px 62px var(--trim)}
+.paperArt img{width:82px;height:150px;filter:drop-shadow(4px 5px #071822);z-index:1}
 .pickCard:hover .paperArt img{transform:translateY(-4px)}
-.paperCopy{display:flex;flex-direction:column;height:206px;align-items:flex-start}
-.gradeLabel{display:flex;align-items:center;gap:9px;font-size:18px;font-weight:bold;letter-spacing:2px;color:var(--accent)}
+.paperCopy{display:flex;flex-direction:column;height:212px;align-items:flex-start}
+.gradeLabel{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:bold;letter-spacing:1.5px;color:var(--accent)}
 .gradeLabel:before{content:"";width:8px;height:8px;background:currentColor;box-shadow:0 0 0 2px var(--shade)}
-.pixelName{margin:10px 0 12px}
-.charmDesc{font-size:21px;line-height:1.5;color:#dde8dc}
-.take{color:var(--accent);font-size:20px;font-weight:bold;margin-top:auto;border-bottom:2px solid var(--trim)}
+.pixelName{margin:8px 0 8px}
+.charmDesc{font-size:18px;line-height:1.42;color:#dde8dc}
+.take{color:var(--accent);font-size:18px;font-weight:bold;margin-top:auto;border-bottom:2px solid var(--trim)}
 #oldList{display:flex;gap:18px}
 #dialog .oldCard{flex:1;display:flex;flex-direction:column;align-items:center;padding:20px 13px;gap:12px}
 .oldCard img{height:144px}
@@ -190,18 +244,10 @@ aside{padding-top:20px}
 #dialog .ware p{font-size:19px;margin:0 0 7px;align-self:stretch;color:#dbe7dd;line-height:1.45}
 .ware p b{color:var(--hue)}
 #dialog .ware .buy{margin-top:auto;width:100%;padding:8px;min-height:48px;color:#ffda8c}
-#shopFooter{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px}
-#healLine,#bagLine{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:6px 14px;background:#0b202a;border:2px solid #3c5961;clip-path:var(--step);margin-top:0}
-#healLine{border-color:#448a72;box-shadow:inset 0 2px #5fe8af}
-#healLine img,#bagLine img{width:42px;flex:none}
-#healLine .footInfo,#bagLine .footInfo{display:flex;flex-direction:column;gap:2px;font-size:18px;color:#dcebe3;margin-right:auto}
-#healLine .footInfo b{color:#7cf0be;font-size:20px}
-#healLine .footInfo small,#bagLine .footInfo small{color:#a8c5be;font-size:15px}
-#bagLine span,#marketMsg{color:#b7cdc5;font-size:19px}
-#dialog #healLine button,#dialog #bagLine button{min-height:44px;padding:5px 14px;font-size:18px;white-space:nowrap}
+/* 旧版黑市占位保留基础色变量，主布局由 fx.css 全屏双栏接管 */
 #dialog .buyHeal{color:#86f5c4;border-color:#53b48c}
 #dialog .buyHeal:enabled:hover{border-color:#86f5c4;background:#1a473c}
-#marketMsg{text-align:center;min-height:24px;margin-top:4px;color:var(--jade)}
+#marketMsg{text-align:center;min-height:24px;margin-top:4px;color:var(--jade);font-size:18px}
 #targetDice{display:flex;gap:9px;justify-content:center;margin:20px 0}
 #dialog .spellTile{flex:0 0 104px;display:flex;flex-direction:column;align-items:center;padding:8px 6px;gap:5px;position:relative}
 .spellTile img{width:70px}

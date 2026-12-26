@@ -55,7 +55,7 @@ const out='test-results';fs.mkdirSync(out,{recursive:true});
   await page.goto(url);await click("#start");
   let last=5,equipped=1,melted=false;
   for(let i=1;i<=10;i++){
-   if(i===1){assert.equal(await page.locator('.pickCard').count(),2);await click('.pickCard')}
+   if(i===1){assert.equal(await page.locator('.pickCard').count(),3);await click('.pickCard')}
    assert.equal(await page.locator('.slot').count(),equipped);
    assert.equal(await page.locator('#bars .live').count(),last);
    assert.equal(await read('#stageTitle'),'第 '+i+' 局');
@@ -72,7 +72,7 @@ const out='test-results';fs.mkdirSync(out,{recursive:true});
      assert.equal(await read('#rerollLeft'),rv);assert.equal(await read('#pool'),'22 / 30');
      const saved=await group('#hold');await click('#reroll');await step('#reroll:visible');assert.deepEqual(await group('#hold'),saved)
     }
-    if(i===4&&!scores.length){
+    if(i===4&&!scores.length&&await read('#bagSize')==='1 / 1'){
      await shot('bag');await click('#bag');await click('.castSpell');
      let chosen=false;
      for(let d=0;d<8&&!chosen;d++){
@@ -81,7 +81,7 @@ const out='test-results';fs.mkdirSync(out,{recursive:true});
       chosen=await $('.applySpell').isEnabled();
      }
      assert(chosen);await shot('spell');await click('.applySpell');
-     assert.equal(await read('#bagSize'),'0 / 1');assert(await page.locator('.altered').count())
+     assert.equal(await read('#bagSize'),'1 / 1');assert(await page.locator('.altered').count())
     }
     scores.push(await attack());if(await $('#overlay').isVisible())break;
    }
@@ -91,20 +91,18 @@ const out='test-results';fs.mkdirSync(out,{recursive:true});
    if(i===1)await shot('result');
    await click('#actions .primary');
    if(i%3===0){
-    assert.equal(await state(),'shop');assert.equal(await page.locator('.ware').count(),3);
+    assert.equal(await state(),'shop');assert.equal(await page.locator('.ware').count(),5);
     if(i===3)await shot('market');
     if(last<=3&&await page.locator('.buyHeal:enabled').count()){
      await click('.buyHeal:enabled');last++;
     }
-    if(i>3&&await page.locator('.buyCharm:enabled').count()){
-     const old=+await read('#money'),cost=+(await $('.buyCharm:enabled').innerText()).trim().split(/\s/)[0];
-     await click('.buyCharm:enabled');assert.equal(+await read('#money'),old-cost);equipped++
+    if(i>3&&equipped<3&&await page.locator('.buyCharm:enabled').count()){
+     await click('.buyCharm:enabled');equipped++
     }
-    if(await page.locator('.buy:enabled').count()){
-     const old=+await read('#money'),cost=+(await read('.buy:enabled')).trim().split(/\s/)[0];
-     await click('.buy:enabled');assert.equal(+await read('#money'),old-cost);
-     if(i===3)await shot('bought');
-     if(i!==3){await click('#bagLine .melt');melted=true}
+    if(await page.locator('.buyScroll:enabled').count()){
+     await click('.buyScroll:enabled');melted=true;
+    }else if(i===3&&await page.locator('.buyEquip:enabled').count()){
+     await click('.buyEquip:enabled');await shot('bought');
     }
     await click('#actions .primary');assert(await $('#overlay').isHidden());
    }

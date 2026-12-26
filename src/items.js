@@ -1,8 +1,8 @@
 function resetLevel(index){
  const redraw=2+Number(run.charms.includes(3));
- s={index,redraw,maxDraw:redraw,pool:shuffle(basePool()),keep:[],fresh:[],selected:[],
+ s={index,redraw,maxDraw:redraw,pool:shuffle(runPool(run)),keep:[],fresh:[],selected:[],
     phase:'seed',hp:run.hp,enemyHP:stageAt(index).hp,damage:0,used:0,mods:{},chain:0,
-    pair:false,warned:false,prev:'',gains:[],rolled:[],receipt:null,spell:null,pickReroll:null};
+    pair:false,warned:false,prev:'',gains:[],rolled:[],receipt:null,spell:null,pickReroll:null,bagUsed:false};
  history=[];lastHit=null;busy=false;settling=false;
  txt('feedback','');render()
 }
@@ -22,10 +22,12 @@ function submit(score){
  const kept=s.keep.concat(leftToRight).filter(d=>!s.selected.includes(d.id));
  s.keep=kept;s.fresh=[];s.selected=[];s.mods={};s.spell=null;
  s.prev=score.pName;s.chain=score.chain;s.pair=dieCount(kept,'n')>=2;
+ if(score.grewShuangxiu)run.shuangxiu=score.nextShuangxiu;
  s.used++;s.damage+=score.total;s.enemyHP=Math.max(0,stageAt(s.index).hp-s.damage);
  if(!s.enemyHP){
-  s.phase='cleared';s.receipt=victory(s.hp);
-  run.coins+=s.receipt.base+s.receipt.bonus;run.hp=s.receipt.nextHP;
+  const st=stageAt(s.index);
+  s.phase='cleared';s.receipt=victory(s.hp,st.boss);
+  run.coins+=s.receipt.base+s.receipt.bonus+s.receipt.bossBonus;run.hp=s.receipt.nextHP;
  }else{
   s.hp--;s.phase=s.hp?'ready':'lost'
  }
@@ -49,11 +51,12 @@ async function payLuck(mode){
  const hitBtns=allBtns.filter(b=>r.ids.includes(b.dataset.die));
  const quietBtns=allBtns.filter(b=>!r.ids.includes(b.dataset.die));
  quietBtns.forEach(b=>b.classList.add('quiet'));
- // 结算处亮出醒目购买点奖励铭牌
+ // 结算处亮出醒目购买点奖励铭牌（像素数字）
  const formula=$('formula');
  formula.className='breakdown';
- formula.innerHTML='<div class="part luck active"><span>'+r.names+'</span><b><i class="coin"></i> +'+r.value+'</b></div>';
+ formula.innerHTML='<div class="part luck active"><span>'+r.names+'</span><b class="luckWrap"><i class="coin"></i><em class="luckVal">+'+r.value+'</em></b></div>';
  const badge=formula.firstChild;
+ pixelText(badge.querySelector('.luckVal'),21,'#ffea9e',1);
  bounce(badge,1.16);
  // 逐颗点亮触发奖励的骰子边缘，伴随星屑与递增音效
  for(let i=0;i<hitBtns.length;i++){
@@ -75,6 +78,7 @@ async function payLuck(mode){
  fly.innerHTML='<i class="coin"></i><b>+'+r.value+'</b>';
  fly.style.left=sx+'px';fly.style.top=sy+'px';
  $('game').append(fly);
+ pixelText(fly.querySelector('b'),22,'#fff4b8',1);
  const trails=[];
  if(!reduced)for(let k=0;k<4;k++){
   const orb=document.createElement('i');orb.className='coinTrail';
@@ -158,6 +162,14 @@ function icon(kind,id){
    case 8: for(const x of [14,22]){line(x-3,22,x,18,hi,2);line(x,18,x+3,22,hi,2);line(x,22,x,34,edge,2)}rect(11,31,15,2,hi);star(18,26,gold);break;
    case 9: orb(18,27,9,hi);orb(18,27,8,ink);for(let y=-7;y<=7;y++)rect(18,27+y,Math.round(Math.sqrt(64-y*y)),1,hi);
     orb(18,23,4,hi);orb(18,31,4,ink);orb(18,23,1,ink);orb(18,31,1,hi);break;
+   case 10: orb(18,29,7,red);orb(18,28,5,gold);orb(18,27,3,light);line(18,16,18,23,gold,2);line(12,21,15,25,red,2);line(24,21,21,25,red,2);star(18,17,hi);break;
+   case 11: rect(10,27,16,7,brass);rect(11,28,14,5,gold);rect(12,33,12,2,brass);rect(9,25,18,2,hi);coin(14,23,4);coin(22,23,4);coin(18,20,4);star(18,14,light);break;
+   case 12: orb(14,28,6,edge);orb(14,28,4,dark);orb(22,25,6,gold);orb(22,25,4,dark);line(14,28,22,25,hi,2);star(14,28,light);star(22,25,hi);break;
+   case 13: for(const [x,y,col] of [[14,23,hi],[22,31,gold]]){line(x,y-5,x+5,y,col,2);line(x+5,y,x,y+5,col,2);line(x,y+5,x-5,y,col,2);line(x-5,y,x,y-5,col,2)}star(18,27,light);break;
+   case 14: orb(18,27,9,edge);orb(18,27,7,dark);orb(18,27,5,hi);orb(18,27,3,gold);rect(17,26,2,2,light);star(18,17,hi);star(18,37,edge);break;
+   case 15: for(const [dx,topY] of [[-6,20],[0,16],[6,20]]){line(18+dx,35,18+dx,topY,hi,2);rect(17+dx,topY,3,2,light);rect(16+dx,32,5,2,gold)}break;
+   case 16: line(11,19,25,19,gold,2);line(11,35,25,35,gold,2);line(12,19,24,35,hi,2);line(24,19,12,35,edge,2);star(18,27,light);break;
+   case 17: for(const [x,y,col] of [[18,18,gold],[25,24,'#5de58a'],[23,34,'#71cfff'],[13,34,red],[11,24,'#c5a0ff']]){line(x,y,18,27,edge);orb(x,y,2,col)}orb(18,27,4,gold);orb(18,27,2,light);break;
   }
  }else if(kind==='gem'){
   const hue=gemHues[id];
@@ -169,6 +181,18 @@ function icon(kind,id){
    [[10,9],[20,9],[15,14],[10,19],[20,19]],[[10,8],[20,8],[10,14],[20,14],[10,20],[20,20]]][id];
   for(const [x,y] of spots){const r=id?2:4;rect(x-r,y-r,r*2+1,r*2+1,ink);rect(x-r+1,y-r+1,r*2,r*2,hue);rect(x-r+1,y-r+1,2,2,light)}
   star(27,4,light)
+ }else if(kind==='scroll'){
+  // 像素悟道卷轴（玉轴 + 锦帛 + 篆印）
+  const hue=gemHues[id%gemHues.length];
+  rect(4,5,24,22,ink);rect(5,6,22,20,'#27414a');rect(6,7,20,18,'#f3dfae');rect(7,8,18,16,'#e3c485');
+  for(const x of [2,26]){rect(x,3,4,26,ink);rect(x+1,4,2,24,brass);rect(x+1,4,1,24,gold);rect(x+1,2,2,2,light);rect(x+1,28,2,2,brass)}
+  rect(9,10,14,2,hue);rect(9,14,12,2,'#6e4326');rect(9,18,14,2,'#6e4326');rect(18,21,5,3,red);
+  star(26,5,light)
+ }else if(kind==='lock'){
+  // 像素秘宝铜锁
+  rect(10,4,12,12,ink);rect(11,5,10,10,gold);rect(13,7,6,8,ink);rect(13,7,6,7,'#11242d');
+  square(5,13,22,16,2,ink);square(6,14,20,14,2,brass);rect(7,15,18,12,gold);rect(8,16,16,10,'#9e5927');
+  rect(8,15,16,2,light);orb(16,20,2,ink);rect(15,21,2,4,ink);star(24,10,light)
  }else if(kind==='pill'){
   // 像素丹瓶与翠绿回春丹
   rect(12,2,8,3,ink);rect(13,3,6,2,brass);rect(14,3,4,1,gold);
@@ -201,12 +225,13 @@ function showInventory(){
   }
  }
  for(let b of box.children)b.disabled=busy;
- const bag=$('bag'),q=RELICS[run.bag];
- if(bag.dataset.held!==String(run.bag)){
-  bag.dataset.held=String(run.bag);
-  bag.innerHTML=q?pict('gem',q.id)+'<div><strong>'+q.name+'</strong><small>炼化 · 施法</small></div>':
-   '<i class="emptygem"></i><div><strong>空置</strong><small>黑市购买</small></div>';
+ const bag=$('bag'),q=RELICS[run.bag],bagKey=String(run.bag)+':'+(s.bagUsed?1:0);
+ if(bag.dataset.held!==bagKey){
+  bag.dataset.held=bagKey;
+  bag.innerHTML=q?pict('gem',q.id)+'<div><strong>'+q.name+'</strong><small>'+(s.bagUsed?'本局已施法':'可施法 1/1')+'</small></div>':
+   '<i class="emptygem"></i><div><strong>空置</strong><small>黑市装备法器</small></div>';
  }
+ bag.classList.toggle('spent',!!q&&s.bagUsed);
  bag.disabled=busy;
 }
 

@@ -4,7 +4,7 @@ let seed=242807;
 const rng=Object.create(Math);
 rng.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const {basePool,shuffle,calcHand,stageAt,luck,victory,charms,market,create,dieCount,CHARMS,powerOf}=Function('Math',fs.readFileSync('src/rules.js','utf8')+
- ';return {basePool,shuffle,calcHand,stageAt,luck,victory,charms:charmChoices,market:RELICS,create:freshRun,dieCount,CHARMS,powerOf}')(rng);
+ ';return {basePool,shuffle,calcHand,stageAt,luck,victory,charms:charmChoices,market:SCROLLS,create:freshRun,dieCount,CHARMS,powerOf}')(rng);
 const combos=[];
 for(let v=0;v<256;v++){
  const ids=Array.from({length:8},(_,i)=>i).filter(i=>v&(1<<i));
@@ -27,19 +27,20 @@ function sample(attempts,num=250){
      if(!best||best.total<sc.total){best=sc;ids=group}
     }
     h=[0,1,2,7,6,3,5,4].filter(j=>!ids.includes(j)).map(j=>all[j]);state.prev=best.pName;state.chain=best.chain;state.pair=dieCount(h,'n')>=2;
+    if(best.grewShuangxiu)run.shuangxiu=best.nextShuangxiu;
     if(lv<3)tiers[powerOf(best.total)]++;damage+=best.total;rounds++;
     if(damage>=stageAt(lv).hp)break;
     run.hp--
    }
    if(!run.hp)break;
-   const {base,bonus,nextHP}=victory(run.hp);run.hp=nextHP;run.coins+=base+bonus;
+   const {base,bonus,bossBonus,nextHP}=victory(run.hp,stageAt(lv).boss);run.hp=nextHP;run.coins+=base+bonus+bossBonus;
    outcomes[lv+1]++;
    if(lv===2)earned.push(run.coins);
    if((lv+1)%3===0){
     const items=shuffle(market.slice()).slice(0,3).sort((a,b)=>[2,4,0,3,1,5].indexOf(a.id)-[2,4,0,3,1,5].indexOf(b.id));
     const pair=charms(run.charms).map(id=>CHARMS[id]).sort((a,b)=>b.cost-a.cost);
-    if(lv===2)sales.push({both:run.coins>=Math.min(...items.map(q=>q.cost))+pair[1].cost,
-      spirit:run.coins>=23,rare:run.coins>=29,any:run.coins>=pair[1].cost});
+    if(lv===2)sales.push({both:run.coins>=Math.min(...items.map(q=>q.cost))+pair.at(-1).cost,
+      spirit:run.coins>=21,rare:run.coins>=26,any:run.coins>=pair.at(-1).cost});
     const buy=pair.find(c=>c.cost<=run.coins);
     if(buy&&run.charms.length<3){run.coins-=buy.cost;run.charms.push(buy.id)}
     for(const item of items)if(run.coins>=item.cost){run.levels[item.id]++;run.coins-=item.cost}
