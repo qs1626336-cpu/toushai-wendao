@@ -612,12 +612,14 @@ function burst(x,y,q,col){
 }
 /*@FX*/
 function paint(now){
- if(!$('cover').hidden){paintCover(now);requestAnimationFrame(paint);return}
+ requestAnimationFrame(paint);
+ try{
+ if(!$('cover').hidden){paintCover(now);return}
  g=ctx;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
  // 每帧先铺底清屏，彻底杜绝离屏背景偶发丢失时的白球/拖尾叠加花屏
  ctx.fillStyle='#0f1926';ctx.fillRect(0,0,500,150);
  ensureOffscreen();
- if((++bgCheckTick)%120===0&&stagePaint>=0){
+ if((++bgCheckTick)%30===0&&stagePaint>=0){
   try{if(bg.getContext('2d').getImageData(250,8,1,1).data[3]===0)recoverSurfaces()}catch{recoverSurfaces()}
  }
  const stNow=stageAt(s.index),useScene=inspectState?inspectState.sceneId:stNow.sceneId,useEndless=inspectState?inspectState.endless:stNow.endless;
@@ -657,16 +659,19 @@ function paint(now){
  }
  if(!action?.tier&&u>.45&&u<.92){let q=span(.45,.47);burst(400,91,q,'#ffb734');if(q<.68){line('#f9a827',355,125,444,36,7);line('#ffffda',355,125,444,36,4);seal(400,91,29+q*31,t,'#fff59c')}}
  if(action?.counter)drawCounterFx(foeId,u,t,span);
- g.restore();requestAnimationFrame(paint)
+ g.restore();
+ }catch(e){console.error(e);recoverSurfaces()}
 }
 
 let dragging=null,settling=false;
 const elNames=['金','木','水','火','土'];
-// 低分辨率精雕玄铁八卦石盘（完整中枢圆环 + 八卦刻纹 + 五行灵珠 + 点亮引导层）、太极徽章与冷铁镶边锻金圆钮。
+// 低分辨率一次性绘制玄铁八卦石盘、点亮引导层、太极徽章与冷铁镶边锻金圆钮，全部导出为不可被 iOS 回收的静态 PNG img！
 function arrangement(){
- const ring=$('array').getContext('2d'),glowCv=$('arrayGlow')?.getContext('2d'),seal=$('mark').getContext('2d');
+ const ringCv=document.createElement('canvas'),glowC=document.createElement('canvas'),sealCv=document.createElement('canvas');
+ ringCv.width=ringCv.height=glowC.width=glowC.height=139;sealCv.width=sealCv.height=41;
+ const ring=ringCv.getContext('2d'),glowCv=glowC.getContext('2d'),seal=sealCv.getContext('2d');
  function plot(c,x,y,color,w=1,h=w){if(!c)return;c.fillStyle=color;c.fillRect(round(x),round(y),w,h)}
- ring.clearRect(0,0,139,139);if(glowCv)glowCv.clearRect(0,0,139,139);
+ ring.clearRect(0,0,139,139);glowCv.clearRect(0,0,139,139);
  // 139×139 玄铁石刻八卦五行圆盘
  for(let j=-69;j<=69;j++)for(let i=-69;i<=69;i++){
   const d=Math.hypot(i,j),r=round(d),u=abs(i),v=abs(j);
@@ -779,6 +784,10 @@ function arrangement(){
   }
   const url=cv.toDataURL();cv.width=cv.height=0;return url;
  };
+ $('array').src=ringCv.toDataURL();
+ $('arrayGlow').src=glowC.toDataURL();
+ $('mark').src=sealCv.toDataURL();
+ ringCv.width=ringCv.height=glowC.width=glowC.height=sealCv.width=sealCv.height=0;
  $('board').style.setProperty('--medallion','url('+makeMedallion(false)+')');
  $('board').style.setProperty('--medallion-hi','url('+makeMedallion(true)+')');
 }
@@ -1148,20 +1157,20 @@ function award(button,text,kind,seq,display,val){
  const color=kind==='mult'?'#ff7c63':kind==='el'?gem:'#f5cc62';
  button.style.zIndex=4;
  button.animate([{transform:'none'},{transform:'translateY(-16px) scale(1.15) rotate('+tilt+'deg)',offset:.26},{transform:'translateY(3px) scale(.97)',offset:.64},{transform:'translateY(-2px) scale(1.025)',offset:.82},{transform:'none'}],{duration:338,easing:'ease-out'}).onfinish=()=>{button.style.zIndex=''};
- // 纯发光浮动数字（彻底无底板、无方框，按点数/五行/倍率对应发光色）
+ // 纯发光浮动数字（静态 img 缓存渲染，零画布创建、彻底无底板）
  const tag=document.createElement('span');tag.className='delta '+(kind==='mult'?'multPop':kind==='el'?'attribute':'point');
  tag.style.setProperty('--flash',color);button.append(tag);
  if([...text].every(c=>CHUNKY_FONT[c])){
-  const cv=document.createElement('canvas');tag.append(cv);
+  const img=document.createElement('img');img.alt=text;tag.append(img);
   const pal=kind==='mult'
    ?{out:'#3b0909',sh:'#631212',top:'#fff5e8',mid:'#ff866b',bot:'#cc362b'}
    :kind==='el'
     ?{out:'#0a2420',sh:'#143d36',top:'#ffffff',mid:gem,bot:gem}
     :{out:'#331b05',sh:'#59300a',top:'#fffbe0',mid:'#f7cf68',bot:'#c98828'};
-  drawChunky(cv,text,{scale:3,outline:pal.out,shadow:pal.sh,depth:2,top:pal.top,mid:pal.mid,bot:pal.bot});
+  setChunkyImg(img,text,{scale:3,outline:pal.out,shadow:pal.sh,depth:2,top:pal.top,mid:pal.mid,bot:pal.bot});
  }else{tag.textContent=text;pixelText(tag,22,color)}
  const anim=tag.animate([{opacity:0,transform:'translate(-50%,8px) scale(.45) rotate('+(-tilt*1.4)+'deg)'},{opacity:1,transform:'translate(-50%,-12px) rotate('+(-tilt)+'deg) scale(1.22)',offset:.22},{opacity:1,transform:'translate(-50%,-18px) scale(1.02)',offset:.64},{opacity:0,transform:'translate(-50%,-34px) scale(.86)'}],{duration:560,easing:'ease-out'});
- anim.onfinish=()=>{const c=tag.querySelector('canvas');if(c){c.width=0;c.height=0}tag.remove()};starSpray(button,color,9);
+ anim.onfinish=()=>tag.remove();starSpray(button,color,9);
  if(typeof display==='function')display(val);else{display.textContent=val;bounce(display,1.32)}
  tick(seq,kind!=='point')
 }
@@ -1174,14 +1183,14 @@ async function countHand(dice,r,buttons){
   '<span class="htItem htCombo'+(r.combo?'':' htNone')+'"><em>复合</em><b>'+(r.combo?'+'+r.bonus+'倍':'未达成')+'</b></span>';
  const htP=hb.querySelector('.htPoint'),htE=hb.querySelector('.htElem'),htC=hb.querySelector('.htCombo');
  formula.innerHTML=
-  '<div class="scoreSlab chips chipsBox" data-heat="0"><canvas class="flameCanvas" width="52" height="36" aria-hidden="true"></canvas><b class="slabNum"><canvas width="1" height="1"></canvas></b><canvas class="flameFront" width="52" height="36" aria-hidden="true"></canvas></div>'+
-  '<i class="timesSign"><canvas width="36" height="40" aria-hidden="true"></canvas></i>'+
-  '<div class="scoreSlab mult multBox" data-heat="0"><canvas class="flameCanvas" width="52" height="36" aria-hidden="true"></canvas><b class="slabNum"><canvas width="1" height="1"></canvas></b><canvas class="flameFront" width="52" height="36" aria-hidden="true"></canvas></div>';
+  '<div class="scoreSlab chips chipsBox" data-heat="0"><b class="slabNum"><img alt="0"></b></div>'+
+  '<i class="timesSign"><img alt="×"></i>'+
+  '<div class="scoreSlab mult multBox" data-heat="0"><b class="slabNum"><img alt="0"></b></div>';
  const chipsBox=formula.querySelector('.chipsBox'),multBox=formula.querySelector('.multBox');
- const chipsCv=chipsBox.querySelector('.slabNum canvas'),multCv=multBox.querySelector('.slabNum canvas'),crossCv=formula.querySelector('.timesSign canvas');
- initSlabFlames(chipsBox,multBox,crossCv);
- const drawChipsVal=v=>{const str=String(v);setDigitText('chips',str);drawChunky(chipsCv,str,{scale:str.length>=5?3:4,outline:'#2e1905',shadow:'#4d2b0b',depth:3,top:'#fff6cf',mid:'#f2c65e',bot:'#c4852b'})};
- const drawMultVal=v=>{const str=String(v);setDigitText('mult',str);drawChunky(multCv,str,{scale:str.length>=5?3:4,outline:'#330a0a',shadow:'#571414',depth:3,top:'#ffe4d4',mid:'#e66855',bot:'#b0332e'})};
+ const chipsImg=chipsBox.querySelector('.slabNum img'),multImg=multBox.querySelector('.slabNum img'),crossImg=formula.querySelector('.timesSign img');
+ initSlabFlames(chipsBox,multBox,crossImg);
+ const drawChipsVal=v=>{const str=String(v);setDigitText('chips',str);setChunkyImg(chipsImg,str,{scale:str.length>=5?3:4,outline:'#2e1905',shadow:'#4d2b0b',depth:3,top:'#fff6cf',mid:'#f2c65e',bot:'#c4852b'})};
+ const drawMultVal=v=>{const str=String(v);setDigitText('mult',str);setChunkyImg(multImg,str,{scale:str.length>=5?3:4,outline:'#330a0a',shadow:'#571414',depth:3,top:'#ffe4d4',mid:'#e66855',bot:'#b0332e'})};
  drawChipsVal(0);drawMultVal(0);
  const setTag=()=>{};
  const bumpSlab=(el,tilt,big=false)=>{
@@ -1338,7 +1347,6 @@ async function resolveHand(){
  if(s.enemyHP){await delay(630);$('castLabel').hidden=true;counterSfx(stNow.foeId);render();clearFeedback();$('feedback').innerHTML='<b style="font-size:38px;color:#ffac91">'+stNow.move+'　−1 血</b>';pixelText($('feedback').firstChild,38,'#ffab83');await delay(495)}
  else await delay(610);
  clearSlabFlames();clearFinalFlame();
- document.querySelectorAll('.finalDamage canvas,#formula canvas').forEach(c=>{c.width=0;c.height=0});
  clearFeedback();action=null;$('castLabel').hidden=true;document.querySelector('.finalDamage')?.remove();$('handBreakdown').hidden=true;$('handBreakdown').replaceChildren();document.querySelector('.middle').classList.remove('resolved','tallying');$('formula').className='';$('formula').removeAttribute('data-phase');settling=false;
  if(!isEnd())await collectKeep();
  busy=false;render();if(isEnd()){
@@ -1454,7 +1462,7 @@ function syncInspectorHUD(){
  txt('turn6','反击招：'+FOE_MOVES[fId]);
 }
 function openInspector(){
- $('cover').hidden=true;dismiss();$('board').inert=false;
+ $('cover').hidden=true;if(typeof releaseCoverGpu==='function')releaseCoverGpu();dismiss();$('board').inert=false;
  run=freshRun();resetLevel(0);
  inspectState={sceneId:0,foeId:0,endless:false};
  $('table').hidden=true;

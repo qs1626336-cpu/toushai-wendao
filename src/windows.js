@@ -13,7 +13,7 @@ function closeDialog(){
  if(isEnd())result();else dismiss()
 }
 function newRun(){
- $('cover').hidden=true;run=freshRun();
+ $('cover').hidden=true;if(typeof releaseCoverGpu==='function')releaseCoverGpu();run=freshRun();
  if(!hasSeenTutorial()){
   resetLevel(0);
   openTutorial(()=>enter(0,true));

@@ -1,7 +1,9 @@
-// 封面使用关卡的原生绘图函数和两个动件组，山水和题字只生成一次。
+// 封面使用关卡的原生绘图函数和两个动件组，山水和题字只生成一次，进入对局后立即释放 GPU 显存。
 const titlePlate=document.createElement('canvas'),titleCtx=$('night').getContext('2d');
+let coverWired=false;
 const reducedMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function initCover(){
+function buildCoverPlate(){
+ const n=$('night');if(n.width!==992||n.height!==546){n.width=992;n.height=546}
  titlePlate.width=496;titlePlate.height=273;
  const target=g;g=titlePlate.getContext('2d');g.imageSmoothingEnabled=false;seedNum=70806;
  const sky=g.createLinearGradient(0,0,0,204);
@@ -93,17 +95,27 @@ function initCover(){
  for(const [x,y] of mark)rect(y<61?'#fff6c7':y<74?'#ffe39a':y<85?'#ffc265':'#ed9239',x,y);
  for(let [x,y] of [[144,54],[214,85],[302,55],[338,91]])glow(x,y,14,'#ffe082',.24);
  g=target;
- pixelText($('subtitle').firstChild,38,'#ffdf9a',6);pixelText($('start').firstChild,40,'#3f2419',3);
- ELEMENTS.forEach((el,i)=>{const img=spriteImage(ART.dices[el+'-'+[5,3,1,4,2][i]]);img.alt='';img.style.animationDelay=-i*.67+'s';$('elements').append(img)});
- $('start').onclick=()=>{unlockSound();tick(2,true);newRun()};$('how').onclick=()=>details('rules');
- if($('inspectBtn'))$('inspectBtn').onclick=()=>{unlockSound();tick(2,true);openInspector()}
+ if(!coverWired){
+  coverWired=true;
+  pixelText($('subtitle').firstChild,38,'#ffdf9a',6);pixelText($('start').firstChild,40,'#3f2419',3);
+  ELEMENTS.forEach((el,i)=>{const img=spriteImage(ART.dices[el+'-'+[5,3,1,4,2][i]]);img.alt='';img.style.animationDelay=-i*.67+'s';$('elements').append(img)});
+  $('start').onclick=()=>{unlockSound();tick(2,true);newRun()};$('how').onclick=()=>details('rules');
+  if($('inspectBtn'))$('inspectBtn').onclick=()=>{unlockSound();tick(2,true);openInspector()}
+ }
+}
+function initCover(){buildCoverPlate()}
+function releaseCoverGpu(){
+ const n=$('night');if(n){n.width=0;n.height=0}
+ titlePlate.width=0;titlePlate.height=0;
 }
 function showCover(){
  if(typeof closeInspector==='function')closeInspector(true);
+ if(titlePlate.width!==496||$('night').width!==992)buildCoverPlate();
  run=freshRun();resetLevel(0);$('cover').hidden=false;dismiss();$('board').inert=true;
  $('toast').hidden=true
 }
 function paintCover(now){
+ if(titlePlate.width!==496||$('night').width!==992)buildCoverPlate();
  const t=reducedMotion()?0:now/1000;
  g=titleCtx;g.setTransform(2,0,0,2,0,0);g.imageSmoothingEnabled=false;g.drawImage(titlePlate,0,0);
  for(let x of [37,459])glow(x,62,34+2*sin(t*4),'#ff7328',.5);

@@ -307,20 +307,19 @@ aside .tools .pxicon{width:19px;height:19px}
 #table #formula .scoreSlab[data-heat="2"] .slabNum{filter:brightness(1.06)}
 #table #formula .scoreSlab[data-heat="3"].chips .slabNum{filter:brightness(1.14) drop-shadow(0 0 10px #f5cb62aa)}
 #table #formula .scoreSlab[data-heat="3"].mult .slabNum{filter:brightness(1.14) drop-shadow(0 0 10px #e8634faa)}
-#table #formula .slabNum canvas,#table #formula .timesSign canvas{display:block;image-rendering:pixelated}
+#table #formula .slabNum img,#table #formula .timesSign img{display:block;image-rendering:pixelated}
 #table #formula .timesSign{position:relative;z-index:6;display:grid;place-items:center;width:36px;height:44px;font-style:normal;justify-self:center}
-/* 骰子上方纯发光浮动像素数字（无底板、无方框，按点数/五行/倍率对应发光色） */
-.delta{padding:0;border:0;border-radius:0;clip-path:none;background:transparent!important;box-shadow:none!important;display:inline-flex;align-items:center;justify-content:center;pointer-events:none;filter:drop-shadow(0 0 8px var(--flash,#f5cc62)) drop-shadow(0 2px 0 #070d12)}
-.delta.multPop{filter:drop-shadow(0 0 11px #ff7456dd) drop-shadow(0 0 4px #ffe08a99) drop-shadow(0 2px 0 #090508)}
-.delta.attribute{filter:drop-shadow(0 0 10px var(--flash,#80f5c4)) drop-shadow(0 2px 0 #070d12)}
-.delta canvas{display:block;image-rendering:pixelated}
+/* 骰子上方纯发光浮动像素数字（静态 img 渲染，无底板、轻 GPU 开销） */
+.delta{padding:0;border:0;border-radius:0;clip-path:none;background:transparent!important;box-shadow:none!important;display:inline-flex;align-items:center;justify-content:center;pointer-events:none;filter:drop-shadow(0 0 6px var(--flash,#f5cc62))}
+.delta.multPop{filter:drop-shadow(0 0 8px #ff7456cc)}
+.delta.attribute{filter:drop-shadow(0 0 7px var(--flash,#80f5c4))}
+.delta img{display:block;image-rendering:pixelated}
 /* 7 档招式结算大数字（上：5px 破框巨字+上下双燃烈焰与星芒 / 下：居中招式铭牌；整体上移至 top:-32px，与下方骰子留足 14px 净空） */
 #table{overflow:visible}
 .finalDamage{top:-32px;left:50%;transform:translateX(-50%);flex-direction:column;justify-content:flex-end;gap:2px;z-index:12;height:96px;align-items:center;overflow:visible}
 .finalDamage .finalDigits{position:relative;z-index:5;display:inline-flex;align-items:center;justify-content:center;height:68px}
 .finalDamage .finalDigits canvas.finalFlameCanvas{position:absolute;left:50%;bottom:-4px;top:auto;transform:translateX(-50%);z-index:1;pointer-events:none;image-rendering:pixelated;filter:none}
-.finalDamage .finalDigits canvas.finalNumCanvas{position:relative;z-index:3;left:auto;top:auto;transform:none;width:auto;height:auto;filter:none;display:block;image-rendering:pixelated}
-.finalDamage .finalDigits canvas.finalFrontCanvas{position:absolute;left:50%;bottom:-4px;top:auto;transform:translateX(-50%);z-index:5;pointer-events:none;image-rendering:pixelated;filter:none}
+.finalDamage .finalDigits img.finalNumCanvas{position:relative;z-index:3;display:block;image-rendering:pixelated}
 .finalDamage .finalTierPill{position:relative;z-index:6;display:inline-flex;align-items:center;gap:8px;height:22px;padding:0 14px;font-size:13px;font-weight:900;letter-spacing:3px;border:2px solid #ffbe55;box-shadow:0 3px #061018,inset 0 1px #ffffff44;clip-path:var(--step);white-space:nowrap;line-height:1}
 .finalDamage .finalTierPill:before,.finalDamage .finalTierPill:after{content:"";width:5px;height:5px;background:currentColor;transform:rotate(45deg);opacity:.85}
 
@@ -450,10 +449,12 @@ aside .tools button:hover{background:var(--iron-rivets),#293842;border-color:#9e
 #table #formula,#table #note{color:#cad4d6}
 #table #handBreakdown{background:#121b21e0;border:2px solid #4b5e67;border-radius:0}
 #table .htSep{background:#3c4e57}
-/* 玄铁石盘中央锻金圆钮：极简 2 字大标题（投骰 / 重摇） */
-#board #seed span,#board #wheel span,#board #reroll span{font-size:23px;font-weight:900;letter-spacing:2px;color:#2b1707;text-shadow:0 1px 0 #ffebb0}
-#table #array{filter:drop-shadow(0 5px 8px #070c10aa)}
-#board #seed,#board #wheel{animation:seedPulse 1.95s ease-in-out infinite}
+/* 玄铁石盘中央锻金圆钮：极简 2 字大标题（投骰 / 重摇）+ 轻量伪元素光环呼吸（零位移、零 filter 显存重绘） */
+#board #seed span,#board #wheel span,#board #reroll span{font-size:23px;font-weight:900;letter-spacing:2px;color:#2b1707;text-shadow:0 1px 0 #ffebb0;position:relative;z-index:2}
+#table #array{filter:drop-shadow(0 4px 0 #070c10)}
+#board #seed,#board #wheel{animation:none;filter:drop-shadow(0 4px 0 #07141e)}
+#board #seed:after,#board #wheel:after{content:"";position:absolute;inset:-8px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#ffe68a66 44%,transparent 72%);animation:seedGlow 1.9s ease-in-out infinite}
+@keyframes seedGlow{0%,100%{opacity:.18}50%{opacity:.85}}
 
 /* 全部弹窗统一：玄铁石刻 + 冷银铆钉（设置、黑市、开局择符、详情/牌型、施法/炼化、骰池、过幕） */
 #overlay{background:#05090dc8}
@@ -518,16 +519,10 @@ aside .tools button:hover{background:var(--iron-rivets),#293842;border-color:#9e
    ============================================================================ */
 #table #arrayGlow{position:absolute;left:-1px;top:0;width:393px;height:393px;pointer-events:none;image-rendering:pixelated;opacity:0;transition:opacity .25s ease}
 #table.guideWheel #arrayGlow{animation:wheelLinePulse 1.7s ease-in-out infinite}
-@keyframes wheelLinePulse{
- 0%,100%{opacity:.32;filter:drop-shadow(0 0 3px #f2c96655)}
- 50%{opacity:.95;filter:drop-shadow(0 0 10px #ffe28acc) drop-shadow(0 0 2px #fff6cf)}
-}
+@keyframes wheelLinePulse{0%,100%{opacity:.22}50%{opacity:.95}}
 #table.guideHold #hold .die.empty{animation:holdRimPulse 1.7s ease-in-out infinite}
-#table.guideHold .reserve strong{color:#ffe9a8;text-shadow:0 0 10px #f0c25a66}
-@keyframes holdRimPulse{
- 0%,100%{border-color:#8a784f;box-shadow:inset 0 4px #0c1216,inset 0 0 8px #e8bd5a22,0 0 6px #e8bd5a33}
- 50%{border-color:#f2cb6d;box-shadow:inset 0 4px #0c1216,inset 0 0 14px #ffd87555,0 0 16px #f2c25488}
-}
+#table.guideHold .reserve strong{color:#ffe9a8}
+@keyframes holdRimPulse{0%,100%{border-color:#7d6d48}50%{border-color:#f2cb6d;box-shadow:inset 0 4px #0c1216,0 0 10px #f2c25466}}
 /* 仅覆盖右上 #arena 对战区的黑屏跨境转场 */
 #arenaCurtain{
  position:absolute;inset:0;z-index:15;pointer-events:none;
@@ -566,49 +561,52 @@ aside .tools button:hover{background:var(--iron-rivets),#293842;border-color:#9e
  display:block;image-rendering:pixelated;
  filter:drop-shadow(0 0 14px var(--glow,#ffd966)) drop-shadow(0 4px 0 #050a0f);
 }
-/* 图文新手教程弹窗（玄铁石刻统一风） */
-#overlay[data-type="tutorial"] #dialog{width:880px}
-#overlay[data-type="tutorial"] #content{padding:16px 26px 8px}
-#overlay[data-type="tutorial"] #actions{padding:8px 26px 18px;gap:12px}
+/* 大尺寸图文新手教程弹窗（玄铁石刻统一风，手机横屏与电脑端均舒展清晰） */
+#overlay[data-type="tutorial"] #dialog{width:1160px;max-height:760px}
+#overlay[data-type="tutorial"] header{min-height:66px;padding:10px 28px}
+#overlay[data-type="tutorial"] h2{font-size:28px;letter-spacing:3px}
+#overlay[data-type="tutorial"] #content{padding:22px 32px 12px;max-height:590px}
+#overlay[data-type="tutorial"] #actions{padding:10px 32px 22px;gap:14px}
+#overlay[data-type="tutorial"] #actions button{min-height:50px;padding:8px 24px;font-size:20px}
 #dialog #actions .tutSkip{margin-right:auto;color:#9eb2ba;border-color:#495c66;background:#131c22}
 #dialog #actions .tutSkip:hover{color:#f2dfae;border-color:#8da1ab;background:#1e2b33}
-.tutCard{display:flex;flex-direction:column;gap:16px}
-.tutHead{margin:0;font-size:23px;letter-spacing:2px;color:#f5d88e;text-align:center}
-.tutFlow{display:flex;align-items:stretch;justify-content:center;gap:12px}
+.tutCard{display:flex;flex-direction:column;gap:22px}
+.tutHead{margin:0;font-size:28px;letter-spacing:3px;color:#f5d88e;text-align:center}
+.tutFlow{display:flex;align-items:stretch;justify-content:center;gap:16px}
 .tutBox{
- flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
- padding:16px 12px;background:var(--iron-rivets),#121b22;border:2px solid #596c75;
+ flex:1;min-width:0;min-height:224px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
+ padding:22px 16px;background:var(--iron-rivets),#121b22;border:2px solid #596c75;
  box-shadow:inset 0 1px #8fa3ad33,inset 0 0 0 2px #0b1115;text-align:center;
 }
-.tutBadge{font-size:13px;font-weight:800;letter-spacing:1.5px;color:#b8cdd6;background:#1c2932;border:1px solid #4d606a;padding:2px 10px}
-.tutBox small{font-size:14px;line-height:1.45;color:#c2d0d4}
-.tutArrow{align-self:center;font-size:24px;font-weight:900;color:#d9b25c;flex:none}
-.tutArrow.sm{font-size:18px}
+.tutBadge{font-size:15px;font-weight:800;letter-spacing:2px;color:#c2d6de;background:#1c2932;border:1px solid #4d606a;padding:4px 14px}
+.tutBox small{font-size:17px;line-height:1.5;color:#cbd7db}
+.tutArrow{align-self:center;font-size:30px;font-weight:900;color:#d9b25c;flex:none}
+.tutArrow.sm{font-size:22px}
 .tutGoldBtn{
- width:62px;height:62px;border-radius:50%;display:grid;place-items:center;
+ width:82px;height:82px;border-radius:50%;display:grid;place-items:center;
  background:radial-gradient(circle at 38% 32%,#fae08c,#d9a441 72%,#9e6d22);
- border:4px solid #5d7079;box-shadow:0 0 0 2px #0b1115,0 0 14px #f0c25a66;
- color:#2b1707;font-size:17px;font-weight:900;
+ border:5px solid #5d7079;box-shadow:0 0 0 2px #0b1115,0 0 16px #f0c25a66;
+ color:#2b1707;font-size:22px;font-weight:900;
 }
-.tutDiceGroup{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
-.tutDiceGroup .miniDie{width:38px;height:40px}
-.tutIcons{display:flex;align-items:center;justify-content:center;gap:8px;min-height:68px}
-.tutIcons>img{height:64px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 4px #060b10)}
-.tutMath{gap:8px}
-.tutScorePair{display:flex;align-items:baseline;gap:10px;font-size:34px;font-weight:900;line-height:1}
-.tutScorePair .tGold{color:#f5cc62;text-shadow:0 3px #3d2208,0 0 10px #f5c85b88}
-.tutScorePair em{font-style:normal;color:#d46f4a;font-size:24px}
-.tutScorePair .tRed{color:#e86a56;text-shadow:0 3px #420c0c,0 0 10px #e8634f88}
-.tutEquals{font-size:24px;font-weight:900;color:#dbe4e6;display:flex;align-items:center;gap:8px}
-.tutEquals .tIce{font-size:30px;color:#8cf2ff;text-shadow:0 3px #08275c,0 0 12px #36c9ffaa}
-.tutSpell{font-size:13px;padding:2px 8px;background:#0a294d;border:2px solid #4ce0ff;color:#d6fbff}
-.tutHp{display:flex;gap:6px;width:156px;height:16px}
+.tutDiceGroup{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.tutDiceGroup .miniDie{width:48px;height:51px}
+.tutIcons{display:flex;align-items:center;justify-content:center;gap:12px;min-height:86px}
+.tutIcons>img{height:84px;width:auto;image-rendering:pixelated;filter:drop-shadow(0 4px #060b10)}
+.tutMath{gap:12px}
+.tutScorePair{display:flex;align-items:baseline;gap:12px;font-size:44px;font-weight:900;line-height:1}
+.tutScorePair .tGold{color:#f5cc62;text-shadow:0 4px #3d2208,0 0 10px #f5c85b88}
+.tutScorePair em{font-style:normal;color:#d46f4a;font-size:30px}
+.tutScorePair .tRed{color:#e86a56;text-shadow:0 4px #420c0c,0 0 10px #e8634f88}
+.tutEquals{font-size:30px;font-weight:900;color:#dbe4e6;display:flex;align-items:center;gap:10px}
+.tutEquals .tIce{font-size:38px;color:#8cf2ff;text-shadow:0 4px #08275c,0 0 12px #36c9ffaa}
+.tutSpell{font-size:16px;padding:3px 11px;background:#0a294d;border:2px solid #4ce0ff;color:#d6fbff}
+.tutHp{display:flex;gap:8px;width:210px;height:20px}
 .tutHp i{flex:1;background:#42ca9b;box-shadow:inset 0 3px #9dfbc8,inset 0 -4px #1c785f,0 0 0 2px #050b10}
-.tutPips{display:flex;align-items:center;gap:12px;position:relative;padding:6px 0}
-.tutPips b{width:15px;height:15px;background:#4ec99c;border:2px solid #1b5c47;display:block}
-.tutPips b.boss{width:19px;height:19px;background:#e8be5a;border:2px solid #6b3d12;box-shadow:0 0 10px #f0ba48aa}
-.tutPoints{margin:0;padding:0 10px 0 24px;display:flex;flex-direction:column;gap:8px;font-size:17px;line-height:1.5;color:#dbe4e4}
+.tutPips{display:flex;align-items:center;gap:16px;position:relative;padding:8px 0}
+.tutPips b{width:19px;height:19px;background:#4ec99c;border:2px solid #1b5c47;display:block}
+.tutPips b.boss{width:24px;height:24px;background:#e8be5a;border:2px solid #6b3d12;box-shadow:0 0 10px #f0ba48aa}
+.tutPoints{margin:0;padding:0 14px 0 28px;display:flex;flex-direction:column;gap:10px;font-size:20px;line-height:1.55;color:#e0e9e9}
 .tutPoints b{color:#f5d88e}
-.tutDots{display:flex;justify-content:center;gap:10px;padding-top:2px}
-.tutDots i{width:10px;height:10px;background:#35464f;border:1px solid #596c75;display:block}
+.tutDots{display:flex;justify-content:center;gap:12px;padding-top:4px}
+.tutDots i{width:12px;height:12px;background:#35464f;border:1px solid #596c75;display:block}
 .tutDots i.on{background:#e8be5a;border-color:#fff0b5;box-shadow:0 0 8px #f0c25a88}

@@ -22,14 +22,17 @@ const CHUNKY_FONT={
  '×':['.......','11...11','111.111','.11111.','..111..','.11111.','111.111','11...11','.......'],
  'X':['11...11','111.111','.11111.','..111..','..111..','.11111.','111.111','11...11','11...11']
 };
-function drawChunky(cv,text,opts){
+const chunkyScratch=document.createElement('canvas'),chunkyCache=new Map();
+function chunkyData(text,opts){
  const scale=opts.scale||4,gap=opts.gap??1,outline=opts.outline||'#2b1708',shadow=opts.shadow||outline,depth=opts.depth??2;
  const topCol=opts.top||'#fffdf5',midCol=opts.mid||'#fbf2da',botCol=opts.bot||'#e8d4a2';
+ const key=[text,scale,gap,outline,shadow,depth,topCol,midCol,botCol].join('|');
+ if(chunkyCache.has(key))return chunkyCache.get(key);
  const chars=[...String(text)].filter(c=>CHUNKY_FONT[c]);
  let totalW=0;chars.forEach((c,i)=>{totalW+=CHUNKY_FONT[c][0].length+(i<chars.length-1?gap:0)});
  const pad=2,gw=max(6,totalW+pad*2),gh=9+pad*2+depth;
- if(cv.width!==gw*scale||cv.height!==gh*scale){cv.width=gw*scale;cv.height=gh*scale}
- cv.style.width=gw*scale+'px';cv.style.height=gh*scale+'px';
+ const cv=chunkyScratch;
+ cv.width=gw*scale;cv.height=gh*scale;
  const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,cv.width,cv.height);
  const put=(dx,dy,col)=>{
   ctx.fillStyle=col;let ox=pad;
@@ -50,7 +53,20 @@ function drawChunky(cv,text,opts){
   }
   ox+=rows[0].length+gap;
  }
+ const entry={url:cv.toDataURL(),w:gw*scale,h:gh*scale};
+ cv.width=0;cv.height=0;
+ if(chunkyCache.size>180)chunkyCache.delete(chunkyCache.keys().next().value);
+ chunkyCache.set(key,entry);
+ return entry;
 }
+function setChunkyImg(img,text,opts){
+ const d=chunkyData(text,opts);
+ img.src=d.url;img.width=d.w;img.height=d.h;img.style.width=d.w+'px';img.style.height=d.h+'px';
+}
+// 全局仅复用 3 块微型火焰画布（总显存 < 26KB），绝不随出牌反复新建/泄漏画布！
+const poolChipsFlame=document.createElement('canvas'),poolMultFlame=document.createElement('canvas'),poolFinalFlame=document.createElement('canvas');
+poolChipsFlame.className='flameCanvas';poolMultFlame.className='flameCanvas';poolFinalFlame.className='finalFlameCanvas';
+poolChipsFlame.setAttribute('aria-hidden','true');poolMultFlame.setAttribute('aria-hidden','true');poolFinalFlame.setAttribute('aria-hidden','true');
 // 方案一（赭黄古金 × 绛砂灰红）数字直燃双焰色板 & 7 档鲜艳结算大数字色板
 const SLAB_PAL={
  chips:['#8f5416','#d99932','#f7da7c','#fffbe6'],
@@ -220,14 +236,14 @@ function stepFinalFlame(state,t,dt){
   }
  }
 }
-function initSlabFlames(chipsBox,multBox,crossCv){
+function initSlabFlames(chipsBox,multBox,crossImg){
  clearSlabFlames();
- const mk=(box,pal,align)=>{
-  const c=box.querySelector('.flameCanvas'),f=box.querySelector('.flameFront');
-  return {cv:c,fcv:f,ctx:c.getContext('2d'),fctx:f.getContext('2d'),w:c.width,h:c.height,fw:f.width,fh:f.height,pal,align,cols:digitProfile('0'),sparks:[],target:0,cur:0};
- };
- slabFlame={chips:mk(chipsBox,SLAB_PAL.chips,'right'),mult:mk(multBox,SLAB_PAL.mult,'left'),chipsBox,multBox,crossCv,last:performance.now(),heat:0,soundLvl:0};
- drawCrossGlyph(crossCv,0);
+ poolChipsFlame.width=52;poolChipsFlame.height=36;
+ poolMultFlame.width=52;poolMultFlame.height=36;
+ chipsBox.prepend(poolChipsFlame);multBox.prepend(poolMultFlame);
+ const mk=(cv,pal,align)=>({cv,fcv:null,ctx:cv.getContext('2d'),fctx:null,w:52,h:36,fw:0,fh:0,pal,align,cols:digitProfile('0'),sparks:[],target:0,cur:0});
+ slabFlame={chips:mk(poolChipsFlame,SLAB_PAL.chips,'right'),mult:mk(poolMultFlame,SLAB_PAL.mult,'left'),chipsBox,multBox,crossImg,last:performance.now(),heat:0,soundLvl:0};
+ drawCrossGlyph(crossImg,0);
 }
 function setDigitText(which,text){
  if(slabFlame&&slabFlame[which])slabFlame[which].cols=digitProfile(text);
@@ -243,9 +259,9 @@ function burstDigitSparks(which,count=5){
   st.sparks.push({x:startX+ri+(Math.random()-.5)*3,y:digitTopBase+seg.top-1,vx:(Math.random()-.5)*24,vy:-(22+Math.random()*32),life:.34+Math.random()*.3,age:0,big:true});
  }
 }
-function drawCrossGlyph(cv,heat){
- if(!cv)return;
- drawChunky(cv,'X',{scale:3,outline:'#290d0c',shadow:'#471614',depth:2,top:heat>.65?'#faf0cf':'#f0c880',mid:'#c76246',bot:'#852924'});
+function drawCrossGlyph(img,heat){
+ if(!img)return;
+ setChunkyImg(img,'X',{scale:3,outline:'#290d0c',shadow:'#471614',depth:2,top:heat>.65?'#faf0cf':'#f0c880',mid:'#c76246',bot:'#852924'});
 }
 function setSlabHeat(h,est=0){
  if(!slabFlame)return;
@@ -258,7 +274,7 @@ function setSlabHeat(h,est=0){
  const shake=reducedMotion()?'0':est>=4500?'3':est>=1800?'2':est>=750?'1':'0';
  slabFlame.chipsBox.dataset.heat=lvl;slabFlame.multBox.dataset.heat=lvl;
  slabFlame.chipsBox.dataset.shake=shake;slabFlame.multBox.dataset.shake=shake;
- drawCrossGlyph(slabFlame.crossCv,v);
+ drawCrossGlyph(slabFlame.crossImg,v);
 }
 function calcSlabHeat(chips,mult,enemyHP){
  const est=chips*mult;
@@ -276,17 +292,15 @@ function drawSlabFlames(now){
 }
 function clearSlabFlames(){
  if(!slabFlame)return;
- for(const k of ['chips','mult']){
-  const st=slabFlame[k];
-  if(st.cv){st.cv.width=0;st.cv.height=0}
-  if(st.fcv){st.fcv.width=0;st.fcv.height=0}
- }
+ poolChipsFlame.getContext('2d')?.clearRect(0,0,poolChipsFlame.width,poolChipsFlame.height);
+ poolMultFlame.getContext('2d')?.clearRect(0,0,poolMultFlame.width,poolMultFlame.height);
+ poolChipsFlame.remove();poolMultFlame.remove();
  slabFlame=null;
 }
 function clearFinalFlame(){
  if(flame){
-  if(flame.cv){flame.cv.width=0;flame.cv.height=0}
-  if(flame.fcv){flame.fcv.width=0;flame.fcv.height=0}
+  poolFinalFlame.getContext('2d')?.clearRect(0,0,poolFinalFlame.width,poolFinalFlame.height);
+  poolFinalFlame.remove();
  }
  flame=null;
 }
@@ -366,7 +380,7 @@ function drawProc(now){
  for(let j=0;j<7;j++)sparkle(201+sin(p+j*7.1)*63,84+cos(p+j*7.1)*55,2,col);
  g.restore()
 }
-// 7 档招式结算大数字（上：5px 破框巨字+上下双燃烈焰与星芒 / 下：居中招式铭牌，留足下方骰子净空）
+// 7 档招式结算大数字（复用单一微型火焰画布 + 静态 img 粗体大字，零画布泄漏）
 function ignite(banner,tier,total){
  clearFinalFlame();
  const cfg=FINAL_TIERS[tier]||FINAL_TIERS[0];
@@ -375,19 +389,17 @@ function ignite(banner,tier,total){
  const numWrap=document.createElement('b');numWrap.className='finalDigits';
  const formatted=round(total).toLocaleString('en-US');
  const cols=digitProfile(formatted),sc=formatted.length>=7?4:5;
- const dcv=document.createElement('canvas');dcv.className='finalNumCanvas';
- drawChunky(dcv,formatted,{scale:sc,gap:1,outline:cfg.out,shadow:cfg.sh,depth:3,top:cfg.top,mid:cfg.mid,bot:cfg.bot});
+ const dimg=document.createElement('img');dimg.className='finalNumCanvas';dimg.alt=formatted;
+ setChunkyImg(dimg,formatted,{scale:sc,gap:1,outline:cfg.out,shadow:cfg.sh,depth:3,top:cfg.top,mid:cfg.mid,bot:cfg.bot});
  if(cfg.flame>0){
   const cw=max(56,cols.length+26),ch=34;
-  const cv=document.createElement('canvas');cv.className='finalFlameCanvas';cv.width=cw;cv.height=ch;
-  cv.style.width=cw*sc+'px';cv.style.height=ch*sc+'px';cv.setAttribute('aria-hidden','true');
-  const fcv=document.createElement('canvas');fcv.className='finalFrontCanvas';fcv.width=cw;fcv.height=ch;
-  fcv.style.width=cw*sc+'px';fcv.style.height=ch*sc+'px';fcv.setAttribute('aria-hidden','true');
-  numWrap.append(cv,dcv,fcv);
-  flame={cv,fcv,ctx:cv.getContext('2d'),fctx:fcv.getContext('2d'),w:cw,h:ch,pal:cfg.pal,cols,sparks:[],target:cfg.flame,cur:cfg.flame*.75,last:performance.now()};
+  poolFinalFlame.width=cw;poolFinalFlame.height=ch;
+  poolFinalFlame.style.width=cw*sc+'px';poolFinalFlame.style.height=ch*sc+'px';
+  numWrap.append(poolFinalFlame,dimg);
+  flame={cv:poolFinalFlame,fcv:null,ctx:poolFinalFlame.getContext('2d'),fctx:null,w:cw,h:ch,pal:cfg.pal,cols,sparks:[],target:cfg.flame,cur:cfg.flame*.75,last:performance.now()};
   if(tier>=2){sound(390+tier*35,.18,.18,.23,0,'noise');sound(147+tier*12,.31,.09,.28)}
  }else{
-  numWrap.append(dcv);
+  numWrap.append(dimg);
  }
  const pill=document.createElement('span');pill.className='finalTierPill';pill.textContent=SPELLS[tier]||'伤害';
  pill.style.background=cfg.pBg;pill.style.borderColor=cfg.pBd;pill.style.color=cfg.pFg;
@@ -422,10 +434,11 @@ function showHitFeedback(total,tier){
  const fb=$('feedback'),cfg=FINAL_TIERS[tier]||FINAL_TIERS[0];
  fb.dataset.power=tier;
  fb.style.setProperty('--glow',cfg.pBd);
- const cv=document.createElement('canvas');cv.className='hitNumCanvas';
+ const img=document.createElement('img');img.className='hitNumCanvas';
  const text='-'+round(total).toLocaleString('en-US');
- drawChunky(cv,text,{scale:text.length>=7?4:5,gap:1,outline:cfg.out,shadow:cfg.sh,depth:3,top:cfg.top,mid:cfg.mid,bot:cfg.bot});
- fb.append(cv);
+ img.alt=text;
+ setChunkyImg(img,text,{scale:text.length>=7?4:5,gap:1,outline:cfg.out,shadow:cfg.sh,depth:3,top:cfg.top,mid:cfg.mid,bot:cfg.bot});
+ fb.append(img);
  fb.animate([{opacity:0,transform:'translateX(-50%) scale(1.75) translateY(8px)'},{opacity:1,transform:'translateX(-50%) scale(.92) translateY(-4px)',offset:.24},{opacity:1,transform:'translateX(-50%) scale(1.05) translateY(0)',offset:.56},{opacity:1,transform:'translateX(-50%) scale(1) translateY(0)'}],{duration:420,easing:'ease-out',fill:'forwards'});
 }
 async function prepareSkill(tier){
