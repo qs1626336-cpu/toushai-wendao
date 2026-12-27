@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>投骰问道 · 山门夜战 · 无尽试炼 v13</title><link rel="icon" href="{{png:dice/金-5}}">
+<title>投骰问道 · 山门夜战 · 无尽试炼 v14</title><link rel="icon" href="{{png:dice/金-5}}">
 <style>/*@CSS*/</style></head>
 <body>
 <div id="turn"><i></i>请将设备旋转至横屏<small>投骰问道 · 横屏后继续游戏</small></div>
@@ -44,7 +44,7 @@
 <div class="hp heroHp"><div><strong>道士</strong><b id="health"></b></div><div id="bars"></div></div>
 <div class="hp foeHp"><div><strong id="foe"></strong><b><span id="ehp"></span><small id="maxhp"></small></b></div><div class="track"><div id="enemyBar"></div></div></div>
 <button id="settingsBtn" aria-label="设置菜单" title="设置（音乐 / 音效 / 重开）"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6 1h4v2h1v1h2V3h2v4h-2v2h2v4h-2v-1h-2v1h-1v2H6v-2H5v-1H3v1H1V9h2V7H1V3h2v1h2V3h1V1zm0 5v4h4V6H6z"/></svg></button>
-<div id="castLabel" hidden><span id="spellName"></span></div>
+<div id="castLabel" hidden><span id="spellName"></span><em class="castStill" id="spellStill" hidden></em></div>
 <div id="feedback" role="status"></div>
 </section>
 <section id="table">
@@ -59,8 +59,8 @@
  <div class="reserveTail"><button id="wash" hidden>全部重洗 <i class="coin"></i> 2</button></div>
 </div>
 </div>
-<div class="tray"><div id="circle"><img id="cup" alt="" hidden src="{{png:cup}}"><canvas id="array" width="69" height="69" aria-hidden="true"></canvas>
-<button class="solid circleBtn" id="seed"><span>投存骰</span><small>3 颗</small></button><button class="circleBtn" id="reroll" hidden><span>重摇</span><small id="rerollLeft"></small></button><div id="fresh" aria-label="本轮新摇出的五颗骰子"></div><button class="solid circleBtn" id="wheel"><span>摇 5 骰</span></button><div id="trayLabel">摇骰区<small id="available"></small></div></div><div id="note"></div></div>
+<div class="tray"><div id="circle"><img id="cup" alt="" hidden src="{{png:cup}}"><canvas id="array" width="139" height="139" aria-hidden="true"></canvas><canvas id="arrayGlow" width="139" height="139" aria-hidden="true"></canvas>
+<button class="solid circleBtn" id="seed"><span>投骰</span></button><button class="circleBtn" id="reroll" hidden><span>重摇</span><small id="rerollLeft" hidden></small></button><div id="fresh" aria-label="本轮新摇出的五颗骰子"></div><button class="solid circleBtn" id="wheel"><span>投骰</span></button><div id="trayLabel">摇骰区<small id="available"></small></div></div><div id="note"></div></div>
 </section><section id="inspector" hidden></section></div>
 <section id="cover" aria-label="投骰问道 · 无尽试炼">
  <canvas width="992" height="546" id="night" aria-hidden="true"></canvas>
@@ -70,7 +70,7 @@
  <div id="elements" aria-hidden="true"></div>
  <button id="start"><b>开始试炼</b></button>
  <button id="how">玩法说明</button>
- <span class="edition">山门夜战　v13</span>
+ <span class="edition">山门夜战　v14</span>
 </section>
 <div id="toast"  hidden role="status"></div><div id="overlay" hidden><div id="dialog" role="dialog" aria-modal="true" aria-labelledby="title"><header><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></header><nav id="tabs"></nav><div id="content" tabindex="0"></div><div id="actions"></div></div></div>
 </main></div>

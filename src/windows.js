@@ -1,16 +1,30 @@
 let stock=[],offers=[],papers=[],healedInShop=false,shopRerolls=0;
 const SHOP_REROLL_BASE=4,SHOP_REROLL_STEP=2;
 const shopRerollCost=()=>SHOP_REROLL_BASE+shopRerolls*SHOP_REROLL_STEP;
+const TUT_KEY='toushai_tut_v1';
+function hasSeenTutorial(){try{return localStorage.getItem(TUT_KEY)==='1'}catch{return false}}
+function markTutorialSeen(){try{localStorage.setItem(TUT_KEY,'1')}catch{}}
 function closeDialog(){
  if(!modal||['result','offer','shop'].includes(modal))return;
+ if(modal==='tutorial'){
+  const cb=tutDone;tutDone=null;markTutorialSeen();dismiss();if(cb)cb();return
+ }
  if(['replace','pickEl','shopInfo','shopPool'].includes(modal)){shop();return}
  if(isEnd())result();else dismiss()
 }
 function newRun(){
- $('cover').hidden=true;run=freshRun();enter(0,true)
+ $('cover').hidden=true;run=freshRun();
+ if(!hasSeenTutorial()){
+  resetLevel(0);
+  openTutorial(()=>enter(0,true));
+ }else{
+  enter(0,true);
+ }
 }
 function enter(index,select=false){
+ const prevIdx=s?s.index:-1;
  cancelDrag();dismiss();resetLevel(index);
+ if(!select&&index>0&&prevIdx>=0&&stageAt(index).sceneId!==stageAt(prevIdx).sceneId)showArenaTransition(index);
  if(select){offers=charmChoices(run.charms);offer()}else begin()
 }
 function begin(){
@@ -647,13 +661,89 @@ function openResetConfirm(){
  txt('content','将返回第一局，清空所有符箓、法器、灵骰、悟道卷和购买点。');
  button('actions','继续游戏',dismiss).focus({preventScroll:true});button('actions','返回封面',showCover);button('actions','重新开局',newRun,'primary')
 }
+let tutDone=null;
+function openTutorial(onDone=null,step=0){
+ tutDone=onDone;
+ const die=(el,n,mark='')=>'<span class="miniDie'+(mark?' markedDie':'')+'"'+(mark?' data-mark="'+mark+'"':'')+'><img src="'+ART.dices[el+'-'+n]+'" alt="'+el+n+'"></span>';
+ const steps=[
+  {
+   title:'① 摇骰凑牌 · 八选五出手',
+   visual:
+    '<div class="tutFlow">'+
+     '<div class="tutBox"><span class="tutBadge">步骤 1</span><div class="tutGoldBtn">投骰</div><small>先投 3 颗存骰<br>再摇 5 颗新骰</small></div>'+
+     '<span class="tutArrow">→</span>'+
+     '<div class="tutBox"><span class="tutBadge">步骤 2</span><div class="tutDiceGroup">'+die('金',6)+die('金',6)+die('土',6)+die('火',5)+die('水',5)+'</div><small>从 8 颗里点选 5 颗<br>凑牌自动出手</small></div>'+
+     '<span class="tutArrow">→</span>'+
+     '<div class="tutBox"><span class="tutBadge">留存机制</span><div class="tutDiceGroup">'+die('木',4)+die('水',3)+die('土',2)+'</div><small>未选的 3 颗新骰<br>自动留作下轮存骰</small></div>'+
+    '</div>',
+   points:[
+    '开局先点盘中金钮<b>「投骰」</b>掷出 3 颗存骰，再点一次摇出 5 颗新骰；存骰与新骰可自由混选凑满 5 颗出手。',
+    '手气不佳时可点盘中<b>「重摇」</b>免费刷新未选新骰，或花 2 购买点点击<b>「全部重洗」</b>换一轮。'
+   ]
+  },
+  {
+   title:'② 点数 × 倍率 · 双牌型叠爆',
+   visual:
+    '<div class="tutFlow">'+
+     '<div class="tutBox"><span class="tutBadge">点数 + 五行双成型</span><div class="tutDiceGroup">'+die('火',2)+die('火',3)+die('火',4)+die('火',5)+die('火',6)+'</div><small>顺子 + 五同色 + 复合加倍</small></div>'+
+     '<span class="tutArrow">→</span>'+
+     '<div class="tutBox tutMath"><div class="tutScorePair"><b class="tGold">156</b><em>×</em><b class="tRed">15</b></div><div class="tutEquals">= <b class="tIce">2,340</b> <span class="tutSpell">太虚止时</span></div><small>分越高火焰越旺 · 1800 起触发三档时停大招</small></div>'+
+    '</div>',
+   points:[
+    '<b>最终伤害 = 基础点数 × 总倍率</b>；点数牌型与五行牌型同时生效，两者皆成触发<b>复合倍率加成</b>！',
+    '摇出三同、四同、五同或五行齐全时，还会直接飘落并奖励<b>购买点</b>。'
+   ]
+  },
+  {
+   title:'③ 符箓、黑市与灵骰构筑',
+   visual:
+    '<div class="tutFlow">'+
+     '<div class="tutBox"><span class="tutBadge">符箓（最多 3 张）</span><div class="tutIcons">'+pict('seal',0)+pict('seal',9)+pict('seal',15)+'</div><small>叠加点数、倍率<br>或独立 ×1.5 / ×2</small></div>'+
+     '<div class="tutBox"><span class="tutBadge">悟道卷</span><div class="tutIcons">'+pict('scroll',0)+pict('scroll',3)+'</div><small>永久升级牌型<br>不占槽位</small></div>'+
+     '<div class="tutBox"><span class="tutBadge">法器二选一</span><div class="tutIcons">'+pict('gem',1)+'<span class="tutArrow sm">→</span>'+die('金',6,'仙')+'</div><small>装备每局施法 1 次<br>或炼化为永久灵骰</small></div>'+
+    '</div>',
+   points:[
+    '开局免费三选一获赠符箓；每 <b>3 局</b> 开启黑市，旧符与法器随时可 <b>50% 半价出售或折抵换新</b>。',
+    '黑市点击任意卡片可看大字详情与骰面演示，残血时别忘了买<b>回春丹</b>回血。'
+   ]
+  },
+  {
+   title:'④ 五回合驱邪 · 八重秘境问道',
+   visual:
+    '<div class="tutFlow">'+
+     '<div class="tutBox"><span class="tutBadge">道士血量 = 出手次数</span><div class="tutHp"><i></i><i></i><i></i><i></i><i></i></div><small>每局最多出手 5 次<br>未击杀遭反击 −1 血</small></div>'+
+     '<span class="tutArrow">→</span>'+
+     '<div class="tutBox"><span class="tutBadge">八重秘境 · 40 关</span><div class="tutPips"><b></b><b></b><b></b><b></b><b class="boss"></b></div><small>每 5 局镇压鬼王换境<br>破 40 关可战无尽模式</small></div>'+
+    '</div>',
+   points:[
+    '过关自动回复 2 格血并获得购买点；余血越多奖励越高，击杀鬼王还有额外悬赏。',
+    '随时可点左下角<b>「牌型规则」</b>查分值表，或在右上角<b>设置 ⚙</b> 重温本教程。'
+   ]
+  }
+ ];
+ const cur=steps[step];
+ openDialog('tutorial','新手问道指南 · '+(step+1)+' / '+steps.length,true);
+ $('content').innerHTML=
+  '<div class="tutCard">'+
+   '<h3 class="tutHead">'+cur.title+'</h3>'+
+   cur.visual+
+   '<ul class="tutPoints">'+cur.points.map(p=>'<li>'+p+'</li>').join('')+'</ul>'+
+   '<div class="tutDots">'+steps.map((_,i)=>'<i class="'+(i===step?'on':'')+'"></i>').join('')+'</div>'+
+  '</div>';
+ const finish=()=>{const cb=tutDone;tutDone=null;markTutorialSeen();dismiss();if(cb)cb()};
+ const skipBtn=button('actions','跳过教程',finish,'tutSkip');skipBtn.id='tutSkip';
+ if(step>0)button('actions','上一步',()=>openTutorial(onDone,step-1));
+ if(step<steps.length-1)button('actions','下一步',()=>openTutorial(onDone,step+1),'primary').focus({preventScroll:true});
+ else button('actions',onDone?'开始问道':'我知道了',finish,'primary').focus({preventScroll:true});
+}
 function openSettings(){
  if(busy||modal||dragging)return;
  openDialog('settings','设置',true);
  $('content').innerHTML=
   '<div class="settingsList">'+
    '<div class="settingRow"><div><b>背景音乐</b><small>山门夜战古风配乐</small></div><button id="setMusic" type="button"></button></div>'+
-   '<div class="settingRow"><div><b>战斗音效</b><small>摇骰、剑诀与怪物反击音效</small></div><button id="setSound" type="button"></button></div>'+
+   '<div class="settingRow"><div><b>战斗音效</b><small>摇骰、剑诀、燃火与怪物反击音效</small></div><button id="setSound" type="button"></button></div>'+
+   '<div class="settingRow"><div><b>新手问道指南</b><small>图文速览摇骰、双牌型算分与黑市构筑</small></div><button id="setTut" type="button">查看教程</button></div>'+
   '</div>'+
   '<div class="settingsDanger">'+
    '<button id="setCover" type="button">返回封面</button>'+
@@ -661,6 +751,7 @@ function openSettings(){
   '</div>';
  $('setMusic').onclick=toggleMusic;
  $('setSound').onclick=toggleSound;
+ $('setTut').onclick=()=>openTutorial(null,0);
  $('setCover').onclick=showCover;
  $('setReset').onclick=openResetConfirm;
  mix();

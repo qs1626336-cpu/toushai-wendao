@@ -16,6 +16,7 @@ const {chromium}=require('playwright');
   const id=x=>'[data-die="'+x+'"]';
   await p.waitForTimeout(300);await shot('mobile-title');await click('#titleMusic');await click('#how');await click('#close');
   await click('#start');
+  await p.waitForSelector('#overlay[data-type="tutorial"]');await click('#tutSkip');
   await shot('mobile-offer');await click('.pickCard');
   await click('#settingsBtn');assert.equal(await p.getAttribute('#setMusic','aria-pressed'),'false');
   await click('#setSound');assert.equal(await p.getAttribute('#setSound','aria-pressed'),'false');

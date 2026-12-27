@@ -1,7 +1,295 @@
 // 帧时间与战斗时间分开。止时期间只有法阵和飞剑受帧时间驱动。
-let proc=null,still=null,flame=null,pausedMs=0;
+let proc=null,still=null,flame=null,slabFlame=null,pausedMs=0;
 const clamp01=v=>max(0,min(1,v));
 const castPalette=['#ffd45b','#5cf3c6','#ff823d','#c98cff','#80edff','#ffe170','#f7a3ff'];
+// 全新 7×9 厚重粗体像素数字字模（用于双焰算分厚板与 7 档结算大数字）
+const CHUNKY_FONT={
+ '0':['.11111.','1111111','11...11','11..111','11.1.11','111..11','11...11','1111111','.11111.'],
+ '1':['..111..','.1111..','11111..','..111..','..111..','..111..','..111..','1111111','1111111'],
+ '2':['.11111.','1111111','11...11','....111','..1111.','.1111..','111....','1111111','1111111'],
+ '3':['.11111.','1111111','.....11','..1111.','..1111.','.....11','11...11','1111111','.11111.'],
+ '4':['...111.','..1111.','.11.11.','11..11.','1111111','1111111','....11.','....11.','....11.'],
+ '5':['1111111','1111111','11.....','111111.','1111111','.....11','11...11','1111111','.11111.'],
+ '6':['.11111.','1111111','11.....','111111.','1111111','11...11','11...11','1111111','.11111.'],
+ '7':['1111111','1111111','11...11','....11.','...111.','..111..','..111..','..111..','..111..'],
+ '8':['.11111.','1111111','11...11','.11111.','.11111.','11...11','11...11','1111111','.11111.'],
+ '9':['.11111.','1111111','11...11','1111111','.111111','.....11','11...11','1111111','.11111.'],
+ '.':['...','...','...','...','...','...','...','11.','11.'],
+ ',':['...','...','...','...','...','...','.11','.11','11.'],
+ '+':['.....','..1..','..1..','11111','..1..','..1..','.....','.....','.....'],
+ '-':['.....','.....','.....','11111','11111','.....','.....','.....','.....'],
+ '−':['.....','.....','.....','11111','11111','.....','.....','.....','.....'],
+ '×':['.......','11...11','111.111','.11111.','..111..','.11111.','111.111','11...11','.......'],
+ 'X':['11...11','111.111','.11111.','..111..','..111..','.11111.','111.111','11...11','11...11']
+};
+function drawChunky(cv,text,opts){
+ const scale=opts.scale||4,gap=opts.gap??1,outline=opts.outline||'#2b1708',shadow=opts.shadow||outline,depth=opts.depth??2;
+ const topCol=opts.top||'#fffdf5',midCol=opts.mid||'#fbf2da',botCol=opts.bot||'#e8d4a2';
+ const chars=[...String(text)].filter(c=>CHUNKY_FONT[c]);
+ let totalW=0;chars.forEach((c,i)=>{totalW+=CHUNKY_FONT[c][0].length+(i<chars.length-1?gap:0)});
+ const pad=2,gw=max(6,totalW+pad*2),gh=9+pad*2+depth;
+ if(cv.width!==gw*scale||cv.height!==gh*scale){cv.width=gw*scale;cv.height=gh*scale}
+ cv.style.width=gw*scale+'px';cv.style.height=gh*scale+'px';
+ const ctx=cv.getContext('2d');ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,cv.width,cv.height);
+ const put=(dx,dy,col)=>{
+  ctx.fillStyle=col;let ox=pad;
+  for(const c of chars){
+   const rows=CHUNKY_FONT[c];
+   for(let y=0;y<rows.length;y++)for(let x=0;x<rows[y].length;x++)if(rows[y][x]==='1')ctx.fillRect((ox+x+dx)*scale,(pad+y+dy)*scale,scale,scale);
+   ox+=rows[0].length+gap;
+  }
+ };
+ for(let d=depth;d>=1;d--){put(0,d+1,shadow);put(1,d,shadow);put(-1,d,shadow)}
+ for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]])put(dx,dy,outline);
+ let ox=pad;
+ for(const c of chars){
+  const rows=CHUNKY_FONT[c];
+  for(let y=0;y<rows.length;y++){
+   ctx.fillStyle=y<=1?topCol:y<=5?midCol:botCol;
+   for(let x=0;x<rows[y].length;x++)if(rows[y][x]==='1')ctx.fillRect((ox+x)*scale,(pad+y)*scale,scale,scale);
+  }
+  ox+=rows[0].length+gap;
+ }
+}
+// 方案一（赭黄古金 × 绛砂灰红）数字直燃双焰色板 & 7 档鲜艳结算大数字色板
+const SLAB_PAL={
+ chips:['#8f5416','#d99932','#f7da7c','#fffbe6'],
+ mult:['#7a1c1a','#cc4838','#f09654','#fff5dc']
+};
+const FINAL_TIERS=[
+ {flame:0,   pal:['#7d521e','#c9933c','#ebd07c','#fbf2d4'],top:'#fffbe0',mid:'#ffe078',bot:'#d48d28',out:'#3b1f08',sh:'#592d0c',pBg:'#2e1f0e',pBd:'#e3ac4b',pFg:'#fff0b8'},
+ {flame:.32, pal:['#0c6e51','#22cc8a','#82ffd0','#effff8'],top:'#f2fff9',mid:'#6bf5ba',bot:'#15ad77',out:'#073626',sh:'#0d573d',pBg:'#0c3327',pBd:'#4ef0a8',pFg:'#c9ffea'},
+ {flame:.54, pal:['#a61812','#ff4726','#ffa62b','#fffce0'],top:'#fffbe0',mid:'#ffc645',bot:'#f54c22',out:'#400b0a',sh:'#731610',pBg:'#42130d',pBd:'#ff7b3d',pFg:'#ffe8a8'},
+ {flame:.70, pal:['#4a1299','#9d38ff','#df9cff','#ffffff'],top:'#ffffff',mid:'#e0a6ff',bot:'#953dff',out:'#25084d',sh:'#431185',pBg:'#290d4d',pBd:'#c46bff',pFg:'#f0d6ff'},
+ {flame:.84, pal:['#0f4cb8','#1fa4ff','#7ef4ff','#ffffff'],top:'#ffffff',mid:'#9ef4ff',bot:'#249cff',out:'#07214d',sh:'#0d3b85',pBg:'#0a294d',pBd:'#4ce0ff',pFg:'#d6fbff'},
+ {flame:.93, pal:['#b84b06','#ff9e14','#ffee66','#ffffff'],top:'#ffffff',mid:'#fff066',bot:'#ff9614',out:'#4a2104',sh:'#7d3806',pBg:'#422408',pBd:'#ffd942',pFg:'#fff8c4'},
+ {flame:1.0, pal:['#7a139e','#e836db','#ff9cf0','#fffbe8'],top:'#fffce8',mid:'#ffd452',bot:'#eb3ec0',out:'#3b0747',sh:'#6b1080',pBg:'#380b4a',pBd:'#ff7be8',pFg:'#fff4bd'}
+];
+// 计算数字像素轮廓（供火焰直接从每个数字笔画顶缘升腾，不依赖底板）
+function digitProfile(text){
+ const chars=[...String(text)].filter(c=>CHUNKY_FONT[c]);
+ const cols=[];
+ chars.forEach((c,ci)=>{
+  const rows=CHUNKY_FONT[c],w=rows[0].length;
+  for(let x=0;x<w;x++){
+   let top=-1,bot=-1;
+   for(let y=0;y<rows.length;y++)if(rows[y][x]==='1'){if(top<0)top=y;bot=y}
+   cols.push(top>=0?{top,bot}:null);
+  }
+  if(ci<chars.length-1)cols.push(null);
+ });
+ return cols;
+}
+function stepDigitFlame(state,t,dt){
+ state.cur+=(state.target-state.cur)*min(1,dt*8);
+ const I=state.cur,ctx=state.ctx,W=state.w,H=state.h,fctx=state.fctx;
+ ctx.clearRect(0,0,W,H);
+ if(fctx)fctx.clearRect(0,0,state.fw,state.fh);
+ if(I<.03||!state.cols.length)return;
+ const cols=state.cols,pal=state.pal,nCols=cols.length;
+ const alignRight=state.align==='right';
+ // 像素画布与数字对齐：数字本体位于画布底部偏上（y: H-14 .. H-5），火焰从每个数字笔画顶部直接蹿起
+ const startX=alignRight?max(2,W-8-nCols):8;
+ const digitTopBase=H-13;
+ const maxRise=round(5+I*(H-14));
+ for(let i=0;i<nCols;i++){
+  const seg=cols[i];
+  // 笔画间 1px 缝隙在高烈度时允许低火桥接，但保持每个数字独立火峰轮廓
+  const leftSeg=cols[i-1],rightSeg=cols[i+1];
+  const active=seg||(I>.35&&leftSeg&&rightSeg);
+  if(!active)continue;
+  const x=startX+i;if(x<1||x>=W-1)continue;
+  const topOff=seg?seg.top:min(leftSeg.top,rightSeg.top)+1;
+  const baseY=digitTopBase+topOff+1;
+  const nx=(i/max(1,nCols-1))*2-1;
+  const tongue=.66+.24*sin(x*.42+t*6.2)+.18*sin(x*.85-t*11.4)+.12*cos(x*1.25+t*15);
+  const colH=max(2,round(maxRise*(seg?1:.55)*tongue));
+  for(let dy=0;dy<colH;dy++){
+   const y=baseY-dy;if(y<0||y>=H)continue;
+   const frac=dy/max(1,colH);
+   const n=sin(x*.45+t*6.8)*.42+sin(x*.82-t*10.2+y*.3)*.33+cos(x*.25+y*.48-t*13)*.25;
+   if(frac>.64&&n<(frac-.64)*2.1)continue;
+   const hv=(1-frac)*1.2+n*.24+(I-.35)*.28-abs(nx)*.1;
+   ctx.fillStyle=hv>.92&&I>.36?pal[3]:hv>.62?pal[2]:hv>.32?pal[1]:pal[0];
+   ctx.fillRect(x,y,1,1);
+  }
+  // 数字笔画底部两侧微微泛火光晕（高烈度时让数字像真的在燃烧）
+  if(seg&&I>.48){
+   ctx.fillStyle=pal[0];
+   ctx.fillRect(x,min(H-2,digitTopBase+seg.bot+2),1,1);
+  }
+ }
+ // 直接从数字顶部冒出的像素火星
+ if(!reducedMotion()&&Math.random()<I*.62&&state.sparks.length<18){
+  const ri=floor(Math.random()*nCols);
+  if(cols[ri]){
+   state.sparks.push({x:startX+ri,y:digitTopBase+cols[ri].top-1-Math.random()*maxRise*.35,vx:(Math.random()-.5)*12,vy:-(15+Math.random()*(20+I*24)),life:.3+Math.random()*.36,age:0,big:Math.random()<I*.4});
+  }
+ }
+ for(let i=state.sparks.length-1;i>=0;i--){
+  const sp=state.sparks[i];sp.age+=dt;
+  if(sp.age>=sp.life){state.sparks.splice(i,1);continue}
+  sp.x+=sp.vx*dt+sin(t*12+i)*5*dt;sp.y+=sp.vy*dt;
+  const p=sp.age/sp.life;
+  ctx.fillStyle=p<.35?pal[3]:p<.7?pal[2]:pal[1];
+  const sz=sp.big&&p<.55?2:1;
+  ctx.fillRect(round(sp.x),round(sp.y),sz,sz);
+ }
+ // 前景舔焰：高烈度时少量白热像素火舌轻舔数字上沿
+ if(fctx&&I>.55){
+  const fRise=round((I-.5)*10);
+  for(let i=0;i<nCols;i++){
+   const seg=cols[i];if(!seg)continue;
+   const x=startX+i;if(x<1||x>=state.fw-1)continue;
+   const wave=sin(x*.55-t*12)+cos(x*.95+t*8.5);
+   if(wave<.95)continue;
+   const h=max(1,round(fRise*(wave-.9)));
+   const fy=digitTopBase+seg.top+1;
+   for(let dy=0;dy<h;dy++){fctx.fillStyle=dy<h*.45?pal[3]:pal[2];fctx.fillRect(x,fy-dy,1,1)}
+  }
+ }
+}
+function stepFinalFlame(state,t,dt){
+ state.cur+=(state.target-state.cur)*min(1,dt*8);
+ const I=state.cur,ctx=state.ctx,fctx=state.fctx,W=state.w,H=state.h;
+ ctx.clearRect(0,0,W,H);
+ if(fctx)fctx.clearRect(0,0,W,H);
+ if(I<.03||!state.cols.length)return;
+ const cols=state.cols,pal=state.pal,nCols=cols.length;
+ const startX=round((W-nCols)/2),digitTopBase=H-14,baseLineY=H-3,maxTopRise=round(5+I*16);
+ // 1. 底部紧贴数字的平直剑气火台 + 向两侧锐利延伸的光锋 + 贴底火浪（绝不向下鼓弧挡骰子）
+ const wing=round(7+I*10),barL=max(1,startX-wing),barR=min(W-2,startX+nCols+wing),barW=max(1,barR-barL);
+ for(let x=barL;x<=barR;x++){
+  const nx=((x-barL)/barW)*2-1,inCore=x>=startX-3&&x<=startX+nCols+2,taper=max(0,1-Math.pow(abs(nx),2.4));
+  if(taper<.08)continue;
+  ctx.fillStyle=inCore?pal[3]:taper>.42?pal[2]:pal[1];ctx.fillRect(x,baseLineY,1,1);
+  if(taper>.28){ctx.fillStyle=inCore?pal[2]:pal[0];ctx.fillRect(x,baseLineY+1,1,1)}
+  const waveH=round((inCore?2.5+I*6.5:1+I*3.5)*taper*(.55+.45*sin(x*.46+t*10.5+.8*cos(x*.22-t*6))));
+  for(let dy=1;dy<=waveH;dy++){
+   const y=baseLineY-dy;if(y<0)continue;
+   const f=dy/max(1,waveH);
+   ctx.fillStyle=f<.28?pal[3]:f<.58?pal[2]:f<.84?pal[1]:pal[0];
+   ctx.fillRect(x,y,1,1);
+  }
+ }
+ // 2. 数字本体顶缘向上破框喷涌的直燃高焰
+ for(let i=0;i<nCols;i++){
+  const seg=cols[i],l=cols[i-1],r=cols[i+1];
+  if(!seg&&!(I>.32&&l&&r))continue;
+  const x=startX+i;if(x<1||x>=W-1)continue;
+  const topOff=seg?seg.top:min(l.top,r.top)+1,baseY=digitTopBase+topOff+1;
+  const nx=(i/max(1,nCols-1))*2-1,crown=1.08-abs(nx)*.22;
+  const tongue=.65+.24*sin(x*.38+t*6.8)+.18*sin(x*.78-t*11.8)+.14*cos(x*1.2+t*15.5);
+  const colH=max(2,round(maxTopRise*crown*(seg?1:.6)*tongue));
+  for(let dy=0;dy<colH;dy++){
+   const y=baseY-dy;if(y<0||y>=H)continue;
+   const frac=dy/max(1,colH);
+   const n=sin(x*.44+t*7.4)*.42+sin(x*.82-t*10.8+y*.3)*.33+cos(x*.24+y*.48-t*13.8)*.25;
+   if(frac>.64&&n<(frac-.64)*2.0)continue;
+   const hv=(1-frac)*1.22+n*.24+(I-.3)*.3;
+   ctx.fillStyle=hv>.90&&I>.35?pal[3]:hv>.60?pal[2]:hv>.30?pal[1]:pal[0];
+   ctx.fillRect(x,y,1,1);
+  }
+ }
+ // 3. 飞溅像素火星
+ if(!reducedMotion()&&Math.random()<I*.75&&state.sparks.length<24){
+  const ri=floor(Math.random()*nCols);
+  if(cols[ri])state.sparks.push({x:startX+ri+(Math.random()-.5)*4,y:digitTopBase+cols[ri].top-1-Math.random()*maxTopRise*.45,vx:(Math.random()-.5)*18,vy:-(16+Math.random()*(22+I*22)),life:.3+Math.random()*.36,age:0,big:Math.random()<I*.45});
+ }
+ for(let i=state.sparks.length-1;i>=0;i--){
+  const sp=state.sparks[i];sp.age+=dt;if(sp.age>=sp.life){state.sparks.splice(i,1);continue}
+  sp.x+=sp.vx*dt+sin(t*13+i)*6*dt;sp.y+=sp.vy*dt;
+  const p=sp.age/sp.life,sz=sp.big&&p<.55?2:1;
+  ctx.fillStyle=p<.35?pal[3]:p<.7?pal[2]:pal[1];ctx.fillRect(round(sp.x),round(sp.y),sz,sz);
+ }
+ // 4. 前景白热舔焰 + 高档位（太虚/九天/万剑）十字像素星芒闪光
+ if(fctx&&I>.48){
+  for(let x=startX;x<startX+nCols;x+=2){
+   const w=sin(x*.55-t*13)+cos(x*.9+t*9);
+   if(w>1.15){const fh=round(1+(I-.45)*4);for(let dy=0;dy<fh;dy++){fctx.fillStyle=dy===0?pal[3]:pal[2];fctx.fillRect(x,baseLineY-dy,1,1)}}
+  }
+ }
+ if(fctx&&I>=.7&&!reducedMotion()){
+  const sc=I>=.92?4:2;
+  for(let s=0;s<sc;s++){
+   const phase=(t*2.4+s*1.73)%2.2;if(phase>.75)continue;
+   const arm=phase<.35?round(1+phase*7):round(1+(.75-phase)*6);
+   const sx=startX+round(((s*37+11)%max(6,nCols))),sy=s%2===0?max(3,digitTopBase-2-(s%3)*3):baseLineY-1;
+   fctx.fillStyle=pal[3];fctx.fillRect(sx-arm,sy,arm*2+1,1);fctx.fillRect(sx,sy-arm,1,arm*2+1);
+   if(arm>=2){fctx.fillStyle=pal[2];fctx.fillRect(sx-1,sy-1,1,1);fctx.fillRect(sx+1,sy+1,1,1);fctx.fillRect(sx+1,sy-1,1,1);fctx.fillRect(sx-1,sy+1,1,1)}
+  }
+ }
+}
+function initSlabFlames(chipsBox,multBox,crossCv){
+ clearSlabFlames();
+ const mk=(box,pal,align)=>{
+  const c=box.querySelector('.flameCanvas'),f=box.querySelector('.flameFront');
+  return {cv:c,fcv:f,ctx:c.getContext('2d'),fctx:f.getContext('2d'),w:c.width,h:c.height,fw:f.width,fh:f.height,pal,align,cols:digitProfile('0'),sparks:[],target:0,cur:0};
+ };
+ slabFlame={chips:mk(chipsBox,SLAB_PAL.chips,'right'),mult:mk(multBox,SLAB_PAL.mult,'left'),chipsBox,multBox,crossCv,last:performance.now(),heat:0,soundLvl:0};
+ drawCrossGlyph(crossCv,0);
+}
+function setDigitText(which,text){
+ if(slabFlame&&slabFlame[which])slabFlame[which].cols=digitProfile(text);
+}
+function burstDigitSparks(which,count=5){
+ if(!slabFlame||!slabFlame[which]||reducedMotion())return;
+ const st=slabFlame[which],cols=st.cols,nCols=cols.length;
+ if(!nCols)return;
+ const startX=st.align==='right'?max(2,st.w-8-nCols):8,digitTopBase=st.h-13;
+ for(let k=0;k<count;k++){
+  const ri=floor(Math.random()*nCols),seg=cols[ri];
+  if(!seg)continue;
+  st.sparks.push({x:startX+ri+(Math.random()-.5)*3,y:digitTopBase+seg.top-1,vx:(Math.random()-.5)*24,vy:-(22+Math.random()*32),life:.34+Math.random()*.3,age:0,big:true});
+ }
+}
+function drawCrossGlyph(cv,heat){
+ if(!cv)return;
+ drawChunky(cv,'X',{scale:3,outline:'#290d0c',shadow:'#471614',depth:2,top:heat>.65?'#faf0cf':'#f0c880',mid:'#c76246',bot:'#852924'});
+}
+function setSlabHeat(h,est=0){
+ if(!slabFlame)return;
+ const v=clamp01(h);slabFlame.heat=v;
+ slabFlame.chips.target=v;slabFlame.mult.target=v;
+ const lvl=v>=.85?'3':v>=.5?'2':v>.1?'1':'0';
+ const lvlNum=+lvl;
+ if(lvlNum>slabFlame.soundLvl&&typeof playFlameSfx==='function'){slabFlame.soundLvl=lvlNum;playFlameSfx(lvlNum)}
+ // 从焚天诀 (750) 开始微微抖动，太虚/九天 (1800) 中度震颤，万剑归墟 (4500+) 强烈剧震
+ const shake=reducedMotion()?'0':est>=4500?'3':est>=1800?'2':est>=750?'1':'0';
+ slabFlame.chipsBox.dataset.heat=lvl;slabFlame.multBox.dataset.heat=lvl;
+ slabFlame.chipsBox.dataset.shake=shake;slabFlame.multBox.dataset.shake=shake;
+ drawCrossGlyph(slabFlame.crossCv,v);
+}
+function calcSlabHeat(chips,mult,enemyHP){
+ const est=chips*mult;
+ if(est<350)return 0;
+ const byScore=clamp01(.22+(est-350)/1650*.78);
+ const byKill=enemyHP>0&&est>=enemyHP*.65?(.52+.48*clamp01((est-enemyHP*.65)/(enemyHP*.4))):0;
+ return clamp01(max(byScore,byKill));
+}
+function drawSlabFlames(now){
+ if(!slabFlame)return;
+ const dt=min(.05,max(.004,(now-slabFlame.last)/1000));slabFlame.last=now;
+ const t=reducedMotion()?0:now/1000;
+ stepDigitFlame(slabFlame.chips,t,dt);
+ stepDigitFlame(slabFlame.mult,t,dt);
+}
+function clearSlabFlames(){
+ if(!slabFlame)return;
+ for(const k of ['chips','mult']){
+  const st=slabFlame[k];
+  if(st.cv){st.cv.width=0;st.cv.height=0}
+  if(st.fcv){st.fcv.width=0;st.fcv.height=0}
+ }
+ slabFlame=null;
+}
+function clearFinalFlame(){
+ if(flame){
+  if(flame.cv){flame.cv.width=0;flame.cv.height=0}
+  if(flame.fcv){flame.fcv.width=0;flame.fcv.height=0}
+ }
+ flame=null;
+}
 function ring(x,y,r,color,step=96,stretch=1,a=0){
  for(let i=0;i<step;i++){
   const u=a+i*tau/step,v=u+tau/step;
@@ -78,45 +366,70 @@ function drawProc(now){
  for(let j=0;j<7;j++)sparkle(201+sin(p+j*7.1)*63,84+cos(p+j*7.1)*55,2,col);
  g.restore()
 }
-// 每个火舌由不同相位的几条低分辨率色带组成。按 2~6 档切换赤焰/紫雷/冰蓝/玄金/虚空紫金焰。
-function ignite(banner,tier){
- const cv=document.createElement('canvas');cv.width=156;cv.height=55;cv.setAttribute('aria-hidden','true');
- banner.dataset.power=tier;banner.prepend(cv);flame={ctx:cv.getContext('2d'),tier};
- sound(390+tier*35,.18,.18,.23,0,'noise');sound(147+tier*12,.31,.09,.28)
+// 7 档招式结算大数字（上：5px 破框巨字+上下双燃烈焰与星芒 / 下：居中招式铭牌，留足下方骰子净空）
+function ignite(banner,tier,total){
+ clearFinalFlame();
+ const cfg=FINAL_TIERS[tier]||FINAL_TIERS[0];
+ banner.dataset.power=tier;
+ banner.innerHTML='';
+ const numWrap=document.createElement('b');numWrap.className='finalDigits';
+ const formatted=round(total).toLocaleString('en-US');
+ const cols=digitProfile(formatted),sc=formatted.length>=7?4:5;
+ const dcv=document.createElement('canvas');dcv.className='finalNumCanvas';
+ drawChunky(dcv,formatted,{scale:sc,gap:1,outline:cfg.out,shadow:cfg.sh,depth:3,top:cfg.top,mid:cfg.mid,bot:cfg.bot});
+ if(cfg.flame>0){
+  const cw=max(56,cols.length+26),ch=34;
+  const cv=document.createElement('canvas');cv.className='finalFlameCanvas';cv.width=cw;cv.height=ch;
+  cv.style.width=cw*sc+'px';cv.style.height=ch*sc+'px';cv.setAttribute('aria-hidden','true');
+  const fcv=document.createElement('canvas');fcv.className='finalFrontCanvas';fcv.width=cw;fcv.height=ch;
+  fcv.style.width=cw*sc+'px';fcv.style.height=ch*sc+'px';fcv.setAttribute('aria-hidden','true');
+  numWrap.append(cv,dcv,fcv);
+  flame={cv,fcv,ctx:cv.getContext('2d'),fctx:fcv.getContext('2d'),w:cw,h:ch,pal:cfg.pal,cols,sparks:[],target:cfg.flame,cur:cfg.flame*.75,last:performance.now()};
+  if(tier>=2){sound(390+tier*35,.18,.18,.23,0,'noise');sound(147+tier*12,.31,.09,.28)}
+ }else{
+  numWrap.append(dcv);
+ }
+ const pill=document.createElement('span');pill.className='finalTierPill';pill.textContent=SPELLS[tier]||'伤害';
+ pill.style.background=cfg.pBg;pill.style.borderColor=cfg.pBd;pill.style.color=cfg.pFg;
+ banner.append(numWrap,pill);
 }
-const FLAME_PALETTES={
- 2:['#c12924','#ff521e','#ffae27','#fffb96'],
- 3:['#4d1f99','#8e3eff','#d78cff','#fff5ff'],
- 4:['#403bea','#018bea','#22efff','#f0ffec'],
- 5:['#b86814','#ffab26','#72ffbe','#fffee2'],
- 6:['#6e168f','#e83bff','#ffcf56','#ffffff']
-};
 function drawFlame(now){
- const {ctx:c,tier}=flame,t=(reducedMotion()?0:now/1000);
- const colors=FLAME_PALETTES[tier]||FLAME_PALETTES[2];
- c.clearRect(0,0,156,55);
- for(let x=6;x<150;x++){
-  const shape=Math.pow(max(0,1-((x-78)/71)**2),.65);
-  let y=round(46-6*(1-shape));
-  const boost=tier>=5?4:0;
-  const h=(17+boost+abs(13*cos(x*.206+sin(t*10+x*.06))**5)+6*sin(x*.63-t*11)+6*sin(x*.3+t*19)+3*cos(x*1.27+t*5))*shape;
-  for(let n=0;n<4;n++){
-   const height=round(max(1,h*(1-n*.204)-n*.85));
-   c.fillStyle=colors[n];c.fillRect(x,y-height,1,height)
-  }
- }
- for(let i=0;i<42+(tier>=5?18:0);i++){
-  const q=(t*(.64+i%4*.15)+i*.761)%1;
-  c.fillStyle=colors[i%3+1];c.fillRect(round(11+i*83%133+sin(9*q+i)*4),round(40-40*q),i%2+1,2)
- }
+ if(!flame)return;
+ const dt=min(.05,max(.004,(now-flame.last)/1000));flame.last=now;
+ stepFinalFlame(flame,reducedMotion()?0:now/1000,dt);
 }
+const STILL_TAGS={4:'时停 ①',5:'时停 ②',6:'终极时停 ③'};
 function castLabel(tier){
- const label=$('castLabel');label.hidden=false;label.dataset.power=tier;
- txt('spellName',SPELLS[tier]);label.style.setProperty('--light',castPalette[tier]);
- label.animate([{opacity:0,scale:'.8'},{opacity:1,scale:'1.12',offset:.7},{opacity:1,scale:'1'}],{duration:180,fill:'both'})
+ const label=$('castLabel'),cfg=FINAL_TIERS[tier]||FINAL_TIERS[0];
+ label.hidden=false;label.dataset.power=tier;
+ label.style.setProperty('--light',cfg.pBd);
+ label.style.setProperty('--bg',cfg.pBg);
+ label.style.setProperty('--fg',cfg.top);
+ label.style.setProperty('--mid',cfg.mid);
+ label.style.setProperty('--out',cfg.out);
+ txt('spellName',SPELLS[tier]);
+ const stEl=$('spellStill');
+ if(stEl){stEl.textContent=STILL_TAGS[tier]||'';stEl.hidden=!STILL_TAGS[tier]}
+ label.animate([{opacity:0,transform:'scale(.72)'},{opacity:1,transform:'scale(1.1)',offset:.62},{opacity:1,transform:'scale(1)'}],{duration:220,fill:'both'})
+}
+function clearFeedback(){
+ const fb=$('feedback');if(!fb)return;
+ fb.querySelectorAll('canvas').forEach(c=>{c.width=0;c.height=0});
+ fb.replaceChildren();fb.removeAttribute('data-power');
+}
+function showHitFeedback(total,tier){
+ clearFeedback();
+ const fb=$('feedback'),cfg=FINAL_TIERS[tier]||FINAL_TIERS[0];
+ fb.dataset.power=tier;
+ fb.style.setProperty('--glow',cfg.pBd);
+ const cv=document.createElement('canvas');cv.className='hitNumCanvas';
+ const text='-'+round(total).toLocaleString('en-US');
+ drawChunky(cv,text,{scale:text.length>=7?4:5,gap:1,outline:cfg.out,shadow:cfg.sh,depth:3,top:cfg.top,mid:cfg.mid,bot:cfg.bot});
+ fb.append(cv);
+ fb.animate([{opacity:0,transform:'translateX(-50%) scale(1.75) translateY(8px)'},{opacity:1,transform:'translateX(-50%) scale(.92) translateY(-4px)',offset:.24},{opacity:1,transform:'translateX(-50%) scale(1.05) translateY(0)',offset:.56},{opacity:1,transform:'translateX(-50%) scale(1) translateY(0)'}],{duration:420,easing:'ease-out',fill:'forwards'});
 }
 async function prepareSkill(tier){
- if(tier)castLabel(tier);
+ castLabel(tier);
  // 后三档（4:太虚止时, 5:九天剑域, 6:万剑归墟）全部触发逐级升级的时停！
  if(tier>=4){
   const normal=[1150,1360,1580][tier-4],short=[450,510,560][tier-4];

@@ -53,6 +53,7 @@ const out='test-results';fs.mkdirSync(out,{recursive:true});
    assert.deepEqual(fatal,[]);return amount
   }
   await page.goto(url);await click("#start");
+  if(await page.locator('#tutSkip').isVisible())await click('#tutSkip');
   let last=5,equipped=1,melted=false;
   for(let i=1;i<=10;i++){
    if(i===1){assert.equal(await page.locator('.pickCard').count(),3);await click('.pickCard')}
