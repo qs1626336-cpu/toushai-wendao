@@ -941,7 +941,7 @@ async function shakeCup(mode){
    await new Promise(cb=>requestAnimationFrame(cb))
   }
   await shaking;
-  for(const a of bodies)a.b.style.transform='translate('+a.dx+'px,'+a.dy+'px) scale(.77)';
+  for(const a of bodies)a.b.style.transform='translate3d('+a.dx+'px,'+a.dy+'px,0) scale(.77)';
   circle.dataset.step='uncover';sound(300,.11,.036,.3);row.style.visibility='';txt('note','揭盅');txt('formula','骰子落定后自动归位');
   const lift=play([{transform:'none',opacity:1},{transform:'translate(-5px,-24px) rotate(-5deg) scale(1.04)',offset:.21},{transform:'translate(44px,-219px) rotate(14deg) scale(1.13)',opacity:1,offset:.68},{transform:'translate(120px,-403px) rotate(23deg) scale(1.18)',opacity:0}],420,'ease-in');
   await animateMs(reduced?60:seed?880:755,t=>{
@@ -951,7 +951,7 @@ async function shakeCup(mode){
     const X=a.dx-a.p.x*.48*q*q+sin(a.phase)*17*q;
     const Y=a.dy-a.p.y*.48*q*q+cos(a.phase)*17*q-h;
     const f=round(6*q*q);if(a.cur!==f){a.img.src=a.faces[f];a.cur=f}
-    a.b.style.transform='translate('+X+'px,'+Y+'px) rotate('+(a.angle+a.spin*q*q)+'deg) scale('+(.82+h*.003+(f?.32:0))+')';
+    a.b.style.transform='translate3d('+X+'px,'+Y+'px,0) rotate('+(a.angle+a.spin*q*q)+'deg) scale('+(.82+h*.003+(f?.32:0))+')';
     if(!reduced){
      if(a.bounces===0&&u>=.33){a.bounces=1;dieLandSfx(0)}
      else if(a.bounces===1&&u>=.67){a.bounces=2;dieLandSfx(1)}
@@ -971,7 +971,7 @@ async function shakeCup(mode){
   await animateMs(reduced?50:seed?560:375,t=>{
    for(let i=0;i<bodies.length;i++){
     const a=bodies[i],p=min(1,max(0,(t-i*stagger)/travel)),q=1-p*p*(3-2*p);
-    a.b.style.transform='translate('+a.dx*q+'px,'+(a.dy*q-arc*sin(PI*p))+'px) rotate('+a.angle*q+'deg) scale('+(1-q*.18)+')'
+    a.b.style.transform='translate3d('+a.dx*q+'px,'+(a.dy*q-arc*sin(PI*p))+'px,0) rotate('+a.angle*q+'deg) scale('+(1-q*.18)+')'
    }
   })
  }finally{

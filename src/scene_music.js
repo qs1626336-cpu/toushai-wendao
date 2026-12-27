@@ -248,29 +248,38 @@ function syncSceneMusic(){
 }
 window.sceneMusicInfo=()=>({scene:activeSceneMusic,playing:!!sceneMusicTimer});
 
-// 持续火焰燃烧循环与起火瞬态音效（随火势强弱平滑呼应，静音/切后台/清火立即收声）
-let fireBedSrc=null,fireBedGain=null,fireBedFlt=null,fireCrackleTimer=null,fireTargetHeat=0;
+// 方案 E · 「火舌呼吸」（柔和克制版）：低沉暖焰慢速起伏呼吸 + 稀疏细微火星，贴底不抢戏
+let fireBedSrc=null,fireBedLfo=null,fireBedGain=null,fireBedFlt=null,fireCrackleTimer=null,fireTargetHeat=0;
+function emberPopSfx(delay=0,vol=.016,freq=2200){
+ if(!audioBus||!soundOn||!emberNoiseBuffer||audioBus.state!=='running')return;
+ const a=audioBus,t=a.currentTime+delay;
+ const s=a.createBufferSource();s.buffer=emberNoiseBuffer;
+ const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=3.2;
+ const g=a.createGain();
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.002);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.024);
+ s.connect(bp);bp.connect(g);g.connect(fxBus);s.start(t);s.stop(t+.035);
+}
 function stopFireLoop(immediate=false){
  fireTargetHeat=0;
  if(fireCrackleTimer){clearInterval(fireCrackleTimer);fireCrackleTimer=null}
  if(fireBedGain&&audioBus){
   const t=audioBus.currentTime;
   fireBedGain.gain.cancelScheduledValues(t);
-  fireBedGain.gain.setTargetAtTime(0,t,immediate?.01:.09);
+  fireBedGain.gain.setTargetAtTime(0,t,immediate?.01:.12);
  }
 }
 function ensureFireBed(){
  if(!audioBus||!fireNoiseBuffer||fireBedSrc)return;
  const a=audioBus;
  fireBedSrc=a.createBufferSource();fireBedSrc.buffer=fireNoiseBuffer;fireBedSrc.loop=true;
- fireBedFlt=a.createBiquadFilter();fireBedFlt.type='bandpass';fireBedFlt.frequency.value=480;fireBedFlt.Q.value=.85;
- const hiFlt=a.createBiquadFilter();hiFlt.type='bandpass';hiFlt.frequency.value=1650;hiFlt.Q.value=1.4;
- const hiGain=a.createGain();hiGain.gain.value=.34;
+ fireBedFlt=a.createBiquadFilter();fireBedFlt.type='lowpass';fireBedFlt.frequency.value=230;
+ fireBedLfo=a.createOscillator();fireBedLfo.frequency.value=2.7;
+ const lg=a.createGain();lg.gain.value=75;
+ fireBedLfo.connect(lg);lg.connect(fireBedFlt.frequency);
  fireBedGain=a.createGain();fireBedGain.gain.value=0;
- fireBedSrc.connect(fireBedFlt);fireBedFlt.connect(fireBedGain);
- fireBedSrc.connect(hiFlt);hiFlt.connect(hiGain);hiGain.connect(fireBedGain);
- fireBedGain.connect(fxBus);
- fireBedSrc.start();
+ fireBedSrc.connect(fireBedFlt);fireBedFlt.connect(fireBedGain);fireBedGain.connect(fxBus);
+ fireBedSrc.start();fireBedLfo.start();
 }
 function syncFireLoop(intensity){
  fireTargetHeat=Math.max(0,Math.min(1,intensity||0));
@@ -279,58 +288,45 @@ function syncFireLoop(intensity){
   if(fireBedGain&&audioBus){
    const t=audioBus.currentTime;
    fireBedGain.gain.cancelScheduledValues(t);
-   fireBedGain.gain.setTargetAtTime(0,t,.08);
+   fireBedGain.gain.setTargetAtTime(0,t,.10);
   }
   return;
  }
  ensureFireBed();
  if(!fireBedGain)return;
  const t=audioBus.currentTime;
- const targetVol=.048+fireTargetHeat*.115;
+ // 相比试听页再调轻约 30%，温暖陪衬、绝不盖过骰子滴答与背景乐
+ const targetVol=.026+fireTargetHeat*.044;
  fireBedGain.gain.cancelScheduledValues(t);
- fireBedGain.gain.setTargetAtTime(targetVol,t,.07);
- if(fireBedFlt)fireBedFlt.frequency.setTargetAtTime(380+fireTargetHeat*340,t,.1);
+ fireBedGain.gain.setTargetAtTime(targetVol,t,.14);
+ if(fireBedFlt)fireBedFlt.frequency.setTargetAtTime(205+fireTargetHeat*125,t,.14);
  if(!fireCrackleTimer){
   fireCrackleTimer=setInterval(()=>{
    if(!audioBus||!soundOn||document.hidden||fireTargetHeat<.08||audioBus.state!=='running'){stopFireLoop();return}
-   if(Math.random()<.58+fireTargetHeat*.28){
-    const freq=2200+Math.random()*2400;
-    const vol=(.028+Math.random()*.042)*(.55+fireTargetHeat*.65);
-    sound(freq,.018+Math.random()*.016,vol,1.25,0,'noise');
+   if(Math.random()<.30){
+    emberPopSfx(0,.011+fireTargetHeat*.013,2000+Math.random()*1400);
    }
-  },110);
+  },320);
  }
 }
 function syncFireAudioState(){
  if(!soundOn||document.hidden)stopFireLoop(true);
  else if(fireTargetHeat>=.08)syncFireLoop(fireTargetHeat);
 }
-// 清晰的起火“轰燃”瞬态 + 火星噼啪（初次点亮与火势升档均触发）
+// 方案 E 柔焰起火：温暖低通气流轻推（无刺耳电子音与白噪），音量克制不抢戏
 function playFlameSfx(lvl=1){
- if(!audioBus||!soundOn||audioBus.state!=='running')return;
- const a=audioBus,t=a.currentTime,buf=fireNoiseBuffer||noiseBuffer;
- // 1. 暖厚点火低频轰鸣
- const sub=a.createOscillator(),sg=a.createGain();
- sub.type='triangle';sub.frequency.setValueAtTime(145+lvl*24,t);sub.frequency.exponentialRampToValueAtTime(58,t+.26+lvl*.04);
- sg.gain.setValueAtTime(.0001,t);sg.gain.linearRampToValueAtTime(.14+lvl*.035,t+.025);sg.gain.exponentialRampToValueAtTime(.0001,t+.28+lvl*.04);
- sub.connect(sg);sg.connect(fxBus);sub.start(t);sub.stop(t+.35+lvl*.04);
- // 2. 火焰腾起扫频风声（明显可闻）
- if(buf){
-  const src=a.createBufferSource();src.buffer=buf;
-  const flt=a.createBiquadFilter();flt.type='bandpass';
-  flt.frequency.setValueAtTime(310+lvl*80,t);
-  flt.frequency.exponentialRampToValueAtTime(1080+lvl*280,t+.22);
-  flt.frequency.exponentialRampToValueAtTime(540+lvl*90,t+.38+lvl*.05);
-  flt.Q.value=1.15;
-  const g=a.createGain(),peak=.21+lvl*.05;
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+.04);
-  g.gain.exponentialRampToValueAtTime(.0001,t+.38+lvl*.06);
-  src.connect(flt);flt.connect(g);g.connect(fxBus);src.start(t);src.stop(t+.46+lvl*.06);
- }
- // 3. 清脆爆裂火星声
- const pops=2+Math.min(3,lvl);
- for(let k=0;k<pops;k++){
-  const dt=.025+k*.058+Math.random()*.028;
-  sound(2150+k*560+Math.random()*420,.026,.065+lvl*.015,1.3,dt,'noise');
- }
+ if(!audioBus||!soundOn||!fireNoiseBuffer||audioBus.state!=='running')return;
+ const a=audioBus,t=a.currentTime;
+ const s=a.createBufferSource();s.buffer=fireNoiseBuffer;
+ const lp=a.createBiquadFilter();lp.type='lowpass';
+ lp.frequency.setValueAtTime(140,t);
+ lp.frequency.exponentialRampToValueAtTime(360+lvl*75,t+.18);
+ lp.frequency.exponentialRampToValueAtTime(200,t+.48);
+ const g=a.createGain(),peak=.095+lvl*.022;
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.linearRampToValueAtTime(peak,t+.08);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.50);
+ s.connect(lp);lp.connect(g);g.connect(fxBus);
+ s.start(t,Math.random()*.9);s.stop(t+.54);
+ emberPopSfx(.06,.016+lvl*.005,2050+lvl*240);
 }

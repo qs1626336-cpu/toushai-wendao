@@ -1205,6 +1205,12 @@ aside .tools button:hover{background:var(--iron-rivets),#293842;border-color:#9e
 @keyframes wheelLinePulse{0%,100%{opacity:.22}50%{opacity:.95}}
 #table.guideHold #hold .die.empty{animation:holdRimPulse 1.7s ease-in-out infinite}
 #table.guideHold .reserve strong{color:#ffe9a8}
+/* 存骰归位零拖影修复：取消父槽 isolation 剪裁并关闭飞行期 drop-shadow，启用独立合成层，同时同步玄铁空槽样式 */
+#table.seeding #hold .die{isolation:auto}
+#table.seeding #hold .die:before{inset:0;clip-path:none;background:#141d23;border:2px solid #596c75;box-shadow:inset 0 4px #0c1216,inset 0 -2px #26343d}
+#table.seeding #hold .die .physical{filter:none;will-change:transform;backface-visibility:hidden}
+#circle.inMotion #fresh .die{will-change:transform;backface-visibility:hidden}
+#circle.inMotion #fresh .die .physical{filter:none}
 @keyframes holdRimPulse{0%,100%{border-color:#7d6d48}50%{border-color:#f2cb6d;box-shadow:inset 0 4px #0c1216,0 0 10px #f2c25466}}
 /* 仅覆盖右上 #arena 对战区的黑屏跨境转场 */
 #arenaCurtain{
@@ -3821,7 +3827,7 @@ async function shakeCup(mode){
    await new Promise(cb=>requestAnimationFrame(cb))
   }
   await shaking;
-  for(const a of bodies)a.b.style.transform='translate('+a.dx+'px,'+a.dy+'px) scale(.77)';
+  for(const a of bodies)a.b.style.transform='translate3d('+a.dx+'px,'+a.dy+'px,0) scale(.77)';
   circle.dataset.step='uncover';sound(300,.11,.036,.3);row.style.visibility='';txt('note','揭盅');txt('formula','骰子落定后自动归位');
   const lift=play([{transform:'none',opacity:1},{transform:'translate(-5px,-24px) rotate(-5deg) scale(1.04)',offset:.21},{transform:'translate(44px,-219px) rotate(14deg) scale(1.13)',opacity:1,offset:.68},{transform:'translate(120px,-403px) rotate(23deg) scale(1.18)',opacity:0}],420,'ease-in');
   await animateMs(reduced?60:seed?880:755,t=>{
@@ -3831,7 +3837,7 @@ async function shakeCup(mode){
     const X=a.dx-a.p.x*.48*q*q+sin(a.phase)*17*q;
     const Y=a.dy-a.p.y*.48*q*q+cos(a.phase)*17*q-h;
     const f=round(6*q*q);if(a.cur!==f){a.img.src=a.faces[f];a.cur=f}
-    a.b.style.transform='translate('+X+'px,'+Y+'px) rotate('+(a.angle+a.spin*q*q)+'deg) scale('+(.82+h*.003+(f?.32:0))+')';
+    a.b.style.transform='translate3d('+X+'px,'+Y+'px,0) rotate('+(a.angle+a.spin*q*q)+'deg) scale('+(.82+h*.003+(f?.32:0))+')';
     if(!reduced){
      if(a.bounces===0&&u>=.33){a.bounces=1;dieLandSfx(0)}
      else if(a.bounces===1&&u>=.67){a.bounces=2;dieLandSfx(1)}
@@ -3851,7 +3857,7 @@ async function shakeCup(mode){
   await animateMs(reduced?50:seed?560:375,t=>{
    for(let i=0;i<bodies.length;i++){
     const a=bodies[i],p=min(1,max(0,(t-i*stagger)/travel)),q=1-p*p*(3-2*p);
-    a.b.style.transform='translate('+a.dx*q+'px,'+(a.dy*q-arc*sin(PI*p))+'px) rotate('+a.angle*q+'deg) scale('+(1-q*.18)+')'
+    a.b.style.transform='translate3d('+a.dx*q+'px,'+(a.dy*q-arc*sin(PI*p))+'px,0) rotate('+a.angle*q+'deg) scale('+(1-q*.18)+')'
    }
   })
  }finally{
@@ -3995,7 +4001,7 @@ function fetchClip(id){
  }
  return audioCache[id]
 }
-let soundOn=true,musicOn=true,audioBus,noiseBuffer,fireNoiseBuffer,fxBus,musicBus,duckBus,mountainGain;
+let soundOn=true,musicOn=true,audioBus,noiseBuffer,fireNoiseBuffer,emberNoiseBuffer,fxBus,musicBus,duckBus,mountainGain;
 function mix(){
  for(const [id,on,kind] of [['sound',soundOn,'音效'],['music',musicOn,'音乐'],['titleMusic',musicOn,'音乐'],['titleFx',soundOn,'音效'],['setMusic',musicOn,'音乐'],['setSound',soundOn,'音效']]){
   const el=$(id);if(!el)continue;
@@ -4020,10 +4026,13 @@ function unlockSound(){
    fxBus.connect(a.destination);mountainGain.connect(duckBus);duckBus.connect(musicBus);musicBus.connect(a.destination);
    noiseBuffer=a.createBuffer(1,Math.floor(a.sampleRate*.18),a.sampleRate);
    const x=noiseBuffer.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
-   const fLen=Math.floor(a.sampleRate*1.6);
-   fireNoiseBuffer=a.createBuffer(1,fLen,a.sampleRate);
-   const fx=fireNoiseBuffer.getChannelData(0);let lp=0;
-   for(let i=0;i<fLen;i++){lp=lp*.72+(Math.random()*2-1)*.28;const mod=.78+.22*Math.sin(i/fLen*Math.PI*6);fx[i]=lp*mod*2.2}
+   const sr=a.sampleRate,fLen=Math.floor(sr*2.6);
+   fireNoiseBuffer=a.createBuffer(1,fLen,sr);
+   const fx=fireNoiseBuffer.getChannelData(0);let last=0;
+   for(let i=0;i<fLen;i++){last=(last+.028*(Math.random()*2-1))/1.028;fx[i]=Math.max(-1,Math.min(1,last*3.8))}
+   const fade=Math.floor(sr*.06);for(let i=0;i<fade;i++){const k=i/fade;fx[fLen-fade+i]=fx[fLen-fade+i]*(1-k)+fx[i]*k}
+   emberNoiseBuffer=a.createBuffer(1,Math.floor(sr*.08),sr);
+   const ex=emberNoiseBuffer.getChannelData(0);for(let i=0;i<ex.length;i++)ex[i]=(Math.random()*2-1)*Math.exp(-i/(sr*.008));
    if(typeof initSceneMusicAudio==='function')initSceneMusicAudio();
    mix()
   }
@@ -4313,29 +4322,38 @@ function syncSceneMusic(){
 }
 window.sceneMusicInfo=()=>({scene:activeSceneMusic,playing:!!sceneMusicTimer});
 
-// 持续火焰燃烧循环与起火瞬态音效（随火势强弱平滑呼应，静音/切后台/清火立即收声）
-let fireBedSrc=null,fireBedGain=null,fireBedFlt=null,fireCrackleTimer=null,fireTargetHeat=0;
+// 方案 E · 「火舌呼吸」（柔和克制版）：低沉暖焰慢速起伏呼吸 + 稀疏细微火星，贴底不抢戏
+let fireBedSrc=null,fireBedLfo=null,fireBedGain=null,fireBedFlt=null,fireCrackleTimer=null,fireTargetHeat=0;
+function emberPopSfx(delay=0,vol=.016,freq=2200){
+ if(!audioBus||!soundOn||!emberNoiseBuffer||audioBus.state!=='running')return;
+ const a=audioBus,t=a.currentTime+delay;
+ const s=a.createBufferSource();s.buffer=emberNoiseBuffer;
+ const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=freq;bp.Q.value=3.2;
+ const g=a.createGain();
+ g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(vol,t+.002);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.024);
+ s.connect(bp);bp.connect(g);g.connect(fxBus);s.start(t);s.stop(t+.035);
+}
 function stopFireLoop(immediate=false){
  fireTargetHeat=0;
  if(fireCrackleTimer){clearInterval(fireCrackleTimer);fireCrackleTimer=null}
  if(fireBedGain&&audioBus){
   const t=audioBus.currentTime;
   fireBedGain.gain.cancelScheduledValues(t);
-  fireBedGain.gain.setTargetAtTime(0,t,immediate?.01:.09);
+  fireBedGain.gain.setTargetAtTime(0,t,immediate?.01:.12);
  }
 }
 function ensureFireBed(){
  if(!audioBus||!fireNoiseBuffer||fireBedSrc)return;
  const a=audioBus;
  fireBedSrc=a.createBufferSource();fireBedSrc.buffer=fireNoiseBuffer;fireBedSrc.loop=true;
- fireBedFlt=a.createBiquadFilter();fireBedFlt.type='bandpass';fireBedFlt.frequency.value=480;fireBedFlt.Q.value=.85;
- const hiFlt=a.createBiquadFilter();hiFlt.type='bandpass';hiFlt.frequency.value=1650;hiFlt.Q.value=1.4;
- const hiGain=a.createGain();hiGain.gain.value=.34;
+ fireBedFlt=a.createBiquadFilter();fireBedFlt.type='lowpass';fireBedFlt.frequency.value=230;
+ fireBedLfo=a.createOscillator();fireBedLfo.frequency.value=2.7;
+ const lg=a.createGain();lg.gain.value=75;
+ fireBedLfo.connect(lg);lg.connect(fireBedFlt.frequency);
  fireBedGain=a.createGain();fireBedGain.gain.value=0;
- fireBedSrc.connect(fireBedFlt);fireBedFlt.connect(fireBedGain);
- fireBedSrc.connect(hiFlt);hiFlt.connect(hiGain);hiGain.connect(fireBedGain);
- fireBedGain.connect(fxBus);
- fireBedSrc.start();
+ fireBedSrc.connect(fireBedFlt);fireBedFlt.connect(fireBedGain);fireBedGain.connect(fxBus);
+ fireBedSrc.start();fireBedLfo.start();
 }
 function syncFireLoop(intensity){
  fireTargetHeat=Math.max(0,Math.min(1,intensity||0));
@@ -4344,60 +4362,47 @@ function syncFireLoop(intensity){
   if(fireBedGain&&audioBus){
    const t=audioBus.currentTime;
    fireBedGain.gain.cancelScheduledValues(t);
-   fireBedGain.gain.setTargetAtTime(0,t,.08);
+   fireBedGain.gain.setTargetAtTime(0,t,.10);
   }
   return;
  }
  ensureFireBed();
  if(!fireBedGain)return;
  const t=audioBus.currentTime;
- const targetVol=.048+fireTargetHeat*.115;
+ // 相比试听页再调轻约 30%，温暖陪衬、绝不盖过骰子滴答与背景乐
+ const targetVol=.026+fireTargetHeat*.044;
  fireBedGain.gain.cancelScheduledValues(t);
- fireBedGain.gain.setTargetAtTime(targetVol,t,.07);
- if(fireBedFlt)fireBedFlt.frequency.setTargetAtTime(380+fireTargetHeat*340,t,.1);
+ fireBedGain.gain.setTargetAtTime(targetVol,t,.14);
+ if(fireBedFlt)fireBedFlt.frequency.setTargetAtTime(205+fireTargetHeat*125,t,.14);
  if(!fireCrackleTimer){
   fireCrackleTimer=setInterval(()=>{
    if(!audioBus||!soundOn||document.hidden||fireTargetHeat<.08||audioBus.state!=='running'){stopFireLoop();return}
-   if(Math.random()<.58+fireTargetHeat*.28){
-    const freq=2200+Math.random()*2400;
-    const vol=(.028+Math.random()*.042)*(.55+fireTargetHeat*.65);
-    sound(freq,.018+Math.random()*.016,vol,1.25,0,'noise');
+   if(Math.random()<.30){
+    emberPopSfx(0,.011+fireTargetHeat*.013,2000+Math.random()*1400);
    }
-  },110);
+  },320);
  }
 }
 function syncFireAudioState(){
  if(!soundOn||document.hidden)stopFireLoop(true);
  else if(fireTargetHeat>=.08)syncFireLoop(fireTargetHeat);
 }
-// 清晰的起火“轰燃”瞬态 + 火星噼啪（初次点亮与火势升档均触发）
+// 方案 E 柔焰起火：温暖低通气流轻推（无刺耳电子音与白噪），音量克制不抢戏
 function playFlameSfx(lvl=1){
- if(!audioBus||!soundOn||audioBus.state!=='running')return;
- const a=audioBus,t=a.currentTime,buf=fireNoiseBuffer||noiseBuffer;
- // 1. 暖厚点火低频轰鸣
- const sub=a.createOscillator(),sg=a.createGain();
- sub.type='triangle';sub.frequency.setValueAtTime(145+lvl*24,t);sub.frequency.exponentialRampToValueAtTime(58,t+.26+lvl*.04);
- sg.gain.setValueAtTime(.0001,t);sg.gain.linearRampToValueAtTime(.14+lvl*.035,t+.025);sg.gain.exponentialRampToValueAtTime(.0001,t+.28+lvl*.04);
- sub.connect(sg);sg.connect(fxBus);sub.start(t);sub.stop(t+.35+lvl*.04);
- // 2. 火焰腾起扫频风声（明显可闻）
- if(buf){
-  const src=a.createBufferSource();src.buffer=buf;
-  const flt=a.createBiquadFilter();flt.type='bandpass';
-  flt.frequency.setValueAtTime(310+lvl*80,t);
-  flt.frequency.exponentialRampToValueAtTime(1080+lvl*280,t+.22);
-  flt.frequency.exponentialRampToValueAtTime(540+lvl*90,t+.38+lvl*.05);
-  flt.Q.value=1.15;
-  const g=a.createGain(),peak=.21+lvl*.05;
-  g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+.04);
-  g.gain.exponentialRampToValueAtTime(.0001,t+.38+lvl*.06);
-  src.connect(flt);flt.connect(g);g.connect(fxBus);src.start(t);src.stop(t+.46+lvl*.06);
- }
- // 3. 清脆爆裂火星声
- const pops=2+Math.min(3,lvl);
- for(let k=0;k<pops;k++){
-  const dt=.025+k*.058+Math.random()*.028;
-  sound(2150+k*560+Math.random()*420,.026,.065+lvl*.015,1.3,dt,'noise');
- }
+ if(!audioBus||!soundOn||!fireNoiseBuffer||audioBus.state!=='running')return;
+ const a=audioBus,t=a.currentTime;
+ const s=a.createBufferSource();s.buffer=fireNoiseBuffer;
+ const lp=a.createBiquadFilter();lp.type='lowpass';
+ lp.frequency.setValueAtTime(140,t);
+ lp.frequency.exponentialRampToValueAtTime(360+lvl*75,t+.18);
+ lp.frequency.exponentialRampToValueAtTime(200,t+.48);
+ const g=a.createGain(),peak=.095+lvl*.022;
+ g.gain.setValueAtTime(.0001,t);
+ g.gain.linearRampToValueAtTime(peak,t+.08);
+ g.gain.exponentialRampToValueAtTime(.0001,t+.50);
+ s.connect(lp);lp.connect(g);g.connect(fxBus);
+ s.start(t,Math.random()*.9);s.stop(t+.54);
+ emberPopSfx(.06,.016+lvl*.005,2050+lvl*240);
 }
 
 function sound(freq,len,level,fall=.58,when=0,type='sine'){

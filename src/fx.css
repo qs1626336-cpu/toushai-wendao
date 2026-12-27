@@ -524,6 +524,12 @@ aside .tools button:hover{background:var(--iron-rivets),#293842;border-color:#9e
 @keyframes wheelLinePulse{0%,100%{opacity:.22}50%{opacity:.95}}
 #table.guideHold #hold .die.empty{animation:holdRimPulse 1.7s ease-in-out infinite}
 #table.guideHold .reserve strong{color:#ffe9a8}
+/* 存骰归位零拖影修复：取消父槽 isolation 剪裁并关闭飞行期 drop-shadow，启用独立合成层，同时同步玄铁空槽样式 */
+#table.seeding #hold .die{isolation:auto}
+#table.seeding #hold .die:before{inset:0;clip-path:none;background:#141d23;border:2px solid #596c75;box-shadow:inset 0 4px #0c1216,inset 0 -2px #26343d}
+#table.seeding #hold .die .physical{filter:none;will-change:transform;backface-visibility:hidden}
+#circle.inMotion #fresh .die{will-change:transform;backface-visibility:hidden}
+#circle.inMotion #fresh .die .physical{filter:none}
 @keyframes holdRimPulse{0%,100%{border-color:#7d6d48}50%{border-color:#f2cb6d;box-shadow:inset 0 4px #0c1216,0 0 10px #f2c25466}}
 /* 仅覆盖右上 #arena 对战区的黑屏跨境转场 */
 #arenaCurtain{
