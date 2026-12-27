@@ -851,7 +851,7 @@ aside{padding-top:20px}
 #arena:has(#castLabel:not([hidden])) #round{visibility:hidden}
 #castLabel{position:absolute;top:8px;left:50%;translate:-50% 0;z-index:2;display:flex;align-items:center;justify-content:center;height:64px;background:linear-gradient(90deg,transparent,#061525f2 16% 84%,transparent);border-bottom:3px solid var(--light);padding-inline:32px;gap:18px;filter:drop-shadow(0 3px #061820)}
 #castLabel:before,#castLabel:after{content:'';width:12px;height:12px;rotate:45deg;background:var(--light);box-shadow:0 0 9px var(--light)}
-#arena.frozen #scene{filter:saturate(.84) brightness(1.14)}
+#arena #scene{transform:translateZ(0)}
 #arena.frozen .hp{filter:saturate(.4)}
 .finalDamage canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-69%);width:411px;height:145px;filter:drop-shadow(0 0 14px #ff522d99);pointer-events:none}
 .finalDamage[data-power="3"] canvas{filter:drop-shadow(0 0 15px #b975ffaa)}
@@ -1977,9 +1977,8 @@ function fit(){
  if(ratio>0)$('game').style.setProperty('--fit',ratio);
 }
 new ResizeObserver(fit).observe($('screen'));window.addEventListener('resize',fit);fit();
-// 像素画布。远景每关重绘，风、光、衣摆与战斗动作逐帧绘制。
-const scene=$('scene'),ctx=scene.getContext('2d'),bg=document.createElement('canvas');
-bg.width=500;bg.height=150;
+// 像素画布。采用不透明 GPU 画布直接绘制解码后的秘境底图，零离屏 bg 拷贝与零 getImageData 回读阻塞。
+const scene=$('scene'),ctx=scene.getContext('2d',{alpha:false});
 let g=ctx,seedNum=1,stagePaint=-1,action=null,lanterns=[],embers=[];
 const {sin,cos,PI,floor,round,abs,max,min,sqrt}=Math,tau=PI*2;
 function random(){seedNum=(Math.imul(seedNum,1664525)+1013904223)>>>0;return seedNum/4294967296}
@@ -2038,12 +2037,9 @@ function lamp(x,y){
  rect('#14232a',x-6,y-29,13,11);rect('#ff842e',x-4,y-27,9,9);rect('#ffec92',x-3,y-26,6,7);rect('#6f3826',x,y-26,1,8);
  roof(x,y-28,11,'#15212a','#6a7868');rect('#ba804a',x-1,y-41,3,3);lanterns.push([x,y-22]);
 }
-function landscape(sceneId){
+function drawBackdrop(sceneId){
  const img=sceneImgs[sceneId];
- g=bg.getContext('2d');
- g.imageSmoothingEnabled=false;
  if(img&&img.naturalWidth){
-  g.clearRect(0,0,500,150);
   g.drawImage(img,0,0,500,150);
   stagePaint=sceneId;
  }else{
@@ -2052,7 +2048,6 @@ function landscape(sceneId){
   rect(sky,0,0,500,150);
   stagePaint=-1;
  }
- g=ctx
 }
 // 8 大秘境专属实时动态层：水面波纹、青火灯笼、悬棺幽光、香炉青烟、血月花轿、逆流飞瀑、星裂苍龙、幽冥鬼火与血雾
 function flameTongue(x,y,h,cOut,cMid,cCore,seed,t){
@@ -2076,11 +2071,13 @@ function mistBand(y0,ySpan,speed,count,col,wMin,wMax,h,t){
 function drawSceneLive(id,t,endless){
  const fast=reducedMotion(),tt=fast?0:t;
  if(id===0){
-  // 01 忘川渡口：仅对开阔水面做轻柔波纹（绝不扭曲岸边石灯与乌篷船），乌篷船独立图层随水微幅起伏
-  if(!fast&&stagePaint===0){
+  // 01 忘川渡口：直接从解码后的原图切片做轻柔水波（零离屏 bg 依赖），乌篷船独立图层随水微幅起伏
+  const s0=sceneImgs[0];
+  if(!fast&&s0&&s0.naturalWidth){
+   const sx=s0.naturalWidth/500,sy=s0.naturalHeight/150;
    for(let y=70;y<124;y+=2){
     const dx=round(sin(tt*2.1+y*.52)*.95);
-    if(dx)ctx.drawImage(bg,176,y,212,2,176+dx,y,212,2);
+    if(dx)ctx.drawImage(s0,176*sx,y*sy,212*sx,2*sy,176+dx,y,212,2);
    }
   }
   // 远处巨佛前飘过轻雾
@@ -2315,21 +2312,15 @@ const rigLayer=document.createElement('canvas'),rigSil=document.createElement('c
 rigLayer.width=rigSil.width=116;rigLayer.height=rigSil.height=104;
 let rigG=rigLayer.getContext('2d'),silG=rigSil.getContext('2d');
 function ensureOffscreen(){
- if(bg.width!==500||bg.height!==150){bg.width=500;bg.height=150;stagePaint=-1}
  if(rigLayer.width!==116||rigLayer.height!==104){rigLayer.width=116;rigLayer.height=104;rigG=rigLayer.getContext('2d')}
  if(rigSil.width!==116||rigSil.height!==104){rigSil.width=116;rigSil.height=104;silG=rigSil.getContext('2d')}
 }
 function recoverSurfaces(){
  stagePaint=-1;
- for(const k in rigs){
-  for(const c of rigs[k]){c.width=0;c.height=0}
-  delete rigs[k];
- }
  ensureOffscreen();
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)recoverSurfaces()});
 window.addEventListener('pageshow',recoverSurfaces);
-let bgCheckTick=0;
 function playRig(key,t,x,y,a,hurt,scale){
  ensureOffscreen();
  const p=rigs[key]||makeRig(key);if(!p){
@@ -2747,7 +2738,6 @@ function chunkyData(text,opts){
   ox+=rows[0].length+gap;
  }
  const entry={url:cv.toDataURL(),w:gw*scale,h:gh*scale};
- cv.width=0;cv.height=0;
  if(chunkyCache.size>180)chunkyCache.delete(chunkyCache.keys().next().value);
  chunkyCache.set(key,entry);
  return entry;
@@ -3484,21 +3474,18 @@ function paint(now){
  try{
  if(!$('cover').hidden){paintCover(now);return}
  g=ctx;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=false;
- // 每帧先铺底清屏，彻底杜绝离屏背景偶发丢失时的白球/拖尾叠加花屏
+ // 每帧先铺底清屏并直接绘制预解码秘境底图（零离屏回读、零黑屏闪动）
  ctx.fillStyle='#0f1926';ctx.fillRect(0,0,500,150);
  ensureOffscreen();
- if((++bgCheckTick)%30===0&&stagePaint>=0){
-  try{if(bg.getContext('2d').getImageData(250,8,1,1).data[3]===0)recoverSurfaces()}catch{recoverSurfaces()}
- }
  const stNow=stageAt(s.index),useScene=inspectState?inspectState.sceneId:stNow.sceneId,useEndless=inspectState?inspectState.endless:stNow.endless;
  const foeId=action?.foeId??(inspectState?inspectState.foeId:stNow.foeId),foeCfg=FOE_CFG[foeId]||FOE_CFG[0];
- const t=((still?.start??now)-pausedMs)/1000;if(stagePaint!==useScene)landscape(useScene);
+ const t=((still?.start??now)-pausedMs)/1000;
  let u=action?(now-action.start)/1000:-1;
  const span=(start,d)=>min(1,max(0,(u-start)/d)),pulse=(a,b)=>sin(PI*span(a,b));
  let slash=pulse(.13,.48),hit=pulse(.46,.32),counter=action?.counter?pulse(.82,.48):0,pain=action?.counter?pulse(1.08,.30):0;
  g.save();let shake=reducedMotion()?0:hit*(3+(action?.tier||0))+pain*(foeId===9?5:foeId===4?4:2.4);
  if(shake)g.translate(round(shake*sin(t*99)),round(shake*cos(t*132)));
- g.drawImage(bg,0,0);
+ drawBackdrop(useScene);
  drawSceneLive(useScene,t,useEndless);
  oval('#081325ab',93,134,28,3);
  if(u>=0&&u<.7){

@@ -170,7 +170,7 @@
 #arena:has(#castLabel:not([hidden])) #round{visibility:hidden}
 #castLabel{position:absolute;top:8px;left:50%;translate:-50% 0;z-index:2;display:flex;align-items:center;justify-content:center;height:64px;background:linear-gradient(90deg,transparent,#061525f2 16% 84%,transparent);border-bottom:3px solid var(--light);padding-inline:32px;gap:18px;filter:drop-shadow(0 3px #061820)}
 #castLabel:before,#castLabel:after{content:'';width:12px;height:12px;rotate:45deg;background:var(--light);box-shadow:0 0 9px var(--light)}
-#arena.frozen #scene{filter:saturate(.84) brightness(1.14)}
+#arena #scene{transform:translateZ(0)}
 #arena.frozen .hp{filter:saturate(.4)}
 .finalDamage canvas{position:absolute;left:50%;top:50%;transform:translate(-50%,-69%);width:411px;height:145px;filter:drop-shadow(0 0 14px #ff522d99);pointer-events:none}
 .finalDamage[data-power="3"] canvas{filter:drop-shadow(0 0 15px #b975ffaa)}

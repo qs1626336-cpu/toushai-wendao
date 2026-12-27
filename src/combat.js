@@ -54,7 +54,6 @@ function chunkyData(text,opts){
   ox+=rows[0].length+gap;
  }
  const entry={url:cv.toDataURL(),w:gw*scale,h:gh*scale};
- cv.width=0;cv.height=0;
  if(chunkyCache.size>180)chunkyCache.delete(chunkyCache.keys().next().value);
  chunkyCache.set(key,entry);
  return entry;
