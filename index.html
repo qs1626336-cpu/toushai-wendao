@@ -497,10 +497,13 @@ aside{padding-top:20px}
 #toast{position:absolute;left:57.5%;transform:translateX(-50%);top:276px;z-index:8;background:#0d222bfa;color:#ffdd8b;clip-path:var(--step);border:3px solid #c98544;box-shadow:inset 0 -4px #081820;padding:10px 24px;font-size:23px;white-space:nowrap;pointer-events:none}
 #table.collecting #hold{z-index:6}
 #table.collecting #trayLabel{visibility:hidden}
-.die.altered .physical:after{content:attr(data-mark);position:absolute;top:-6px;right:-5px;background:#583b77;color:#ffe1a9;box-shadow:0 0 0 2px #f5ce81;padding:1px 4px;font-size:15px;font-weight:800;line-height:1.1}
-.die[data-mark="玄"] .physical:after{background:#12594a;color:#c9ffdf;box-shadow:0 0 0 2px #7cf5bc,0 0 8px #4ce8a288}
-.die[data-mark="仙"] .physical:after{background:#8c2818;color:#fff4b5;box-shadow:0 0 0 2px #ffd966,0 0 12px #ff9a3caa}
-.die[data-mark="仙"] .physical{filter:drop-shadow(0 5px #081820) drop-shadow(0 0 6px #ffbb4488)}
+.die.altered .physical:after{content:attr(data-badge);position:absolute;top:-9px;right:-9px;z-index:4;background:#4e2f70;color:#ffe7b5;box-shadow:0 0 0 2px #f5ce81,0 2px 5px #050f18;padding:1px 5px;font:800 13px/1.15 SimHei,"Microsoft YaHei",sans-serif;white-space:nowrap;letter-spacing:0}
+#cast .die.altered .physical:after{left:-8px;right:auto;top:-10px}
+.die[data-mark="术"] .physical{filter:drop-shadow(0 5px #081820) drop-shadow(0 0 5px #b982ff77)}
+.die[data-mark="玄"] .physical:after{background:#115748;color:#d0ffe3;box-shadow:0 0 0 2px #7cf5bc,0 0 9px #4ce8a288}
+.die[data-mark="玄"] .physical{filter:drop-shadow(0 5px #081820) drop-shadow(0 0 6px #57eba888)}
+.die[data-mark="仙"] .physical:after{background:#8c2416;color:#fff4b5;box-shadow:0 0 0 2px #ffd966,0 0 12px #ff9a3caa}
+.die[data-mark="仙"] .physical{filter:drop-shadow(0 5px #081820) drop-shadow(0 0 7px #ffbb44aa)}
 .itemdice.spent{opacity:.68;filter:saturate(.6)}
 .oldCard em{font-style:normal;font-size:18px;font-weight:700;margin-top:auto;padding:5px 12px;border-radius:3px}
 .oldCard .tradeOk{color:#8bf5c5;background:#103a2f;border:1px solid #489c78}
@@ -2973,13 +2976,19 @@ function setDice(id,dice,n){
   b.disabled=!pick||busy||!d;b.dataset.die=d&&!used?d.id:'';b.dataset.source=used?d.id:'';b.dataset.el=d?.el||'';
   b.setAttribute('aria-label',d?(used||target?'退回':'选入')+d.el+d.n+'点':'空位');
   const face=d?d.el+d.n:'',changedFace=face!==b.dataset.face;b.dataset.face=face;
-  const mark=d&&!used?(d.tempMark==='强术'?'术':d.tempMark||d.mark||(d.altered?'术':'')):'';
+  const rawMark=d&&!used?(d.tempMark||d.mark||(d.altered?'术':'')):'';
+  const mark=rawMark==='强术'?'术':rawMark;
+  const badge=rawMark==='仙'?'仙×1.5':rawMark==='玄'?'玄+3':rawMark==='强术'?'术+3':rawMark==='术'?'术+2':'';
   b.dataset.mark=mark;
+  b.dataset.badge=badge;
   b.classList.toggle('altered',!!mark);
+  b.title=rawMark==='仙'?'仙品灵骰：计分时总倍率独立 ×1.5':rawMark==='玄'?'灵品灵骰：计分时 +25 基础点、+3 倍率':rawMark==='强术'?'强术灵印：计分时 +3 倍率':rawMark==='术'?'术品灵骰：计分时 +2 倍率':'';
   if(!d)b.replaceChildren();
   else if(used)b.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17l7 7L27 8"/></svg><small>'+d.el+d.n+'</small>';
   else{
    if(changedFace||prev!==d.id||!b.querySelector(".physical"))b.innerHTML=dieHTML(d);
+   const phys=b.querySelector('.physical');
+   if(phys)phys.dataset.badge=badge;
    if(prev!==d.id){b.animate?.(target?[{opacity:.25,transform:'translateY(16px) scale(.78)'},{opacity:1,transform:'none'}]:[{opacity:.2,transform:'rotate(-24deg) scale(.6)'},{opacity:1,transform:'none'}],{duration:target?150:215})}
   }
   b.onclick=e=>{if(!e.detail&&d&&!busy&&!dragging)selectOne(d.id)};
@@ -3274,6 +3283,7 @@ async function countHand(dice,r,buttons){
    if(mb.addMult)curMult=+(curMult+mb.addMult).toFixed(4);
    if(mb.xMult>1)curMult=+(curMult*mb.xMult).toFixed(4);
    const popText=[mb.addChips?'+'+mb.addChips+'点':'',mb.addMult?'+'+mb.addMult+'倍':'',mb.xMult>1?'×'+fmtMult(mb.xMult):''].filter(Boolean).join(' ');
+   setTag(mb.xMult>1?'仙骰 ×'+fmtMult(mb.xMult):mb.addChips?'玄骰 +'+mb.addChips+'点 +'+mb.addMult+'倍':'术印 +'+mb.addMult+'倍',mb.xMult>1?'xmult':'charm');
    award(b,popText,'mult',seq++,multNum,fmtMult(+curMult.toFixed(2)));
    bounce(multBox,mb.xMult>1?1.3:1.18);
    if(mb.xMult>1)starSpray(multBox,'#ffbf55',16);

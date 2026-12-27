@@ -886,13 +886,19 @@ function setDice(id,dice,n){
   b.disabled=!pick||busy||!d;b.dataset.die=d&&!used?d.id:'';b.dataset.source=used?d.id:'';b.dataset.el=d?.el||'';
   b.setAttribute('aria-label',d?(used||target?'退回':'选入')+d.el+d.n+'点':'空位');
   const face=d?d.el+d.n:'',changedFace=face!==b.dataset.face;b.dataset.face=face;
-  const mark=d&&!used?(d.tempMark==='强术'?'术':d.tempMark||d.mark||(d.altered?'术':'')):'';
+  const rawMark=d&&!used?(d.tempMark||d.mark||(d.altered?'术':'')):'';
+  const mark=rawMark==='强术'?'术':rawMark;
+  const badge=rawMark==='仙'?'仙×1.5':rawMark==='玄'?'玄+3':rawMark==='强术'?'术+3':rawMark==='术'?'术+2':'';
   b.dataset.mark=mark;
+  b.dataset.badge=badge;
   b.classList.toggle('altered',!!mark);
+  b.title=rawMark==='仙'?'仙品灵骰：计分时总倍率独立 ×1.5':rawMark==='玄'?'灵品灵骰：计分时 +25 基础点、+3 倍率':rawMark==='强术'?'强术灵印：计分时 +3 倍率':rawMark==='术'?'术品灵骰：计分时 +2 倍率':'';
   if(!d)b.replaceChildren();
   else if(used)b.innerHTML='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17l7 7L27 8"/></svg><small>'+d.el+d.n+'</small>';
   else{
    if(changedFace||prev!==d.id||!b.querySelector(".physical"))b.innerHTML=dieHTML(d);
+   const phys=b.querySelector('.physical');
+   if(phys)phys.dataset.badge=badge;
    if(prev!==d.id){b.animate?.(target?[{opacity:.25,transform:'translateY(16px) scale(.78)'},{opacity:1,transform:'none'}]:[{opacity:.2,transform:'rotate(-24deg) scale(.6)'},{opacity:1,transform:'none'}],{duration:target?150:215})}
   }
   b.onclick=e=>{if(!e.detail&&d&&!busy&&!dragging)selectOne(d.id)};
@@ -1121,6 +1127,7 @@ async function countHand(dice,r,buttons){
    if(mb.addMult)curMult=+(curMult+mb.addMult).toFixed(4);
    if(mb.xMult>1)curMult=+(curMult*mb.xMult).toFixed(4);
    const popText=[mb.addChips?'+'+mb.addChips+'点':'',mb.addMult?'+'+mb.addMult+'倍':'',mb.xMult>1?'×'+fmtMult(mb.xMult):''].filter(Boolean).join(' ');
+   setTag(mb.xMult>1?'仙骰 ×'+fmtMult(mb.xMult):mb.addChips?'玄骰 +'+mb.addChips+'点 +'+mb.addMult+'倍':'术印 +'+mb.addMult+'倍',mb.xMult>1?'xmult':'charm');
    award(b,popText,'mult',seq++,multNum,fmtMult(+curMult.toFixed(2)));
    bounce(multBox,mb.xMult>1?1.3:1.18);
    if(mb.xMult>1)starSpray(multBox,'#ffbf55',16);
