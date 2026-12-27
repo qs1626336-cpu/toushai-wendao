@@ -951,7 +951,7 @@ for(const ev of ['blur','pointercancel','lostpointercapture'])window.addEventLis
 function render(){
  $('circle').classList.toggle('waiting',s.phase==='seed');
  const st=stageAt(s.index),pick=s.phase==='choose',count=s.selected.length;
- txt('stageTitle',(st.endless?'无尽 · ':'')+'第 '+(s.index+1)+' 局');txt('stageName',st.name);
+ txt('stageTitle',(st.endless?'无尽 ':'')+'第 '+(s.index+1)+' 局');txt('stageName',st.name);
  txt('realmTag',st.sceneName);$('realmTag').classList.toggle('endless',st.endless);
  $('steps').innerHTML=[0,1,2,3,4].map(i=>'<i class="'+(i<s.index%5?'done':i===s.index%5?'now':'')+'"></i>').join('');
  txt('until',s.index%3===2?'本局后开放黑市':'距黑市 '+(3-s.index%3)+' 局');
@@ -976,7 +976,7 @@ function render(){
  txt('rerollLeft',s.redraw+' / '+s.maxDraw);txt('available',busy?'结算中':'待投骰');
  txt('keptCount',s.keep.filter(d=>!s.selected.includes(d.id)).length+' / 3');
  txt('note',busy?'':pick?(s.redraw?(s.pool.length<5?'池余 '+s.pool.length+' 颗，按余量重摇':'只重摇盘中未选的新骰'):'本局重摇已用完'):'本局可重摇 '+s.redraw+' 次');
- for(const id of ['menu','guide','reset'])$(id).disabled=busy
+ for(const id of ['menu','guide','settingsBtn']){const el=$(id);if(el)el.disabled=busy}
 }
 function replaceFresh(){
  if(s.phase!=='choose'||!s.redraw)return;
@@ -1291,16 +1291,19 @@ function pixelText(node,height,tint,space=1){
   const text=node.textContent.trim();
   if(!text||node.querySelector(':scope > :not(.shard)')){node.classList.remove('print6');return}
   const [url,ratio]=glyph(text,tint,space);
-  const effH=node.id==='stageName'?(text.length>=4?36:text.length===3?41:height):node.id==='foe'&&text.length>=7?18:height;
+  const effH=node.id==='stageName'?(text.length>=4?36:text.length===3?41:height)
+   :node.id==='foe'?(text.length>=7?19:height)
+   :node.matches('.stat b')?(text.length>=7?15:text.length>=5?17:height)
+   :node.id==='stageTitle'||node.id==='turn6'?(text.length>=7?15:height)
+   :height;
   node.style.setProperty('--glyph','url('+url+')');node.style.setProperty('--gw',round(ratio*effH)+'px');node.style.setProperty('--gh',effH+'px');node.classList.add('print6')
  };
  draw();new MutationObserver(draw).observe(node,{childList:true,characterData:true,subtree:true})
 }
 for(const [sel,h,tint,space] of [
- ['#spellName',35,'#fff8c4',3],['#title',33,'#ffd484',1],['#stageName',46,'#fff1c2',2],['#stageTitle',22,'#e9b566',1],
- ['.hp strong',26,'#fff1cb'],['#preview strong,.reserve strong',29,'#ffdf9a'],['.section span,.info h3 span',24,'#efb75f'],
- ['#round span',24,'#ffde91'],
- ['.stat b,#health,#ehp',16,'#ffecc2'],['#maxhp',14,'#cbc4a9'],['#count,#keptCount',15,'#b4cbc2'],['#score',30,'#ffce70']
+ ['#spellName',35,'#fff8c4',3],['#title',33,'#ffd484',1],['#stageTitle',17,'#ffd986',1],['#turn6',17,'#ffd986',1],
+ ['.hp strong',23,'#fff1cb'],['#preview strong,.reserve strong',26,'#ffdf9a'],['.section span',20,'#efb75f'],
+ ['.stat b',19,'#fff0cc'],['#health,#ehp',17,'#ffecc2'],['#maxhp',14,'#cbc4a9'],['#count,#keptCount',15,'#b4cbc2'],['#score',26,'#ffce70']
 ])document.querySelectorAll(sel).forEach(n=>pixelText(n,h,tint,space));
 
 

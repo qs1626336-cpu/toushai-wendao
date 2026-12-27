@@ -32,15 +32,18 @@ function fetchClip(id){
 }
 let soundOn=true,musicOn=true,audioBus,noiseBuffer,fxBus,musicBus,duckBus;
 function mix(){
- for(const [id,on,kind] of [['sound',soundOn,'音效'],['music',musicOn,'音乐'],['titleMusic',musicOn,'音乐'],['titleFx',soundOn,'音效']]){
-  const el=$(id);el.title=(on?'关闭':'打开')+kind;
+ for(const [id,on,kind] of [['sound',soundOn,'音效'],['music',musicOn,'音乐'],['titleMusic',musicOn,'音乐'],['titleFx',soundOn,'音效'],['setMusic',musicOn,'音乐'],['setSound',soundOn,'音效']]){
+  const el=$(id);if(!el)continue;
+  el.title=(on?'关闭':'打开')+kind;
   el.setAttribute('aria-pressed',String(on));el.setAttribute('aria-label',el.title);
-  if(id.startsWith('title'))el.textContent=kind+'　'+(on?'开':'关')
+  if(id.startsWith('title')||id.startsWith('set'))el.textContent=kind+'　'+(on?'开':'关')
  }
  if(!audioBus)return;
  fxBus.gain.setTargetAtTime(soundOn?1:0,audioBus.currentTime,.01);
  musicBus.gain.setTargetAtTime(musicOn&&!document.hidden ? .42 : 0,audioBus.currentTime,.08)
 }
+function toggleSound(){soundOn=!soundOn;unlockSound();mix();if(soundOn)tick(0)}
+function toggleMusic(){musicOn=!musicOn;unlockSound();mix()}
 function unlockSound(){
  try{
   if(!audioBus){
@@ -82,8 +85,8 @@ function duck(level,sec){
 window.addEventListener('pointerdown',unlockSound,{passive:true});
 window.addEventListener('keydown',unlockSound);
 document.addEventListener('visibilitychange',mix);
-$('titleFx').onclick=$('sound').onclick=()=>{soundOn=!soundOn;unlockSound();mix();if(soundOn)tick(0)};
-$('titleMusic').onclick=$('music').onclick=()=>{musicOn=!musicOn;unlockSound();mix()};
+$('titleFx').onclick=toggleSound;
+$('titleMusic').onclick=toggleMusic;
 mix();
 setTimeout(()=>{for(const id of ['charm','spellSound','freeze','mountain'])fetchClip(id)},250);`;
 
@@ -112,15 +115,15 @@ function compile(web=false){
 
 const offlineHtml=compile(false);
 if(process.argv.includes('--check')){
- assert.deepEqual(Buffer.from(offlineHtml).equals(fs.readFileSync(path.join(__dirname,'投骰问道_山门夜战_v12.html'))),true,'与发布版存在差异。已修改源码时这是正常情况。');
- console.log('v12 OK · 与离线发布版逐字节一致');
+ assert.deepEqual(Buffer.from(offlineHtml).equals(fs.readFileSync(path.join(__dirname,'投骰问道_山门夜战_v13.html'))),true,'与发布版存在差异。已修改源码时这是正常情况。');
+ console.log('v13 OK · 与离线发布版逐字节一致');
 }else{
  fs.mkdirSync(path.join(__dirname,'dist'),{recursive:true});
  fs.writeFileSync(path.join(__dirname,'dist/game.html'),offlineHtml);
  console.log('已生成 dist/game.html');
  if(process.argv.includes('--release')){
-  fs.writeFileSync(path.join(__dirname,'投骰问道_山门夜战_v12.html'),offlineHtml);
+  fs.writeFileSync(path.join(__dirname,'投骰问道_山门夜战_v13.html'),offlineHtml);
   fs.writeFileSync(path.join(__dirname,'index.html'),compile(true));
-  console.log('已更新 投骰问道_山门夜战_v12.html 与 index.html（在线异步音频版）');
+  console.log('已更新 投骰问道_山门夜战_v13.html 与 index.html（在线异步音频版）');
  }
 }

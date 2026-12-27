@@ -122,7 +122,7 @@ const out='test-results';fs.mkdirSync(out,{recursive:true});
   }
   assert((await read('#title')).includes('失败'));await click('#actions .primary');
   assert.equal(await read('#stageTitle'),'第 11 局');assert.equal(await read('#money'),atStart);assert.equal(await read('#health'),last+' / 5');
-  await click('#reset');await click('#actions .primary');assert.equal(await state(),'offer');assert.equal(await read('#money'),'0');
+  await click('#settingsBtn');await click('#setReset');await click('#actions .primary');assert.equal(await state(),'offer');assert.equal(await read('#money'),'0');
   assert.deepEqual(fatal,[]);console.log('Campaign test OK')
  }finally{await browser.close()}
 })().catch(e=>{console.error(e);process.exitCode=1})

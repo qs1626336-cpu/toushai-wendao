@@ -642,8 +642,28 @@ function details(tab){
 }
 $('menu').onclick=()=>details('log');
 $('guide').onclick=()=>details('table');
-$('reset').onclick=()=>{
+function openResetConfirm(){
  openDialog('reset','重新开始',true);
  txt('content','将返回第一局，清空所有符箓、法器、灵骰、悟道卷和购买点。');
  button('actions','继续游戏',dismiss).focus({preventScroll:true});button('actions','返回封面',showCover);button('actions','重新开局',newRun,'primary')
-};
+}
+function openSettings(){
+ if(busy||modal||dragging)return;
+ openDialog('settings','设置',true);
+ $('content').innerHTML=
+  '<div class="settingsList">'+
+   '<div class="settingRow"><div><b>背景音乐</b><small>山门夜战古风配乐</small></div><button id="setMusic" type="button"></button></div>'+
+   '<div class="settingRow"><div><b>战斗音效</b><small>摇骰、剑诀与怪物反击音效</small></div><button id="setSound" type="button"></button></div>'+
+  '</div>'+
+  '<div class="settingsDanger">'+
+   '<button id="setCover" type="button">返回封面</button>'+
+   '<button id="setReset" type="button" class="dangerBtn">重新开始本轮试炼</button>'+
+  '</div>';
+ $('setMusic').onclick=toggleMusic;
+ $('setSound').onclick=toggleSound;
+ $('setCover').onclick=showCover;
+ $('setReset').onclick=openResetConfirm;
+ mix();
+ button('actions','继续游戏',dismiss,'primary').focus({preventScroll:true});
+}
+$('settingsBtn').onclick=openSettings;

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>投骰问道 · 山门夜战 · 无尽试炼 v12</title><link rel="icon" href="{{png:dice/金-5}}">
+<title>投骰问道 · 山门夜战 · 无尽试炼 v13</title><link rel="icon" href="{{png:dice/金-5}}">
 <style>/*@CSS*/</style></head>
 <body>
 <div id="turn"><i></i>请将设备旋转至横屏<small>投骰问道 · 横屏后继续游戏</small></div>
@@ -10,41 +10,56 @@
 <symbol id="cube" viewBox="0 0 48 52"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"><path d="M24 2 45 14V38L24 50 3 38V14ZM3 14 24 26 45 14M24 26V50"/></g><g fill="currentColor"><ellipse cx="24" cy="14" rx="4.5" ry="2.6"/><circle cx="10" cy="25" r="2.5"/><circle cx="17" cy="36" r="2.5"/><circle cx="31" cy="37" r="2.4"/><circle cx="35" cy="31" r="2.4"/><circle cx="39" cy="25" r="2.4"/></g></symbol>
 </defs></svg>
 <aside>
-<div class="stage"><canvas id="mark" width="41" height="41" aria-hidden="true"></canvas>
-<div id="stageTitle"></div><div id="stageName"></div><div id="realmTag"></div><div id="steps"></div></div>
-<div class="info"><h3><span>对局信息</span></h3>
-<div class="stat purse"><span><i class="coin"></i>购买点</span><b id="money"></b></div><div class="stat">剩余出手<b id="left"></b></div><div class="stat">骰池剩余<b id="pool"></b></div><div class="stat">累计伤害<b id="dealt"></b></div>
-<div class="tools"><button id="menu"><img alt="" class="pxicon menu" src="{{png:ui/menu}}">
-对局详情</button>
-<button id="guide"><img alt="" class="pxicon guide" src="{{png:ui/guide}}">
-牌型规则</button>
-<button id="reset"><img alt="" class="pxicon reset" src="{{png:ui/reset}}">
-重新开始</button></div></div></aside>
-<section id="arena">
-<canvas id="scene" width="1000" height="300" aria-label="道士与恶鬼对战"></canvas><div class="hp" style="left:65px"><div><strong>道士</strong><b id="health"></b></div><div id="bars"></div></div>
-<div class="hp" style="right:65px"><div><strong id="foe"></strong><b><span id="ehp"></span><small id="maxhp"></small></b></div><div class="track"><div id="enemyBar"></div></div></div>
-<div id="round"><span id="turn6"></span></div><button id="music" aria-label="关闭音乐" title="关闭音乐" aria-pressed="true"><i></i></button><button id="sound" aria-label="关闭音效" aria-pressed="true" title="关闭音效"><img alt="" class="pxicon on" src="{{png:ui/sound-on}}"><img alt="" class="pxicon off" src="{{png:ui/sound-off}}">
-</button>
-<div id="castLabel" hidden><span id="spellName"></span></div>
-<div id="feedback" role="status"></div>
-</section>
-<section id="table">
-<div class="items">
+<div class="stage">
+ <div class="stageTop">
+  <canvas id="mark" width="41" height="41" aria-hidden="true"></canvas>
+  <div class="stageMeta">
+   <div class="stageLine"><span id="stageTitle"></span><span id="turn6"></span></div>
+   <div id="realmTag"></div>
+  </div>
+ </div>
+ <div id="stageName" hidden></div>
+ <div id="steps"></div>
+</div>
+<div class="statGrid">
+ <div class="stat"><span>剩余出手</span><b id="left"></b></div>
+ <div class="stat"><span>骰池剩余</span><b id="pool"></b></div>
+ <div class="stat purse"><span><i class="coin"></i>购买点</span><b id="money"></b></div>
+ <div class="stat"><span>累计伤害</span><b id="dealt"></b></div>
+</div>
+<div class="items gearBox">
  <div class="section"><span>符箓</span><small id="tally"></small></div>
  <div class="cards" id="charms"></div>
  <div class="section"><span>道具骰</span><small id="bagSize"></small></div>
  <button class="itemdice" id="bag"></button>
  <div id="until"></div>
 </div>
+<div class="tools"><button id="menu"><img alt="" class="pxicon menu" src="{{png:ui/menu}}">
+对局详情</button>
+<button id="guide"><img alt="" class="pxicon guide" src="{{png:ui/guide}}">
+牌型规则</button></div>
+</aside>
+<section id="arena">
+<canvas id="scene" width="1000" height="300" aria-label="道士与恶鬼对战"></canvas>
+<div class="hp heroHp"><div><strong>道士</strong><b id="health"></b></div><div id="bars"></div></div>
+<div class="hp foeHp"><div><strong id="foe"></strong><b><span id="ehp"></span><small id="maxhp"></small></b></div><div class="track"><div id="enemyBar"></div></div></div>
+<button id="settingsBtn" aria-label="设置菜单" title="设置（音乐 / 音效 / 重开）"><svg viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M6 1h4v2h1v1h2V3h2v4h-2v2h2v4h-2v-1h-2v1h-1v2H6v-2H5v-1H3v1H1V9h2V7H1V3h2v1h2V3h1V1zm0 5v4h4V6H6z"/></svg></button>
+<div id="castLabel" hidden><span id="spellName"></span></div>
+<div id="feedback" role="status"></div>
+</section>
+<section id="table">
 <div class="middle">
-<div id="preview"><strong>出骰区</strong><span id="count"></span><b id="score">0</b><span id="scoreTag">预计伤害</span></div>
+<div id="preview"><strong>出骰区</strong><span id="count"></span><span id="scoreTag">本次伤害</span><b id="score">0</b></div>
 <div id="handBreakdown" hidden aria-live="polite"></div>
 <div id="formula" aria-live="polite"></div>
 <div id="cast" class="row" aria-label="已选待提交的骰子"></div>
-
-<div class="reserve"><div class="reserveHead"><strong>存骰区</strong><small id="keptCount"></small><button id="wash" hidden>全部重洗 <i class="coin"></i> 2</button></div><div id="hold" class="row" aria-label="存骰区"></div></div>
+<div class="reserve">
+ <div class="reserveHead"><strong>存骰区</strong><small id="keptCount"></small></div>
+ <div id="hold" class="row" aria-label="存骰区"></div>
+ <div class="reserveTail"><button id="wash" hidden>全部重洗 <i class="coin"></i> 2</button></div>
 </div>
-<div class="tray"><div id="circle"><img id="cup" alt="" hidden src="{{png:cup}}"><img id="restCup" alt="" src="{{png:cup}}"><canvas id="array" width="69" height="69" aria-hidden="true"></canvas>
+</div>
+<div class="tray"><div id="circle"><img id="cup" alt="" hidden src="{{png:cup}}"><canvas id="array" width="69" height="69" aria-hidden="true"></canvas>
 <button class="solid circleBtn" id="seed"><span>投存骰</span><small>3 颗</small></button><button class="circleBtn" id="reroll" hidden><span>重摇</span><small id="rerollLeft"></small></button><div id="fresh" aria-label="本轮新摇出的五颗骰子"></div><button class="solid circleBtn" id="wheel"><span>摇 5 骰</span></button><div id="trayLabel">摇骰区<small id="available"></small></div></div><div id="note"></div></div>
 </section><section id="inspector" hidden></section></div>
 <section id="cover" aria-label="投骰问道 · 无尽试炼">
@@ -55,7 +70,7 @@
  <div id="elements" aria-hidden="true"></div>
  <button id="start"><b>开始试炼</b></button>
  <button id="how">玩法说明</button>
- <span class="edition">山门夜战　v12</span>
+ <span class="edition">山门夜战　v13</span>
 </section>
 <div id="toast"  hidden role="status"></div><div id="overlay" hidden><div id="dialog" role="dialog" aria-modal="true" aria-labelledby="title"><header><h2 id="title"></h2><button id="close" aria-label="关闭">×</button></header><nav id="tabs"></nav><div id="content" tabindex="0"></div><div id="actions"></div></div></div>
 </main></div>

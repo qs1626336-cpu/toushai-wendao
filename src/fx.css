@@ -184,3 +184,101 @@
 .finalDamage[data-power="5"] .print6:before{filter:drop-shadow(3px 0 #4a2a07) drop-shadow(-3px 0 #4a2a07) drop-shadow(0 5px #7c470b) drop-shadow(0 -3px #4a2a07)}
 .finalDamage[data-power="6"] .print6:before{filter:drop-shadow(3px 0 #420c5c) drop-shadow(-3px 0 #420c5c) drop-shadow(0 5px #881f9e) drop-shadow(0 -3px #420c5c)}
 @media(prefers-reduced-motion:reduce){#elements img{animation:none}}
+
+/* ============================================================================
+   v13 新版双大区界面（左全能信息行囊栏 272px + 右全宽战场与大操作台）
+   ============================================================================ */
+aside{width:272px;padding:13px 13px;display:flex;flex-direction:column;gap:10px;background:#0e212a;border-right:4px solid #a8743e;box-shadow:inset 0 0 0 3px #07131a,inset 0 0 0 5px #2e484f,4px 0 #06121a}
+aside .stage{height:auto;padding:13px 10px 14px;gap:10px;background:#122730;border:2px solid #966c3e;box-shadow:inset 0 0 0 3px #0a1a22;clip-path:none;border-radius:2px}
+aside .stage:before,aside .stage:after{display:none}
+.stageTop{display:flex;align-items:center;gap:10px;width:100%}
+aside #mark{width:58px;height:58px;flex:none;filter:drop-shadow(0 3px #071920)}
+.stageMeta{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px}
+.stageLine{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:nowrap;white-space:nowrap}
+#stageTitle,#turn6{color:#ffdf94;font-size:17px;letter-spacing:1px}
+aside #realmTag{margin-top:0;padding:1px 8px;font-size:14px;letter-spacing:2px;color:#d6eee5;background:none;border:0;clip-path:none}
+aside #realmTag.endless{color:#f5c5ff;background:#26123d;border:1px solid #9e5fd4;padding:1px 8px}
+aside #steps{margin-top:2px;width:184px}
+aside #steps i,aside #steps i.now{width:13px;height:13px}
+/* 2x2 对局数据卡 */
+.statGrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.statGrid .stat{height:76px;padding:8px 6px 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:#11252e;border:2px solid #7d5d38;box-shadow:inset 0 0 0 2px #09171f;font-size:15px;color:#d0dfd8}
+.statGrid .stat span{display:inline-flex;align-items:center;gap:5px;line-height:1;white-space:nowrap}
+.statGrid .stat.purse{color:#ffe09c;border-color:#9e743f}
+.statGrid .stat .coin{width:16px;height:16px}
+.statGrid .stat b{justify-content:center;min-height:22px}
+/* 左侧收纳：符箓 + 道具骰 + 距黑市一体框 */
+aside .gearBox{padding:12px 11px 12px;display:flex;flex-direction:column;background:#0e2029;border:2px solid #8a663b;box-shadow:inset 0 0 0 2px #08151d;flex:1}
+aside .gearBox .section{font-size:18px;letter-spacing:1px;gap:6px;margin:0}
+aside .gearBox .section small{font-size:14px;color:#9eb5b2}
+aside .gearBox .cards{margin:11px 0 18px;height:138px;gap:8px;grid-template-columns:repeat(3,1fr)}
+aside .gearBox .cards i{height:106px}
+aside .gearBox .cards .slot{height:138px;gap:4px}
+aside .gearBox .slot img{width:54px;height:102px}
+aside .gearBox .slot small{font-size:15px;color:#f5e1b5}
+aside .gearBox .itemdice{flex:none;height:80px;margin-top:10px;padding:8px 10px;gap:10px;border:2px solid #48636b;background:#0b1c25}
+aside .gearBox .itemdice img{width:48px;height:48px}
+aside .gearBox .itemdice strong{font-size:16px}
+aside .gearBox .itemdice small{font-size:13px;margin-top:2px}
+aside .gearBox .emptygem{width:36px;height:36px}
+aside .gearBox #until{margin-top:auto;padding:10px 8px;font-size:16px;letter-spacing:1px}
+/* 左下角双工具钮 */
+aside .tools{margin-top:0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+aside .tools button{height:50px;padding:0 6px;gap:6px;font-size:15px;white-space:nowrap;border-width:2px}
+aside .tools .pxicon{width:19px;height:19px}
+
+/* 右侧全宽战场 + 顶行对称血条 + 单颗设置齿轮钮 */
+#arena{inset:0 0 auto 272px;height:370px}
+#arena .hp{top:14px;padding:7px 14px 10px;background:#081620c8;border:2px solid #967245;box-shadow:inset 0 0 0 2px #091720,0 3px #050d1480}
+#arena .hp.heroHp{left:34px!important;right:auto!important;width:276px}
+#arena .hp.foeHp{right:76px!important;left:auto!important;width:324px}
+#arena .hp>div:first-child{margin-bottom:6px;gap:8px}
+#settingsBtn{position:absolute;top:14px;right:16px;z-index:4;width:46px;height:46px;padding:0;display:grid;place-items:center;background:#0e242ef0;border:3px solid #9a7040;color:#ffe29d;clip-path:var(--step);box-shadow:inset 0 2px #2c4a54,inset 0 -4px #07151d;cursor:pointer}
+#settingsBtn svg{width:22px;height:22px;image-rendering:pixelated}
+#settingsBtn:hover,#settingsBtn:focus-visible{background:#1b3c49;border-color:#ffdd84;color:#fff6cc}
+#settingsBtn:disabled{opacity:.5;cursor:default}
+#arena #castLabel{top:10px}
+#arena #feedback{left:50%;transform:translateX(-50%);width:540px}
+
+/* 设置二级弹窗 */
+.settingsList{display:flex;flex-direction:column;gap:12px;margin:6px 0 18px}
+.settingRow{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:12px 16px;background:#0b1f29;border:2px solid #3f5e67;clip-path:var(--step)}
+.settingRow b{display:block;font-size:20px;color:#ffe8b3;margin-bottom:2px}
+.settingRow small{font-size:15px;color:#9ebdb7}
+#dialog .settingRow button{min-width:128px;min-height:44px;font-size:18px;font-weight:700;border-color:#53b48c;color:#9cf7cf;background:#10342f}
+#dialog .settingRow button[aria-pressed="false"]{border-color:#5b6b73;color:#9eb0b5;background:#152129}
+.settingsDanger{display:flex;gap:12px;padding-top:14px;border-top:2px solid #2b4751}
+#dialog .settingsDanger button{flex:1;min-height:46px;font-size:18px}
+#dialog .settingsDanger .dangerBtn{color:#ffbfa8;border-color:#9e493e;background:#331819}
+#dialog .settingsDanger .dangerBtn:hover{border-color:#f07662;background:#4d2022;color:#ffe0d4}
+
+/* 右侧下方宽敞操作台（无左侧 items 列，.middle 独占 1fr + 右侧八卦盘 420px） */
+#table{inset:370px 0 0 272px;grid-template-columns:1fr 420px}
+#table .middle:before{display:none}
+#table .middle{position:relative}
+#table #preview{left:36px;right:32px;top:16px;height:52px;gap:12px;align-items:center}
+#table #preview #scoreTag{order:1;margin-left:auto;font-size:19px;color:#d8bf92}
+#table #preview #score{order:2;margin-left:8px;font-size:34px;min-width:34px;text-align:right}
+#table #cast{left:36px;right:32px;top:78px;justify-content:space-between;gap:14px}
+#table #cast .die{width:112px;height:112px}
+#table #cast .die .physical{width:94px;height:98px;top:-4px}
+#table #handBreakdown{left:36px;right:32px;top:18px;height:40px}
+#table #formula,#table #formula.breakdown{top:206px;left:32px;right:28px;height:58px;font-size:21px}
+#table .reserve{top:280px;left:36px;right:32px;height:152px;padding:12px 0 0;display:grid;grid-template-columns:108px 1fr 142px;align-items:center;gap:14px}
+#table .reserveHead{min-width:0;gap:6px;padding-left:2px}
+#table #hold{justify-content:center;gap:22px}
+#table #hold .die{width:100px;height:100px}
+#table #hold .die .physical{width:82px;height:86px;top:-4px}
+.reserveTail{display:flex;justify-content:flex-end;align-items:center}
+#table #wash{margin-top:0;min-height:44px;padding:5px 12px;font-size:16px}
+/* 右侧纯净八卦盘（彻底无灰色静止骰盅，投存骰与摇5骰均呼吸发光引导点击） */
+#table .tray{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 10px 14px 0}
+#table #circle{margin:-8px 0 0;width:391px;height:391px}
+#table #array{left:-1px;top:0;width:393px;height:393px}
+#table #cup{left:24px;top:23px;width:344px;height:338px}
+#board #wheel{animation:seedPulse 1.85s ease-in-out infinite}
+#table #note{bottom:8px;font-size:17px}
+/* 开局择符三选一与素材验收台同步对齐新左侧栏宽 272px */
+#overlay[data-type="offer"]{left:272px;top:370px}
+#inspector{inset:370px 0 0 272px}
+#toast{left:calc(272px + (1489px - 272px) / 2)}
