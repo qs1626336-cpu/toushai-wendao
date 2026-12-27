@@ -4,7 +4,7 @@ function resetLevel(index){
     phase:'seed',hp:run.hp,enemyHP:stageAt(index).hp,damage:0,used:0,mods:{},chain:0,
     pair:false,warned:false,prev:'',gains:[],rolled:[],receipt:null,spell:null,pickReroll:null,bagUsed:false};
  history=[];lastHit=null;busy=false;settling=false;
- txt('feedback','');render()
+ txt('feedback','');render();if(typeof syncSceneMusic==='function')syncSceneMusic()
 }
 const visibleDie=d=>s.mods[d.id]?{...d,...s.mods[d.id],altered:true}:d;
 function toss(){

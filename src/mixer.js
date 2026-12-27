@@ -1,6 +1,6 @@
 // 音频内嵌于单文件。第一次用户手势解锁，曲目只解码、循环一次。
 const clips=/*@CLIPS*/null,decoded={};
-let soundOn=true,musicOn=true,audioBus,noiseBuffer,fxBus,musicBus,duckBus;
+let soundOn=true,musicOn=true,audioBus,noiseBuffer,fireNoiseBuffer,fxBus,musicBus,duckBus,mountainGain;
 function mix(){
  for(const [id,on,kind] of [['sound',soundOn,'音效'],['music',musicOn,'音乐'],['titleMusic',musicOn,'音乐'],['titleFx',soundOn,'音效'],['setMusic',musicOn,'音乐'],['setSound',soundOn,'音效']]){
   const el=$(id);if(!el)continue;
@@ -10,7 +10,9 @@ function mix(){
  }
  if(!audioBus)return;
  fxBus.gain.setTargetAtTime(soundOn?1:0,audioBus.currentTime,.01);
- musicBus.gain.setTargetAtTime(musicOn&&!document.hidden ? .42 : 0,audioBus.currentTime,.08)
+ musicBus.gain.setTargetAtTime(musicOn&&!document.hidden ? .42 : 0,audioBus.currentTime,.08);
+ if(typeof syncSceneMusicPlayback==='function')syncSceneMusicPlayback();
+ if(typeof syncFireAudioState==='function')syncFireAudioState()
 }
 function toggleSound(){soundOn=!soundOn;unlockSound();mix();if(soundOn)tick(0)}
 function toggleMusic(){musicOn=!musicOn;unlockSound();mix()}
@@ -18,22 +20,30 @@ function unlockSound(){
  try{
   if(!audioBus){
    const a=audioBus=new (window.AudioContext||window.webkitAudioContext)();
-   fxBus=a.createGain();musicBus=a.createGain();duckBus=a.createGain();
-   musicBus.gain.value=0;fxBus.connect(a.destination);duckBus.connect(musicBus);musicBus.connect(a.destination);
+   fxBus=a.createGain();musicBus=a.createGain();duckBus=a.createGain();mountainGain=a.createGain();
+   musicBus.gain.value=0;mountainGain.gain.value=(typeof activeSceneMusic==='number'&&activeSceneMusic>0)?0:1;
+   fxBus.connect(a.destination);mountainGain.connect(duckBus);duckBus.connect(musicBus);musicBus.connect(a.destination);
    noiseBuffer=a.createBuffer(1,Math.floor(a.sampleRate*.18),a.sampleRate);
    const x=noiseBuffer.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+   // 1.6 秒无缝暖色燃火噪声缓冲（供起火轰燃与持续燃烧循环使用）
+   const fLen=Math.floor(a.sampleRate*1.6);
+   fireNoiseBuffer=a.createBuffer(1,fLen,a.sampleRate);
+   const fx=fireNoiseBuffer.getChannelData(0);let lp=0;
+   for(let i=0;i<fLen;i++){lp=lp*.72+(Math.random()*2-1)*.28;const mod=.78+.22*Math.sin(i/fLen*Math.PI*6);fx[i]=lp*mod*2.2}
+   if(typeof initSceneMusicAudio==='function')initSceneMusicAudio();
    for(const id of ['charm','spellSound','freeze','mountain']){
     const bytes=Uint8Array.from(atob(clips[id]),c=>c.charCodeAt(0));
     a.decodeAudioData(bytes.buffer,buffer=>{
      decoded[id]=buffer;
      if(id==='mountain'){
-      const src=a.createBufferSource();src.buffer=buffer;src.loop=true;src.connect(duckBus);src.start()
+      const src=a.createBufferSource();src.buffer=buffer;src.loop=true;src.connect(mountainGain);src.start()
      }
     },()=>console.warn('未能解码',id))
    }
    mix()
   }
-  if(audioBus.state==='suspended')audioBus.resume().catch(()=>{})
+  if(audioBus.state==='suspended')audioBus.resume().then(()=>{if(typeof syncSceneMusicPlayback==='function')syncSceneMusicPlayback()}).catch(()=>{});
+  else if(typeof syncSceneMusicPlayback==='function')syncSceneMusicPlayback()
  }catch{}
 }
 function sample(id,level=1,speed=1,dt=0){

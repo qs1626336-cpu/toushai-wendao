@@ -259,7 +259,7 @@ aside{width:230px;z-index:3;padding:0 17px;background:radial-gradient(ellipse at
 #cast .die .sealBadge{font-size:21px;bottom:-1px;line-height:28px;height:31px;width:39px}
 #cast .die:not(.empty):after{right:-2px;top:0;z-index:3;line-height:23px}
 #cast .die.numGlow .shine{opacity:1;animation:litPips .38s ease alternate infinite;filter:drop-shadow(0 0 5px #fffdee) drop-shadow(0 0 3px #fff2a9)}
-@keyframes litPips{from{opacity:.78}to{opacity:1;filter:drop-shadow(0 0 8px #fff8a6) drop-shadow(0 0 6px white)}}
+@keyframes litPips{from{opacity:.68}to{opacity:1}}
 #cast .die.elGlow .physical{filter:drop-shadow(0 0 2px white) drop-shadow(0 0 4px var(--gem)) drop-shadow(0 0 12px var(--gem))}
 #cast .die.elGlow .sealBadge{box-shadow:0 0 12px var(--gem);color:#fff;border-color:#fff}
 #circle{isolation:isolate}

@@ -112,7 +112,7 @@ function showCover(){
  if(typeof closeInspector==='function')closeInspector(true);
  if(titlePlate.width!==496||$('night').width!==992)buildCoverPlate();
  run=freshRun();resetLevel(0);$('cover').hidden=false;dismiss();$('board').inert=true;
- $('toast').hidden=true
+ $('toast').hidden=true;if(typeof syncSceneMusic==='function')syncSceneMusic()
 }
 function paintCover(now){
  if(titlePlate.width!==496||$('night').width!==992)buildCoverPlate();

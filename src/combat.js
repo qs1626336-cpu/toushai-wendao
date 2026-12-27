@@ -269,6 +269,7 @@ function setSlabHeat(h,est=0){
  const lvl=v>=.85?'3':v>=.5?'2':v>.1?'1':'0';
  const lvlNum=+lvl;
  if(lvlNum>slabFlame.soundLvl&&typeof playFlameSfx==='function'){slabFlame.soundLvl=lvlNum;playFlameSfx(lvlNum)}
+ if(typeof syncFireLoop==='function')syncFireLoop(max(v,flame?.target||0));
  // 从焚天诀 (750) 开始微微抖动，太虚/九天 (1800) 中度震颤，万剑归墟 (4500+) 强烈剧震
  const shake=reducedMotion()?'0':est>=4500?'3':est>=1800?'2':est>=750?'1':'0';
  slabFlame.chipsBox.dataset.heat=lvl;slabFlame.multBox.dataset.heat=lvl;
@@ -293,8 +294,11 @@ function clearSlabFlames(){
  if(!slabFlame)return;
  poolChipsFlame.getContext('2d')?.clearRect(0,0,poolChipsFlame.width,poolChipsFlame.height);
  poolMultFlame.getContext('2d')?.clearRect(0,0,poolMultFlame.width,poolMultFlame.height);
+ poolChipsFlame.style.transform='';poolMultFlame.style.transform='';
  poolChipsFlame.remove();poolMultFlame.remove();
  slabFlame=null;
+ if(flame&&typeof syncFireLoop==='function')syncFireLoop(flame.target);
+ else if(typeof stopFireLoop==='function')stopFireLoop();
 }
 function clearFinalFlame(){
  if(flame){
@@ -302,6 +306,8 @@ function clearFinalFlame(){
   poolFinalFlame.remove();
  }
  flame=null;
+ if(slabFlame&&typeof syncFireLoop==='function')syncFireLoop(slabFlame.heat);
+ else if(typeof stopFireLoop==='function')stopFireLoop();
 }
 function ring(x,y,r,color,step=96,stretch=1,a=0){
  for(let i=0;i<step;i++){
@@ -396,6 +402,8 @@ function ignite(banner,tier,total){
   poolFinalFlame.style.width=cw*sc+'px';poolFinalFlame.style.height=ch*sc+'px';
   numWrap.append(poolFinalFlame,dimg);
   flame={cv:poolFinalFlame,fcv:null,ctx:poolFinalFlame.getContext('2d'),fctx:null,w:cw,h:ch,pal:cfg.pal,cols,sparks:[],target:cfg.flame,cur:cfg.flame*.75,last:performance.now()};
+  if(typeof playFlameSfx==='function')playFlameSfx(min(3,max(1,tier-1)));
+  if(typeof syncFireLoop==='function')syncFireLoop(cfg.flame);
   if(tier>=2){sound(390+tier*35,.18,.18,.23,0,'noise');sound(147+tier*12,.31,.09,.28)}
  }else{
   numWrap.append(dimg);
@@ -421,10 +429,12 @@ function castLabel(tier){
  txt('spellName',SPELLS[tier]);
  const stEl=$('spellStill');
  if(stEl){stEl.textContent=STILL_TAGS[tier]||'';stEl.hidden=!STILL_TAGS[tier]}
- label.animate([{opacity:0,transform:'scale(.72)'},{opacity:1,transform:'scale(1.1)',offset:.62},{opacity:1,transform:'scale(1)'}],{duration:220,fill:'both'})
+ label.getAnimations().forEach(a=>a.cancel());
+ label.animate([{opacity:0,transform:'scale(.72)'},{opacity:1,transform:'scale(1.1)',offset:.62},{opacity:1,transform:'scale(1)'}],{duration:220})
 }
 function clearFeedback(){
  const fb=$('feedback');if(!fb)return;
+ fb.getAnimations().forEach(a=>a.cancel());
  fb.querySelectorAll('canvas').forEach(c=>{c.width=0;c.height=0});
  fb.replaceChildren();fb.removeAttribute('data-power');
 }
@@ -438,7 +448,7 @@ function showHitFeedback(total,tier){
  img.alt=text;
  setChunkyImg(img,text,{scale:text.length>=7?4:5,gap:1,outline:cfg.out,shadow:cfg.sh,depth:3,top:cfg.top,mid:cfg.mid,bot:cfg.bot});
  fb.append(img);
- fb.animate([{opacity:0,transform:'translateX(-50%) scale(1.75) translateY(8px)'},{opacity:1,transform:'translateX(-50%) scale(.92) translateY(-4px)',offset:.24},{opacity:1,transform:'translateX(-50%) scale(1.05) translateY(0)',offset:.56},{opacity:1,transform:'translateX(-50%) scale(1) translateY(0)'}],{duration:420,easing:'ease-out',fill:'forwards'});
+ fb.animate([{opacity:0,transform:'translateX(-50%) scale(1.75) translateY(8px)'},{opacity:1,transform:'translateX(-50%) scale(.92) translateY(-4px)',offset:.24},{opacity:1,transform:'translateX(-50%) scale(1.05) translateY(0)',offset:.56},{opacity:1,transform:'translateX(-50%) scale(1) translateY(0)'}],{duration:420,easing:'ease-out'});
 }
 async function prepareSkill(tier){
  castLabel(tier);

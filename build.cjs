@@ -30,7 +30,7 @@ function fetchClip(id){
  }
  return audioCache[id]
 }
-let soundOn=true,musicOn=true,audioBus,noiseBuffer,fxBus,musicBus,duckBus;
+let soundOn=true,musicOn=true,audioBus,noiseBuffer,fireNoiseBuffer,fxBus,musicBus,duckBus,mountainGain;
 function mix(){
  for(const [id,on,kind] of [['sound',soundOn,'音效'],['music',musicOn,'音乐'],['titleMusic',musicOn,'音乐'],['titleFx',soundOn,'音效'],['setMusic',musicOn,'音乐'],['setSound',soundOn,'音效']]){
   const el=$(id);if(!el)continue;
@@ -40,7 +40,9 @@ function mix(){
  }
  if(!audioBus)return;
  fxBus.gain.setTargetAtTime(soundOn?1:0,audioBus.currentTime,.01);
- musicBus.gain.setTargetAtTime(musicOn&&!document.hidden ? .42 : 0,audioBus.currentTime,.08)
+ musicBus.gain.setTargetAtTime(musicOn&&!document.hidden ? .42 : 0,audioBus.currentTime,.08);
+ if(typeof syncSceneMusicPlayback==='function')syncSceneMusicPlayback();
+ if(typeof syncFireAudioState==='function')syncFireAudioState()
 }
 function toggleSound(){soundOn=!soundOn;unlockSound();mix();if(soundOn)tick(0)}
 function toggleMusic(){musicOn=!musicOn;unlockSound();mix()}
@@ -48,13 +50,20 @@ function unlockSound(){
  try{
   if(!audioBus){
    const a=audioBus=new (window.AudioContext||window.webkitAudioContext)();
-   fxBus=a.createGain();musicBus=a.createGain();duckBus=a.createGain();
-   musicBus.gain.value=0;fxBus.connect(a.destination);duckBus.connect(musicBus);musicBus.connect(a.destination);
+   fxBus=a.createGain();musicBus=a.createGain();duckBus=a.createGain();mountainGain=a.createGain();
+   musicBus.gain.value=0;mountainGain.gain.value=(typeof activeSceneMusic==='number'&&activeSceneMusic>0)?0:1;
+   fxBus.connect(a.destination);mountainGain.connect(duckBus);duckBus.connect(musicBus);musicBus.connect(a.destination);
    noiseBuffer=a.createBuffer(1,Math.floor(a.sampleRate*.18),a.sampleRate);
    const x=noiseBuffer.getChannelData(0);for(let i=0;i<x.length;i++)x[i]=Math.random()*2-1;
+   const fLen=Math.floor(a.sampleRate*1.6);
+   fireNoiseBuffer=a.createBuffer(1,fLen,a.sampleRate);
+   const fx=fireNoiseBuffer.getChannelData(0);let lp=0;
+   for(let i=0;i<fLen;i++){lp=lp*.72+(Math.random()*2-1)*.28;const mod=.78+.22*Math.sin(i/fLen*Math.PI*6);fx[i]=lp*mod*2.2}
+   if(typeof initSceneMusicAudio==='function')initSceneMusicAudio();
    mix()
   }
-  if(audioBus.state==='suspended')audioBus.resume().catch(()=>{});
+  if(audioBus.state==='suspended')audioBus.resume().then(()=>{if(typeof syncSceneMusicPlayback==='function')syncSceneMusicPlayback()}).catch(()=>{});
+  else if(typeof syncSceneMusicPlayback==='function')syncSceneMusicPlayback();
   const a=audioBus;
   for(const id of ['charm','spellSound','freeze','mountain']){
    if(started[id]||decoded[id])continue;
@@ -64,7 +73,7 @@ function unlockSound(){
     a.decodeAudioData(buf.slice(0),buffer=>{
      decoded[id]=buffer;
      if(id==='mountain'){
-      const src=a.createBufferSource();src.buffer=buffer;src.loop=true;src.connect(duckBus);src.start()
+      const src=a.createBufferSource();src.buffer=buffer;src.loop=true;src.connect(mountainGain);src.start()
      }
     },()=>{started[id]=false;console.warn('未能解码',id)})
    }).catch(()=>{started[id]=false})
@@ -97,7 +106,7 @@ function compile(web=false){
   .replace('/*@RULES*/',()=>read('src/rules.js'))
   .replace('/*@ITEMS*/',()=>read('src/items.js'))
   .replace('/*@WINDOWS*/',()=>read('src/windows.js'))
-  .replace('/*@AUDIO*/',()=>web?webMixer:read('src/mixer.js').replace('/*@CLIPS*/null',()=>JSON.stringify(audio)))
+  .replace('/*@AUDIO*/',()=>(web?webMixer:read('src/mixer.js').replace('/*@CLIPS*/null',()=>JSON.stringify(audio)))+'\n'+read('src/scene_music.js'))
   .replace('/*@FX*/',()=>read('src/cover.js')+'\n'+read('src/combat.js'))
   .replace('/*@ART*/null',()=>JSON.stringify(art));
  new Function(script); // 仅做语法检查

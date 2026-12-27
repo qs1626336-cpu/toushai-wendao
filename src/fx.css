@@ -301,9 +301,11 @@ aside .tools .pxicon{width:19px;height:19px}
 @keyframes slabShake3{0%{transform:translate(0,0) rotate(-1.5deg)}33%{transform:translate(2.5px,-2px) rotate(1.6deg)}66%{transform:translate(-2.5px,2px) rotate(-1.3deg)}100%{transform:translate(2px,1.5px) rotate(1.2deg)}}
 #table #formula .flameCanvas{position:absolute;bottom:2px;width:208px;height:144px;z-index:1;pointer-events:none;image-rendering:pixelated}
 #table #formula .flameFront{position:absolute;bottom:2px;width:208px;height:144px;z-index:4;pointer-events:none;image-rendering:pixelated;opacity:.88}
-#table #formula .scoreSlab.chips .flameCanvas,#table #formula .scoreSlab.chips .flameFront{right:-20px;left:auto}
-#table #formula .scoreSlab.mult .flameCanvas,#table #formula .scoreSlab.mult .flameFront{left:-20px;right:auto}
+#table #formula .scoreSlab.chips .flameCanvas,#table #formula .scoreSlab.chips .flameFront{right:-20px;left:auto;transform-origin:right 86%}
+#table #formula .scoreSlab.mult .flameCanvas,#table #formula .scoreSlab.mult .flameFront{left:-20px;right:auto;transform-origin:left 86%}
 #table #formula .slabNum{position:relative;z-index:3;display:inline-flex;align-items:center}
+#table #formula .scoreSlab.chips .slabNum{transform-origin:right 68%}
+#table #formula .scoreSlab.mult .slabNum{transform-origin:left 68%}
 #table #formula .scoreSlab[data-heat="2"] .slabNum{filter:brightness(1.06)}
 #table #formula .scoreSlab[data-heat="3"].chips .slabNum{filter:brightness(1.14) drop-shadow(0 0 10px #f5cb62aa)}
 #table #formula .scoreSlab[data-heat="3"].mult .slabNum{filter:brightness(1.14) drop-shadow(0 0 10px #e8634faa)}
