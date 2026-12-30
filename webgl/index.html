@@ -105,9 +105,8 @@
       position: fixed;
       overflow: hidden;
       pointer-events: none;
-      contain: strict;
     }
-    #cover { width: 100%; height: 100%; display: block; object-fit: cover; will-change: transform; transform: translateZ(0); }
+    #cover { width: 100%; height: 100%; display: block; object-fit: cover; }
     #bootPercent { display: inline-block; width: 3.5em; text-align: right; letter-spacing: .04em; font-variant-numeric: tabular-nums; }
     #boot.fade { opacity: 0; pointer-events: none; visibility: hidden; transition: opacity 140ms ease, visibility 0s 140ms; }
     #boot small {
@@ -142,7 +141,7 @@
       #turn { display: flex; }
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-CwBYU-UM.js"></script>
+  <script type="module" crossorigin src="./assets/index-wjJAW5Tw.js"></script>
 </head>
 <body>
   <div id="safeProbe" aria-hidden="true"></div>
@@ -151,7 +150,7 @@
     <div>请将设备旋转至横屏</div>
     <small>投骰问道 · 横屏后继续游戏</small>
   </div>
-  <div id="opening"><video id="cover" muted playsinline preload="auto"></video></div>
+  <div id="opening"><video id="cover" muted playsinline webkit-playsinline x5-playsinline preload="auto"></video></div>
   <div id="boot">
     <div id="loader" role="status">
       <div id="dice" aria-hidden="true"><img alt="" style="--i:0" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACTklEQVR4AUXBz2pUZxjH8e/ved+cOWqm4CIm09qWblxY7B3ooKgXMbciVYvkFrQQKJ04S8VFoXYhkpHBhWtRIYq2oHGS4J+KRHPO+zx1FOvnIz5Y+7kXUYz3SihAcj5TGNDgSiiMOQLSDscvbEtrZ7+Ng9/toT59hcXFr4lSgCAEChBia7rJ++37dA4e4e2jW+T133jy8DlZ0VKfvsaBxR4bW1MgQM5HIYxAFXR6hylemP/+BC9ePUXrK2SaDgtLB5g+/Yf1lVOMJhmllgurYz4RDy72GU0ySi3LqxNkNZYSZhLhxsxwXKHUYB4oQAEKGI4rlBrMg5Czd+kndsPJYQJ3eks96irTyBn0u4gv6irTyBn0u4gZURyyR4Cc6eYm537/E5NA4t6lY4wmGaWW5eGYTxyXA4GZYa5ga/oMASYxU0phOK5QajAPApCEZASw/e8b3CFDYAJJfJbMqKtMI2fQ70IESIDIHphBMiODQSQQ/zMFZ1euEsXIe2rMjIhgJmQ4idQ62Wmx9h1ezfPg1z6jSUapZXm4RiiICO5ePMpoklFqWR7dJlRwHIsQOy8fI0sMxxVKDeYBCIUhxHBcodRgHhA7IEBGVhZGIamhrjKNnEG/yxdOXWUaOYN+lxzzzG3cwSRyKYW3G3fxhUOcW/2Dd69f0/1qP+CEjEbi/OXrWBFY0OlClEKjlpxLZu/zv9jd9w2NZ3ZePuJNSsTCj+AJj5YAOp5h+w4tifrVDbIL8cHNMz+EM4cLkIi28JGcGTPDEeCYGdIuJ3/5W/8BARkQDaspXpYAAAAASUVORK5CYII="><img alt="" style="--i:1" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACWUlEQVR4AUXBz2rcVRzG4c/7PWcyHbV/bGoyzQhCRAi0ZtE76KLiFUjuQBfqPWTpzoWiSMC6cNWNgosK3dRFNpGWgaZF1CgNNvOHliQQ7fibc14zCcXnEcfe/vC6qS2CClRkkDMzkpi6AKI9hdIWbgX3P70tXfv4HXevvsXGux9wcX4eHFjGMiFhw3A8Yjwe0l1Y5JfHO3x27za7D3fI/zZHfHHjfS4t9hiMh4BBlRMWgWnloNddogiuvHGVtcNnfPLwd3LK4rXFBYZPHrPU7dGUwvjZU5LEKbH21Tp7W9scTib0v/mBkoxSIkopgJiRxMH+PjkCGWSQYXezj6todzpYlTcvvs60aYgIAeZy9zKDwQBswiBAgICUWlALy6srCChNwYYsCUkMRyNQYBsk3ttYZ29rm8PJhP7N7zlVqaokglbOhCQkISAkZkop7G72cRXtTgcDkpACA7U2SBCSqLUiiRdSBCm1oBaWV1fA5pTIlWMVA9l1jvF4zJzECyFz9/OvcQly5wwRgW1mrEBOYMjTUhmNBywt9FjbWGdva5vDyYT+ze+wjG1sU0lEbSDPUcIUF8KICFAkdjf7uIp2pwMIORBipnjCS+c74H9wTuSUiEhBDZHUkFILamF5dYX/VeTK+XMvc3Rksl/htz//QBJZpfLoyQ7zFy7w08a3PD844Oy5V4GKFTQSRvx9MEFh2mfP8DymlGZKTha3fv2ZpEQuojd/idH+U05IFBuFsIIHf+2gED/uPSLnFuLYlY9uuN1Uqg0RSAJVqELmxNSVXCFFUAT3vryj/wA6+BixNCjQCQAAAABJRU5ErkJggg=="><img alt="" style="--i:2" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACOUlEQVR4AVXBvW8VZBjG4d/9vO9pT+FAiW2hpWmiAwsJC1EH+TeMCSSEzf/AsDk4GWOCm6MDxMQ4MxHGJgUWJzCRWCHK6Wfohy09nPM+Nz2SDl6XOPbx9e/dipBHRAgQkIDINJJwJC0b1YUS4vHd29JnN771zEdL/PjlVS7MzZA2dlJrZay1ZGt7i1f9dS4uLvFPf5Mf7q/yYrVPzSj8dOsyZ+cv0N9cBwxK/mMRGBWzuHiepgFL83N8/skO3z3fII5yRO/DJdZfveTizCxz5z6AJkoGxUIO5EqoMH36FJD0JrpYojoC0oxJYndnhxoBaU4IyEwO9wdYMDn5FmMiBQIW5hdYW1sDmzAIECCO2QhhGwFFBkzlmG3WNzZAgW2Q+OKbh/z92zIqsPzr17yXpEQE2BBhMyYgJMZaa/SfrVBqQgEDkpACA39tHqEwUQw4kMSJEkGnvSX1hktXroHNe6ImdAgSqDXE09//YGH2DCdC5sG927gFdapLRGCbMStYnK2ETW2G4QiSQAkEpKFMTGEZ29gmKUQOoU6QLQEROIioKAq9c10gAQFCDoQYax5wanoK/IZO7YBFlAgEFA0ZS5L/S+Rk+uxpDg5MdY8nf+4iQWQ2Xm5tczA8Yn//XwZ7uxSSQhKCFqKFONwdoBwweQaKOmQbUYc55JeVHaY6HaBRNWJiew8cKIyVBMHWnljtv6bb7fHo+QF1siKOfXrzjiMPCRWkggHHiEyhFkSYdCMFSVCzsPLzV3oHS9QQzg9G3EoAAAAASUVORK5CYII="><img alt="" style="--i:3" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACNklEQVR4AXXBMU+VZxzG4d/9fx5ekiqSVuiBOjRdepo0zn6DDo0mxsnxfAA06YImDR/BzaXdSMvYuKmg6drEpZvJYeHE0iJQpJCA+J7zPLdHCGmXXpcY+/3WV3ZtccmA+T+SqKllkoarj9alFze+8JXu59SFh8x1OpgKmFMORDAYrHPh4hSKxMHmOhM/P+BgY4ucVdCdH+jMzbK1uw0YVDllEZiPpqfAYqTK9JWvOfzmNv7pAbnQcOnTabb/esXWd7dY7h9Bavj+ySpnxObCdZb7R5Aalp48p0QDZYJgTJxZ6bc0alAtyCCDDCv9lkYNqgWrEp05cjUBBsT83DwCRi70uhkBAgQIGLnQ62YEmIRJZMZss727y+LTVUICCWzO3V9d40ylqkI1H0RQEEJASHxQSsGAAQMGJCEFBv55vUW1ibBBRhLnUgQWWGABNmdErhAUqJWA4M3ePv8VMn53TD0+IQwpJc5ZQakGQTZictgyTBNs3r3Ocv8IUsPS46dYxjaDhW9Z7h9Balha/ZWECWUCKvu7OygSK/2WRg2qBRByIMRKv6VRg2oBv2V6dh5TCEUQYZKGCBi50Otm/lURMHKh181kX+T41QACcjg4OdwhzXzC4tpjTg4OmLr0MVCxgqHEvWdrRBGEmZwCt/uU0pJbxOwvP3LYu8/en3/gOmSnjJASQSZ/NkMUMUqVvDFgGHD5t2f8nSYRYy9ufunioNRChLCEJMKcigjeDYeERM4ZDNcevdR7LqcFDkRyp84AAAAASUVORK5CYII="><img alt="" style="--i:4" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACNklEQVR4AV3BzWqUZxzG4d/9f56Z1MYoUnDyAS0WxJbGrDwDV910WyIusvQgegIKSks2LkIRRHISzaLd14JKSFKwpYidD6PJYpKZed/3uZtpCIrXJU6sfXPHE9UQwRlxSoagMFUQkGjnFj//sS7dWlnz9S9XuP3gWy53PsMufOxNv8fe3h5Xr12jtzNg69FTnm3vkKtqhtUfb9JZ6NAd9ACDCv+zCIxmgq+Wv6YRLC1/zo3VAb//8IzcCrE036H7+h8W55eomobB232SxClx7/sNXvR2aCLY3LpPyzO0W22iUANmShKHBwfkCGSQQYbn/V2qMsQ2VqHzxWUmoxER0QBiYX6BbrcLNmEQIEBAqSdEtFhZvIIA05BzJisMDnr9HiiwDRIf2vz1J04Vigr7g30igoACCAEhMdU0DQYMGDAgCSkwIBKlmMABGEmcSRFYYIEF2JwSuYAiMxWizV9/v+RDIePxEeVoRBhSSpyxglLVSJBDEBaF4N7qBi96OzQRbP5yF8vYxjaFRJQKcpuQKIKAisG/fRSJ5/1dqjLENiDkQIipxmM+vXgOfEwQlALZISgmqaLUEyK1uL54hfcKsrh4YZbh0GSfp/vqHTll8qQySZlhNeLJb/cZHR4yd+ESULCCSsKIo8MxCjMz9wkqDeEWucWYrYd/svzdWyAYT45ZWpgHVZCgbhpQ0M6zvH7V5dyR2d7aR1EjTtxeWbMjqN2gCAIhphLY1C5IhRSJkMGzPH66rv8AHY8Gk2l22g4AAAAASUVORK5CYII="></div>
@@ -160,7 +159,7 @@
     <small id="bootProgress"></small>
   </div>
   <script>
-    // 视频完整预下载至内存后再起播。MSE 预追加两轮无感循环；不支持时走本地 Blob 原生循环。
+    // 视频全端兼容预缓冲：支持 MSE 时全量入内存并预追加两轮循环；不支持 MSE（如 iPhone Safari）直走原生 HTTP 缓冲循环，绝不使用 blob URL。
 (() => {
   const video = document.getElementById('cover');
   const percent = document.getElementById('bootPercent');
@@ -174,60 +173,137 @@
   const title = ['', 'title', 'title_menu', 'title_ach'].includes(new URLSearchParams(location.search).get('qa') || '');
   let resolveReady;
   const ready = new Promise(resolve => { resolveReady = resolve; });
-  const finish = () => { report('video', 1); resolveReady(); };
+  let settled = false;
+  const finish = () => {
+    if (settled) return;
+    settled = true;
+    report('video', 1);
+    resolveReady();
+  };
   const prepare = async () => {
     const url = './assets/title/cover.mp4?v=186';
     const codec = 'video/mp4; codecs="avc1.640028"';
     const stream = new AbortController();
     const options = { signal: stream.signal };
     const chunks = [];
-    let buffer, loop, timer, blobUrl, fallback = false, appended = 0;
-    const stop = () => {
+    let buffer, loop, timer, softTimer, fallback = false, appended = 0, playKicked = false;
+
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
+    video.preload = 'auto';
+
+    const clearTimers = () => {
       clearTimeout(timer);
+      clearTimeout(softTimer);
+    };
+    const stop = () => {
+      clearTimers();
       stream.abort();
-      if (blobUrl) { URL.revokeObjectURL(blobUrl); blobUrl = ''; }
       video.hidden = true;
       video.style.visibility = 'hidden';
       video.dispatchEvent(new Event('coverfailed'));
       finish();
     };
     const decoded = () => {
-      clearTimeout(timer);
+      clearTimers();
       finish();
     };
     const watchdog = () => {
       clearTimeout(timer);
-      timer = setTimeout(stop, 12000);
+      timer = setTimeout(nativeLoop, 12000);
     };
+    const kickPlay = () => {
+      if (playKicked) return;
+      playKicked = true;
+      video.muted = true;
+      void video.play().catch(() => {});
+    };
+
     const nativeLoop = () => {
       if (fallback) return;
       fallback = true;
-      clearTimeout(timer);
-      if (!loop) { stop(); return; }
-      report('video', 0.96);
-      timer = setTimeout(stop, 6000);
+      clearTimers();
+      stream.abort();
+      buffer = null;
+      playKicked = false;
+
+      const nativeCtrl = new AbortController();
+      const nativeOpts = { signal: nativeCtrl.signal };
+      const doneNative = () => {
+        clearTimers();
+        nativeCtrl.abort();
+        finish();
+      };
+      const checkBuffered = () => {
+        if (settled) return;
+        const ranges = video.buffered;
+        const end = ranges.length ? ranges.end(ranges.length - 1) : 0;
+        if (end > 0) report('video', Math.min(0.95, Math.max(stages.video, (end / 3.6) * 0.95)));
+        if (video.readyState >= 2) {
+          kickPlay();
+          if (!softTimer) {
+            softTimer = setTimeout(doneNative, 2200);
+          }
+          if (video.readyState >= 4 || (video.readyState >= 3 && end >= 3.2)) {
+            doneNative();
+          }
+        }
+      };
+
       video.loop = true;
-      video.onerror = stop;
-      const onReady = () => { if (video.readyState >= 2) decoded(); };
-      video.onloadeddata = onReady;
-      video.oncanplay = onReady;
-      blobUrl = URL.createObjectURL(new Blob([loop], { type: 'video/mp4' }));
-      video.src = blobUrl;
-      if (video.dataset.active) void video.play().catch(() => {});
+      video.autoplay = true;
+      video.preload = 'auto';
+      video.addEventListener('error', () => {
+        nativeCtrl.abort();
+        stop();
+      }, { once: true, ...nativeOpts });
+      video.addEventListener('progress', checkBuffered, nativeOpts);
+      video.addEventListener('loadeddata', checkBuffered, nativeOpts);
+      video.addEventListener('canplay', checkBuffered, nativeOpts);
+      video.addEventListener('canplaythrough', doneNative, { once: true, ...nativeOpts });
+      video.addEventListener('playing', checkBuffered, nativeOpts);
+      video.addEventListener('timeupdate', checkBuffered, nativeOpts);
+
+      // 超时仅放行进入画面、绝不隐藏 video（避免低电量模式或自动播放拦截时永久锁死静态图）
+      timer = setTimeout(doneNative, 5000);
+      video.src = url;
+      video.load();
+      kickPlay();
     };
+
+    if (!window.MediaSource?.isTypeSupported(codec) || !window.ReadableStream) {
+      nativeLoop();
+      return;
+    }
+
     const pump = () => {
       if (!buffer || buffer.updating || !loop || stream.signal.aborted) return;
       try {
         const ranges = buffer.buffered;
         const end = ranges.length ? ranges.end(ranges.length - 1) : 0;
         const now = video.currentTime;
-        if (appended < 2) {
+        if (appended === 0) {
           buffer.appendBuffer(loop);
-          appended++;
-          report('video', appended === 1 ? 0.96 : 0.98);
+          appended = 1;
+          report('video', 0.94);
           return;
         }
-        if (stages.video < 1 && video.readyState >= 2) decoded();
+        if (!playKicked && ranges.length) {
+          video.autoplay = true;
+          kickPlay();
+        }
+        if (!settled && (video.readyState >= 2 || (!video.paused && now > 0))) {
+          decoded();
+        }
+        if (appended === 1) {
+          buffer.appendBuffer(loop);
+          appended = 2;
+          report('video', 0.98);
+          return;
+        }
         if (ranges.length) {
           if (now - ranges.start(0) > 24) buffer.remove(0, now - 10);
           else if (end - now < 5.5) buffer.appendBuffer(loop);
@@ -238,42 +314,33 @@
     try {
       watchdog();
       const res = await fetch(url, { ...options, priority: 'high' });
-      if (!res.ok) throw Error('cover ' + res.status);
+      if (!res.ok || !res.body) throw Error('cover ' + res.status);
       const total = Number(res.headers.get('content-length')) || 856202;
-      if (res.body && window.ReadableStream) {
-        const reader = res.body.getReader();
-        let received = 0;
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          watchdog();
-          chunks.push(value);
-          received += value.byteLength;
-          report('video', Math.min(0.94, (received / total) * 0.94));
-        }
-        loop = await new Blob(chunks).arrayBuffer();
-        chunks.length = 0;
-      } else {
-        loop = await res.arrayBuffer();
-        report('video', 0.94);
+      const reader = res.body.getReader();
+      let received = 0;
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        watchdog();
+        chunks.push(value);
+        received += value.byteLength;
+        report('video', Math.min(0.88, (received / total) * 0.88));
       }
+      loop = await new Blob(chunks).arrayBuffer();
+      chunks.length = 0;
     } catch {
-      if (!stream.signal.aborted) stop();
+      if (!stream.signal.aborted) nativeLoop();
       return;
     }
 
-    report('video', 0.94);
-    video.preload = 'auto';
-    if (!window.MediaSource?.isTypeSupported(codec)) {
-      nativeLoop();
-      return;
-    }
+    report('video', 0.9);
     clearTimeout(timer);
-    timer = setTimeout(nativeLoop, 6000);
+    timer = setTimeout(nativeLoop, 5000);
     const media = new MediaSource();
     video.addEventListener('error', nativeLoop, options);
     video.addEventListener('loadeddata', pump, options);
     video.addEventListener('canplay', pump, options);
+    video.addEventListener('playing', pump, options);
     video.addEventListener('timeupdate', pump, options);
     media.addEventListener('sourceopen', () => {
       URL.revokeObjectURL(video.src);
