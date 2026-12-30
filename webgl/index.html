@@ -8,8 +8,6 @@
   <meta name="theme-color" content="#091015" />
   <title>投骰问道 · 山门夜战（WebGL 跨端版）</title>
   <link rel="icon" href="./assets/dice/金-5.png" />
-  <link rel="preload" as="image" href="./assets/title/cover_poster.webp?v=184" type="image/webp" />
-  <link rel="preload" as="script" href="./assets/title/loop.js?v=184" />
   <style>
     :root {
       --sat: env(safe-area-inset-top, 0px);
@@ -66,13 +64,44 @@
       align-items: center;
       justify-content: center;
       gap: 14px;
-      background: radial-gradient(circle at 50% 45%, #16252e, #091015 72%);
+      background: #000;
       color: #ffdf9a;
       letter-spacing: 3px;
       font-size: 20px;
       font-weight: 700;
-      transition: opacity 0.1s ease;
+      transition: opacity 140ms ease;
     }
+    #loader {
+      display: grid;
+      justify-items: center;
+      gap: clamp(18px, 3.8vh, 30px);
+      font-size: clamp(16px, 2.7vh, 23px);
+      letter-spacing: .16em;
+      color: #ffe6a1;
+    }
+    #dice {
+      display: flex;
+      gap: clamp(12px, 3vh, 26px);
+    }
+    #dice img {
+      width: clamp(30px, 6.25vh, 60px);
+      aspect-ratio: 15 / 16;
+      image-rendering: pixelated;
+      transform-origin: 50% 100%;
+      animation: hop 1.32s infinite;
+      animation-delay: calc(var(--i) * 110ms - 1.32s);
+    }
+    @keyframes hop {
+      0%, 42%, 100% { transform: none; }
+      5% { transform: scale(1.06,.90); animation-timing-function: ease-out; }
+      21% { transform: translateY(-64%) rotate(-8deg); animation-timing-function: ease-in; }
+      36% { transform: scale(1.09,.87); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #dice img { animation: none; }
+    }
+    #boot.fade #dice img { animation-play-state: paused; }
+    #bootProgress:empty { display: none; }
     #boot.cover {
       padding: max(8px,var(--sat)) max(12px,var(--sar)) max(8px,var(--sab)) max(12px,var(--sal));
       background: #091015;
@@ -85,9 +114,9 @@
       position: relative;
       overflow: hidden;
       container-type: inline-size;
-      background: center / cover var(--poster);
+      background: black;
     }
-    #opening video { width: 100%; height: 100%; object-fit: cover; object-position: 50% 45.7%; }
+    #opening video { width: 100%; height: 100%; object-fit: cover; object-position: center; }
     #opening span {
       position: absolute; inset: auto 0 0; text-align: center;
       font-size: 1.36cqw; padding: 5cqw 0 3.1cqw; letter-spacing: 0;
@@ -95,7 +124,38 @@
       text-shadow: 0 1px 3px black;
     }
     @media (pointer: coarse), (max-height: 520px) {
-      #boot.cover { padding: 6px max(28px,var(--sal),var(--sar)); }
+      #loader {
+      display: grid;
+      justify-items: center;
+      gap: clamp(18px, 3.8vh, 30px);
+      font-size: clamp(16px, 2.7vh, 23px);
+      letter-spacing: .16em;
+      color: #ffe6a1;
+    }
+    #dice {
+      display: flex;
+      gap: clamp(12px, 3vh, 26px);
+    }
+    #dice img {
+      width: clamp(30px, 6.25vh, 60px);
+      aspect-ratio: 15 / 16;
+      image-rendering: pixelated;
+      transform-origin: 50% 100%;
+      animation: hop 1.32s infinite;
+      animation-delay: calc(var(--i) * 110ms - 1.32s);
+    }
+    @keyframes hop {
+      0%, 42%, 100% { transform: none; }
+      5% { transform: scale(1.06,.90); animation-timing-function: ease-out; }
+      21% { transform: translateY(-64%) rotate(-8deg); animation-timing-function: ease-in; }
+      36% { transform: scale(1.09,.87); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #dice img { animation: none; }
+    }
+    #boot.fade #dice img { animation-play-state: paused; }
+    #bootProgress:empty { display: none; }
+    #boot.cover { padding: 6px max(28px,var(--sal),var(--sar)); }
     }
     #boot small {
       font-size: 13px;
@@ -130,7 +190,7 @@
       #turn { display: flex; }
     }
   </style>
-  <script type="module" crossorigin src="./assets/index-ZWqrbGUx.js"></script>
+  <script type="module" crossorigin src="./assets/index-oIoq26IS.js"></script>
 </head>
 <body>
   <div id="safeProbe" aria-hidden="true"></div>
@@ -144,27 +204,108 @@
       <video id="cover" muted playsinline loop preload="auto"></video>
       <span>✦　点击任意处 · 开启问道　✦</span>
     </div>
-    <div>投骰问道 · 山门开启中…</div>
-    <small id="bootProgress">正在载入 WebGL 像素引擎与素材</small>
+    <div id="loader" role="status">
+      <div id="dice" aria-hidden="true"><img alt="" style="--i:0" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACTklEQVR4AUXBz2pUZxjH8e/ved+cOWqm4CIm09qWblxY7B3ooKgXMbciVYvkFrQQKJ04S8VFoXYhkpHBhWtRIYq2oHGS4J+KRHPO+zx1FOvnIz5Y+7kXUYz3SihAcj5TGNDgSiiMOQLSDscvbEtrZ7+Ng9/toT59hcXFr4lSgCAEChBia7rJ++37dA4e4e2jW+T133jy8DlZ0VKfvsaBxR4bW1MgQM5HIYxAFXR6hylemP/+BC9ePUXrK2SaDgtLB5g+/Yf1lVOMJhmllgurYz4RDy72GU0ySi3LqxNkNZYSZhLhxsxwXKHUYB4oQAEKGI4rlBrMg5Czd+kndsPJYQJ3eks96irTyBn0u4gv6irTyBn0u4gZURyyR4Cc6eYm537/E5NA4t6lY4wmGaWW5eGYTxyXA4GZYa5ga/oMASYxU0phOK5QajAPApCEZASw/e8b3CFDYAJJfJbMqKtMI2fQ70IESIDIHphBMiODQSQQ/zMFZ1euEsXIe2rMjIhgJmQ4idQ62Wmx9h1ezfPg1z6jSUapZXm4RiiICO5ePMpoklFqWR7dJlRwHIsQOy8fI0sMxxVKDeYBCIUhxHBcodRgHhA7IEBGVhZGIamhrjKNnEG/yxdOXWUaOYN+lxzzzG3cwSRyKYW3G3fxhUOcW/2Dd69f0/1qP+CEjEbi/OXrWBFY0OlClEKjlpxLZu/zv9jd9w2NZ3ZePuJNSsTCj+AJj5YAOp5h+w4tifrVDbIL8cHNMz+EM4cLkIi28JGcGTPDEeCYGdIuJ3/5W/8BARkQDaspXpYAAAAASUVORK5CYII="><img alt="" style="--i:1" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACWUlEQVR4AUXBz2rcVRzG4c/7PWcyHbV/bGoyzQhCRAi0ZtE76KLiFUjuQBfqPWTpzoWiSMC6cNWNgosK3dRFNpGWgaZF1CgNNvOHliQQ7fibc14zCcXnEcfe/vC6qS2CClRkkDMzkpi6AKI9hdIWbgX3P70tXfv4HXevvsXGux9wcX4eHFjGMiFhw3A8Yjwe0l1Y5JfHO3x27za7D3fI/zZHfHHjfS4t9hiMh4BBlRMWgWnloNddogiuvHGVtcNnfPLwd3LK4rXFBYZPHrPU7dGUwvjZU5LEKbH21Tp7W9scTib0v/mBkoxSIkopgJiRxMH+PjkCGWSQYXezj6todzpYlTcvvs60aYgIAeZy9zKDwQBswiBAgICUWlALy6srCChNwYYsCUkMRyNQYBsk3ttYZ29rm8PJhP7N7zlVqaokglbOhCQkISAkZkop7G72cRXtTgcDkpACA7U2SBCSqLUiiRdSBCm1oBaWV1fA5pTIlWMVA9l1jvF4zJzECyFz9/OvcQly5wwRgW1mrEBOYMjTUhmNBywt9FjbWGdva5vDyYT+ze+wjG1sU0lEbSDPUcIUF8KICFAkdjf7uIp2pwMIORBipnjCS+c74H9wTuSUiEhBDZHUkFILamF5dYX/VeTK+XMvc3Rksl/htz//QBJZpfLoyQ7zFy7w08a3PD844Oy5V4GKFTQSRvx9MEFh2mfP8DymlGZKTha3fv2ZpEQuojd/idH+U05IFBuFsIIHf+2gED/uPSLnFuLYlY9uuN1Uqg0RSAJVqELmxNSVXCFFUAT3vryj/wA6+BixNCjQCQAAAABJRU5ErkJggg=="><img alt="" style="--i:2" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACOUlEQVR4AVXBvW8VZBjG4d/9vO9pT+FAiW2hpWmiAwsJC1EH+TeMCSSEzf/AsDk4GWOCm6MDxMQ4MxHGJgUWJzCRWCHK6Wfohy09nPM+Nz2SDl6XOPbx9e/dipBHRAgQkIDINJJwJC0b1YUS4vHd29JnN771zEdL/PjlVS7MzZA2dlJrZay1ZGt7i1f9dS4uLvFPf5Mf7q/yYrVPzSj8dOsyZ+cv0N9cBwxK/mMRGBWzuHiepgFL83N8/skO3z3fII5yRO/DJdZfveTizCxz5z6AJkoGxUIO5EqoMH36FJD0JrpYojoC0oxJYndnhxoBaU4IyEwO9wdYMDn5FmMiBQIW5hdYW1sDmzAIECCO2QhhGwFFBkzlmG3WNzZAgW2Q+OKbh/z92zIqsPzr17yXpEQE2BBhMyYgJMZaa/SfrVBqQgEDkpACA39tHqEwUQw4kMSJEkGnvSX1hktXroHNe6ImdAgSqDXE09//YGH2DCdC5sG927gFdapLRGCbMStYnK2ETW2G4QiSQAkEpKFMTGEZ29gmKUQOoU6QLQEROIioKAq9c10gAQFCDoQYax5wanoK/IZO7YBFlAgEFA0ZS5L/S+Rk+uxpDg5MdY8nf+4iQWQ2Xm5tczA8Yn//XwZ7uxSSQhKCFqKFONwdoBwweQaKOmQbUYc55JeVHaY6HaBRNWJiew8cKIyVBMHWnljtv6bb7fHo+QF1siKOfXrzjiMPCRWkggHHiEyhFkSYdCMFSVCzsPLzV3oHS9QQzg9G3EoAAAAASUVORK5CYII="><img alt="" style="--i:3" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACNklEQVR4AXXBMU+VZxzG4d/9fx5ekiqSVuiBOjRdepo0zn6DDo0mxsnxfAA06YImDR/BzaXdSMvYuKmg6drEpZvJYeHE0iJQpJCA+J7zPLdHCGmXXpcY+/3WV3ZtccmA+T+SqKllkoarj9alFze+8JXu59SFh8x1OpgKmFMORDAYrHPh4hSKxMHmOhM/P+BgY4ucVdCdH+jMzbK1uw0YVDllEZiPpqfAYqTK9JWvOfzmNv7pAbnQcOnTabb/esXWd7dY7h9Bavj+ySpnxObCdZb7R5Aalp48p0QDZYJgTJxZ6bc0alAtyCCDDCv9lkYNqgWrEp05cjUBBsT83DwCRi70uhkBAgQIGLnQ62YEmIRJZMZss727y+LTVUICCWzO3V9d40ylqkI1H0RQEEJASHxQSsGAAQMGJCEFBv55vUW1ibBBRhLnUgQWWGABNmdErhAUqJWA4M3ePv8VMn53TD0+IQwpJc5ZQakGQTZictgyTBNs3r3Ocv8IUsPS46dYxjaDhW9Z7h9Balha/ZWECWUCKvu7OygSK/2WRg2qBRByIMRKv6VRg2oBv2V6dh5TCEUQYZKGCBi50Otm/lURMHKh181kX+T41QACcjg4OdwhzXzC4tpjTg4OmLr0MVCxgqHEvWdrRBGEmZwCt/uU0pJbxOwvP3LYu8/en3/gOmSnjJASQSZ/NkMUMUqVvDFgGHD5t2f8nSYRYy9ufunioNRChLCEJMKcigjeDYeERM4ZDNcevdR7LqcFDkRyp84AAAAASUVORK5CYII="><img alt="" style="--i:4" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAQCAYAAADJViUEAAACNklEQVR4AV3BzWqUZxzG4d/9f56Z1MYoUnDyAS0WxJbGrDwDV910WyIusvQgegIKSks2LkIRRHISzaLd14JKSFKwpYidD6PJYpKZed/3uZtpCIrXJU6sfXPHE9UQwRlxSoagMFUQkGjnFj//sS7dWlnz9S9XuP3gWy53PsMufOxNv8fe3h5Xr12jtzNg69FTnm3vkKtqhtUfb9JZ6NAd9ACDCv+zCIxmgq+Wv6YRLC1/zo3VAb//8IzcCrE036H7+h8W55eomobB232SxClx7/sNXvR2aCLY3LpPyzO0W22iUANmShKHBwfkCGSQQYbn/V2qMsQ2VqHzxWUmoxER0QBiYX6BbrcLNmEQIEBAqSdEtFhZvIIA05BzJisMDnr9HiiwDRIf2vz1J04Vigr7g30igoACCAEhMdU0DQYMGDAgCSkwIBKlmMABGEmcSRFYYIEF2JwSuYAiMxWizV9/v+RDIePxEeVoRBhSSpyxglLVSJBDEBaF4N7qBi96OzQRbP5yF8vYxjaFRJQKcpuQKIKAisG/fRSJ5/1dqjLENiDkQIipxmM+vXgOfEwQlALZISgmqaLUEyK1uL54hfcKsrh4YZbh0GSfp/vqHTll8qQySZlhNeLJb/cZHR4yd+ESULCCSsKIo8MxCjMz9wkqDeEWucWYrYd/svzdWyAYT45ZWpgHVZCgbhpQ0M6zvH7V5dyR2d7aR1EjTtxeWbMjqN2gCAIhphLY1C5IhRSJkMGzPH66rv8AHY8Gk2l22g4AAAAASUVORK5CYII="></div>
+      <div>问道路构筑中</div>
+    </div>
+    <small id="bootProgress"></small>
   </div>
   <script>
     // 在模块下载前显示封面，并保留引擎就绪前的首次点击。
     if (['', 'title', 'title_menu', 'title_ach'].includes(new URLSearchParams(location.search).get('qa') || '')) {
       const boot = document.getElementById('boot');
       const video = document.getElementById('cover');
-      boot.style.setProperty('--poster', 'url("./assets/title/cover_poster.webp?v=184")');
-      boot.classList.add('cover');
-      video.dataset.url = './assets/title/cover.mp4?v=184';
-      const player = document.createElement('script');
-      player.src = './assets/title/loop.js?v=184';
-      player.onerror = () => {
-        video.src = video.dataset.url;
-        video.play().catch(() => {});
-      };
-      document.head.appendChild(player);
+      video.dataset.url = './assets/title/cover.mp4?v=185';
+      video.addEventListener('playing', () => {
+        if (!boot.classList.contains('fade') && !boot.dataset.enter && !video.dataset.inactive) {
+          boot.classList.add('cover');
+        }
+      }, { once: true });
+      // 让视频时间轴连续向前。复用首次下载的分片，提前排入下一轮，避免原生 loop 的回跳寻道。
+(() => {
+  const video = document.getElementById('cover');
+  if (!video || !video.dataset.url) return;
+  const url = video.dataset.url;
+  const startedAt = performance.now();
+  // 在首帧可解码和可以连续播放之间留出余量，慢网时多攒一些分片。
+  const begin = () => {
+    delete video.dataset.buffering;
+    if (!video.dataset.inactive) video.play().catch(() => {});
+  };
+  const codec = 'video/mp4; codecs="avc1.64001f"';
+  const nativeLoop = () => {
+    video.src = url;
+    video.loop = true;
+    begin();
+  };
+  if (!window.MediaSource?.isTypeSupported(codec) || !window.ReadableStream) {
+    nativeLoop();
+    return;
+  }
+
+  video.dataset.buffering = '1';
+  const media = new MediaSource();
+  const objectUrl = URL.createObjectURL(media);
+  const controller = new AbortController();
+  let queued = [], loop, buffer;
+  function fallback() {
+    if (controller.signal.aborted) return;
+    controller.abort();
+    queued = [];
+    loop = null;
+    URL.revokeObjectURL(objectUrl);
+    nativeLoop();
+  }
+  function pump() {
+    if (!buffer || buffer.updating || controller.signal.aborted) return;
+    try {
+      if (video.dataset.buffering && buffer.buffered.length) {
+        const buffered = buffer.buffered.end(0);
+        const target = performance.now() - startedAt > 600 ? 1.5 : 0.74;
+        if (buffered >= target || loop) begin();
+      }
+      if (queued.length) {
+        buffer.appendBuffer(queued.shift());
+      } else if (loop && buffer.buffered.length) {
+        const ranges = buffer.buffered;
+        const now = video.currentTime;
+        if (now - ranges.start(0) > 24) buffer.remove(0, now - 10);
+        else if (ranges.end(ranges.length - 1) - now < 4) buffer.appendBuffer(loop);
+      }
+    } catch { fallback(); }
+  }
+  const options = { signal: controller.signal };
+  video.addEventListener('error', fallback, options);
+  video.addEventListener('timeupdate', pump, options);
+  media.addEventListener('sourceopen', async () => {
+    URL.revokeObjectURL(objectUrl);
+    try {
+      buffer = media.addSourceBuffer(codec);
+      buffer.mode = 'sequence';
+      buffer.addEventListener('updateend', pump, options);
+      buffer.addEventListener('error', fallback, options);
+      const response = await fetch(url, { ...options, priority: 'high' });
+      if (!response.ok || !response.body) throw new Error('No stream');
+      const reader = response.body.getReader();
+      const chunks = [];
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        queued.push(value);
+        pump();
+      }
+      loop = await new Blob(chunks).arrayBuffer();
+      pump();
+    } catch { fallback(); }
+  }, { once: true, ...options });
+  video.src = objectUrl;
+})();
+
       boot.onpointerup = () => {
+        if (!boot.classList.contains('cover')) return;
         boot.dataset.enter = '1';
-        boot.querySelector('span').textContent = '山门开启中…';
+        boot.querySelector('#opening span').textContent = '问道路构筑中';
         if (video.paused) video.play().catch(() => {});
       };
     }
